@@ -293,15 +293,15 @@ export function SettingsModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-x-0 top-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 flex items-end justify-center overscroll-contain bg-canvas p-0 md:inset-0 md:z-50 md:items-center md:bg-black/75 md:p-4 md:backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Pengaturan SmartSari"
     >
-      <div className="animate-sheet-up sm:animate-modal-in max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line-strong bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-2xl sm:max-h-[92vh] sm:max-w-lg sm:rounded-2xl sm:border sm:p-6">
+      <div className="animate-sheet-up sm:animate-modal-in h-full max-h-full w-full overflow-y-auto overscroll-contain bg-surface p-5 text-ink md:h-auto md:max-h-[92vh] md:max-w-lg md:rounded-2xl md:border md:border-line-strong md:p-6 md:shadow-2xl">
         <div
           aria-hidden="true"
-          className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-hover sm:hidden"
+          className="hidden"
         />
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">

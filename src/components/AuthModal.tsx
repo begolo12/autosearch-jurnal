@@ -608,7 +608,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Email Akun Terdaftar
                 </span>
-                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
                   <Mail className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type="email"
@@ -619,7 +619,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nama@kampus.ac.id"
-                    className="w-full bg-transparent text-sm text-heading placeholder:text-ink-muted focus:outline-none"
+                    className="input-bare w-full bg-transparent text-base text-heading placeholder:text-ink-muted sm:text-sm"
                   />
                 </div>
               </label>
@@ -884,7 +884,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                   <span className="mb-1 block text-xs font-medium text-ink-body">
                     Nama Lengkap
                   </span>
-                  <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                  <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
                     <User className="h-4 w-4 shrink-0 text-ink-muted" />
                     <input
                       type="text"
@@ -896,7 +896,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Nama peneliti / mahasiswa"
-                      className="w-full bg-transparent text-sm text-heading placeholder:text-ink-muted focus:outline-none"
+                      className="input-bare w-full bg-transparent text-base text-heading placeholder:text-ink-muted sm:text-sm"
                     />
                   </div>
                 </label>
@@ -906,7 +906,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Email
                 </span>
-                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
                   <Mail className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type="email"
@@ -917,16 +917,32 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nama@kampus.ac.id"
-                    className="w-full bg-transparent text-sm text-heading placeholder:text-ink-muted focus:outline-none"
+                    className="input-bare w-full bg-transparent text-base text-heading placeholder:text-ink-muted sm:text-sm"
                   />
                 </div>
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-ink-body">
-                  Kata Sandi
-                </span>
-                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-ink-body">
+                    Kata Sandi
+                  </span>
+                  {mode === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("forgot");
+                        setForgotStep("email");
+                        setError(null);
+                        setSuccessMsg(null);
+                      }}
+                      className="text-xs font-medium text-accent-soft hover:text-accent-tint"
+                    >
+                      Lupa kata sandi?
+                    </button>
+                  )}
+                </div>
+                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
                   <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type={showPassword ? "text" : "password"}
@@ -945,7 +961,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                         ? "Min. 8 karakter (huruf & angka)"
                         : "Masukkan kata sandi"
                     }
-                    className="w-full bg-transparent text-sm text-heading placeholder:text-ink-muted focus:outline-none"
+                    className="input-bare w-full bg-transparent text-base text-heading placeholder:text-ink-muted sm:text-sm"
                   />
                   <button
                     type="button"
@@ -955,7 +971,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                         ? "Sembunyikan kata sandi"
                         : "Tampilkan kata sandi"
                     }
-                    className="rounded p-1 text-ink-muted transition-colors hover:text-heading"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-heading"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -965,29 +981,6 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                   </button>
                 </div>
               </label>
-
-              {capsLockOn && (
-                <p className="text-[11px] font-medium text-warn">
-                  Caps Lock aktif
-                </p>
-              )}
-
-              {mode === "login" && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("forgot");
-                      setForgotStep("email");
-                      setError(null);
-                      setSuccessMsg(null);
-                    }}
-                    className="text-xs font-medium text-accent-soft hover:text-accent-tint"
-                  >
-                    Lupa kata sandi?
-                  </button>
-                </div>
-              )}
 
               {mode === "register" && (
                 <>

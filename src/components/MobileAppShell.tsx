@@ -271,7 +271,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Navigasi utama seluler"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1.5 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1.5 md:hidden"
     >
       {navItems.map(({ id, label, Icon, badge, active, onClick }) => (
         <button

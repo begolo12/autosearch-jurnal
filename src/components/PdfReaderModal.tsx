@@ -717,7 +717,7 @@ export function PdfReaderModal({
       {/* Mobile Tab Switcher */}
       <div
         className={`grid border-b border-line bg-surface lg:hidden ${
-          hasPdf ? "grid-cols-3" : "grid-cols-2"
+          hasPdf ? "grid-cols-4" : "grid-cols-3"
         }`}
       >
         {hasPdf && (

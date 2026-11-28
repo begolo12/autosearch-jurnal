@@ -3422,6 +3422,7 @@ export function JournalWorkspace() {
                   <button
                     type="button"
                     disabled={importingRefs}
+                    title="Impor daftar pustaka dari Zotero atau Mendeley (.bib / .ris)"
                     onClick={() => refImportInputRef.current?.click()}
                     className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading disabled:opacity-60"
                   >
@@ -3430,7 +3431,7 @@ export function JournalWorkspace() {
                     ) : (
                       <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
                     )}
-                    Impor .bib / .ris
+                    Impor Referensi
                   </button>
                   <button
                     type="button"
@@ -3559,6 +3560,7 @@ export function JournalWorkspace() {
                   <button
                     type="button"
                     disabled={importingRefs}
+                    title="Impor daftar pustaka dari Zotero atau Mendeley (.bib / .ris)"
                     onClick={() => refImportInputRef.current?.click()}
                     className="btn-tactile mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-line-strong bg-elevated px-4 py-2 text-xs font-semibold text-heading hover:border-accent-soft/45 disabled:opacity-60"
                   >
@@ -3567,7 +3569,7 @@ export function JournalWorkspace() {
                     ) : (
                       <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
                     )}
-                    Impor .bib / .ris
+                    Impor Referensi
                   </button>
                 </div>
               ) : filteredBookmarks.length === 0 ? (
@@ -3875,7 +3877,10 @@ export function JournalWorkspace() {
         settingsOpen={settingsTab !== null}
         bookmarksCount={bookmarks.length}
         conversionsCount={conversions.length}
-        onSelectTab={(nextTab) => setActiveTab(nextTab)}
+        onSelectTab={(nextTab) => {
+          setSettingsTab(null);
+          setActiveTab(nextTab);
+        }}
         onOpenSettings={() => setSettingsTab("general")}
       />
 
