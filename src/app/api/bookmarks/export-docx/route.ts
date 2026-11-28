@@ -6,7 +6,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 const exportSchema = z.object({
   title: z.string().trim().min(1).max(120).default("Daftar Pustaka SmartSari"),
-  format: z.enum(["apa", "ieee"]).default("apa"),
+  format: z.enum(["apa", "ieee", "chicago", "vancouver"]).default("apa"),
   items: z
     .array(
       z.object({

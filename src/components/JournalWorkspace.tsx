@@ -35,6 +35,7 @@ import {
   X,
 } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
+import { BibliographyCheckerModal } from "@/components/BibliographyCheckerModal";
 import { CitationNetworkModal } from "@/components/CitationNetworkModal";
 import { LiteratureMatrixModal } from "@/components/LiteratureMatrixModal";
 import {
@@ -58,6 +59,7 @@ import {
   exportCitationsRis,
   formatCitation,
   formatRelativeTimeId,
+  parseReferenceFile,
 } from "@/lib/citation";
 import {
   clearAllLocalCache,
@@ -231,6 +233,9 @@ export function JournalWorkspace() {
   const [quotaStatus, setQuotaStatus] = useState<DailyQuotaStatus | null>(null);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const pdfUploadInputRef = useRef<HTMLInputElement>(null);
+  const refImportInputRef = useRef<HTMLInputElement>(null);
+  const [importingRefs, setImportingRefs] = useState(false);
+  const [showBibChecker, setShowBibChecker] = useState(false);
   const uploadedBlobUrlRef = useRef<string | null>(null);
   const [projects, setProjects] = useState<ResearchProjectRecord[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
@@ -363,8 +368,8 @@ export function JournalWorkspace() {
 
   const handleReaderViewChange = useCallback(
     (view: {
-      desktopView: "split" | "pdf" | "translate" | "chat";
-      mobileTab: "pdf" | "translate" | "chat";
+      desktopView: "split" | "pdf" | "translate" | "chat" | "notes";
+      mobileTab: "pdf" | "translate" | "chat" | "notes";
     }) => {
       setReaderState((prev) =>
         !prev ||
@@ -722,6 +727,7 @@ export function JournalWorkspace() {
         setShowAuthModal(false);
         setShowShortcutsModal(false);
         setSettingsTab(null);
+        setShowBibChecker(false);
         setMatrixResult(null);
         setActiveMatrixKey(null);
         setNetworkState(null);
@@ -1639,6 +1645,62 @@ export function JournalWorkspace() {
     }
   };
 
+  const handleImportReferences = async (file: File) => {
+    setImportingRefs(true);
+    try {
+      const text = await file.text();
+      const parsed = parseReferenceFile(file.name, text);
+      if (parsed.length === 0) {
+        setNotice({
+          type: "error",
+          message: "Tidak ditemukan referensi valid dalam file .bib atau .ris tersebut.",
+        });
+        return;
+      }
+
+      let importedCount = 0;
+      for (const item of parsed) {
+        const slug = item.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .slice(0, 60);
+        const paperKey = item.doi
+          ? `doi:${item.doi.toLowerCase()}`
+          : `import:${slug}-${item.year || "nd"}`;
+        const res = await fetch("/api/bookmarks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            paperKey,
+            title: item.title,
+            authors: item.authors,
+            year: item.year,
+            venue: item.venue,
+            source: "openalex",
+            abstract: item.abstract,
+            landingUrl: item.landingUrl,
+            doi: item.doi,
+            projectId: selectedProjectId,
+          }),
+        });
+        if (res.ok) importedCount += 1;
+      }
+
+      await reloadWorkspaceData();
+      setNotice({
+        type: "success",
+        message: `${importedCount} referensi berhasil diimpor ke Tersimpan.`,
+      });
+    } catch {
+      setNotice({
+        type: "error",
+        message: "Gagal mengimpor file referensi. Pastikan format .bib atau .ris valid.",
+      });
+    } finally {
+      setImportingRefs(false);
+    }
+  };
+
   const isLanding = activeTab === "search" && !searching && !searchResult;
 
   const renderPillSearchBar = (compact = false) => {
@@ -2384,6 +2446,17 @@ export function JournalWorkspace() {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (file) void handleUploadPdfFile(file);
+          }}
+        />
+        <input
+          ref={refImportInputRef}
+          type="file"
+          accept=".bib,.ris,.txt"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void handleImportReferences(file);
           }}
         />
 
@@ -3348,8 +3421,29 @@ export function JournalWorkspace() {
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
+                    disabled={importingRefs}
+                    onClick={() => refImportInputRef.current?.click()}
+                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading disabled:opacity-60"
+                  >
+                    {importingRefs ? (
+                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+                    ) : (
+                      <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                    )}
+                    Impor .bib / .ris
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowBibChecker(true)}
+                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+                  >
+                    <Check aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                    Cek &amp; Rapikan Pustaka
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => void handleBulkExport("bib")}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
                   >
                     <FileDown className="h-3.5 w-3.5 text-accent-soft" />
                     Ekspor .bib
@@ -3460,9 +3554,21 @@ export function JournalWorkspace() {
                     Belum ada jurnal tersimpan
                   </p>
                   <p className="mt-1 text-sm text-ink-secondary">
-                    Klik &ldquo;Simpan&rdquo; pada artikel hasil pencarian untuk
-                    menyimpannya ke koleksi Anda.
+                    Klik &ldquo;Simpan&rdquo; pada artikel hasil pencarian atau impor koleksi dari Zotero/Mendeley.
                   </p>
+                  <button
+                    type="button"
+                    disabled={importingRefs}
+                    onClick={() => refImportInputRef.current?.click()}
+                    className="btn-tactile mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-line-strong bg-elevated px-4 py-2 text-xs font-semibold text-heading hover:border-accent-soft/45 disabled:opacity-60"
+                  >
+                    {importingRefs ? (
+                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+                    ) : (
+                      <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                    )}
+                    Impor .bib / .ris
+                  </button>
                 </div>
               ) : filteredBookmarks.length === 0 ? (
                 <div className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-secondary">
@@ -3941,6 +4047,32 @@ export function JournalWorkspace() {
           onBuildMatrix={async (papers) => {
             await handleBuildMatrix(papers);
           }}
+        />
+      )}
+
+      {/* Bibliography Checker Modal */}
+      {showBibChecker && filteredBookmarks.length > 0 && (
+        <BibliographyCheckerModal
+          papers={filteredBookmarks.map((b) => ({
+            paperKey: b.paperKey,
+            title: b.title,
+            authors: b.authors,
+            year: b.year,
+            venue: b.venue,
+            source: b.source as SearchSource,
+            abstract: b.abstract,
+            pdfUrl: b.pdfUrl,
+            landingUrl: b.landingUrl,
+            doi: b.doi,
+            citations: b.citations,
+            openAccess: Boolean(b.pdfUrl),
+          }))}
+          projectTitle={
+            selectedProjectId
+              ? projects.find((p) => p.id === selectedProjectId)?.name
+              : undefined
+          }
+          onClose={() => setShowBibChecker(false)}
         />
       )}
 

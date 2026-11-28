@@ -146,6 +146,19 @@ export interface LiteratureReviewDraft {
   references: string[];
 }
 
+export interface DiscussionComparisonItem {
+  point: string;
+  papers: string;
+  explanation: string;
+}
+
+export interface DiscussionComparisonResult {
+  summary: string;
+  agreements: DiscussionComparisonItem[];
+  contradictions: DiscussionComparisonItem[];
+  bab4Paragraph: string;
+}
+
 export interface PaperChatMessage {
   role: "user" | "assistant";
   content: string;

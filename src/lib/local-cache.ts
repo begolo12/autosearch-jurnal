@@ -247,8 +247,45 @@ export function setWorkspaceSnapshot(snapshot: WorkspaceSnapshot): void {
 export interface UiReaderSession {
   paper: JournalPaper;
   autoTranslate: boolean;
-  desktopView?: "split" | "pdf" | "translate" | "chat";
-  mobileTab?: "pdf" | "translate" | "chat";
+  desktopView?: "split" | "pdf" | "translate" | "chat" | "notes";
+  mobileTab?: "pdf" | "translate" | "chat" | "notes";
+}
+
+export type HighlightTag = "temuan" | "metode" | "kutipan" | "catatan";
+
+export interface PaperHighlight {
+  id: string;
+  text: string;
+  note?: string;
+  tag: HighlightTag;
+  createdAt: string;
+}
+
+export function getPaperHighlights(paperKey: string): PaperHighlight[] {
+  if (!isBrowser()) return [];
+  try {
+    const raw = window.localStorage.getItem(`${PREFIX}highlights:${paperKey}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as PaperHighlight[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePaperHighlights(
+  paperKey: string,
+  items: PaperHighlight[]
+): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.setItem(
+      `${PREFIX}highlights:${paperKey}`,
+      JSON.stringify(items.slice(0, 50))
+    );
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export interface UiNetworkSession {

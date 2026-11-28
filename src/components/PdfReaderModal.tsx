@@ -9,11 +9,13 @@ import {
   ExternalLink,
   FileDown,
   FileText,
+  Highlighter,
   Languages,
   Loader2,
   Maximize2,
   MessageSquare,
   Send,
+  Trash2,
   X,
 } from "lucide-react";
 import { FootnoteLinkedText } from "@/lib/footnote-links";
@@ -21,9 +23,13 @@ import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import {
   getCachedFullTranslation,
   getCachedPaperChat,
+  getPaperHighlights,
   notifyQuotaUpdated,
+  savePaperHighlights,
   setCachedFullTranslation,
   setCachedPaperChat,
+  type HighlightTag,
+  type PaperHighlight,
 } from "@/lib/local-cache";
 import type { JournalPaper, PaperChatMessage } from "@/lib/types";
 import { getSafeHttpUrl } from "@/lib/url";
@@ -42,8 +48,8 @@ interface PdfReaderModalProps {
   onDownloadTranslatedDocx: (paper: JournalPaper) => Promise<void>;
 }
 
-type DesktopView = "split" | "pdf" | "translate" | "chat";
-type MobileTab = "pdf" | "translate" | "chat";
+type DesktopView = "split" | "pdf" | "translate" | "chat" | "notes";
+type MobileTab = "pdf" | "translate" | "chat" | "notes";
 
 const CHAT_STARTER_PROMPTS = [
   "Apa metode penelitian & desain studi yang digunakan?",
@@ -226,7 +232,48 @@ export function PdfReaderModal({
   const [readerFontSize, setReaderFontSize] = useState<"sm" | "md" | "lg">(
     "md"
   );
+  const [highlights, setHighlights] = useState<PaperHighlight[]>(() =>
+    getPaperHighlights(paper.paperKey)
+  );
+  const [highlightText, setHighlightText] = useState("");
+  const [highlightNote, setHighlightNote] = useState("");
+  const [highlightTag, setHighlightTag] = useState<HighlightTag>("temuan");
+  const [copiedHighlightId, setCopiedHighlightId] = useState<string | null>(
+    null
+  );
+  const [copiedAllHighlights, setCopiedAllHighlights] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  const handleSaveHighlight = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = highlightText.trim();
+    if (!trimmed) return;
+    const nextItem: PaperHighlight = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      text: trimmed,
+      note: highlightNote.trim() || undefined,
+      tag: highlightTag,
+      createdAt: new Date().toISOString(),
+    };
+    const nextList = [nextItem, ...highlights];
+    setHighlights(nextList);
+    savePaperHighlights(paper.paperKey, nextList);
+    setHighlightText("");
+    setHighlightNote("");
+  };
+
+  const handleDeleteHighlight = (id: string) => {
+    const nextList = highlights.filter((h) => h.id !== id);
+    setHighlights(nextList);
+    savePaperHighlights(paper.paperKey, nextList);
+  };
+
+  const handleCaptureSelection = () => {
+    const selected = window.getSelection()?.toString().trim();
+    if (selected) {
+      setHighlightText(selected);
+    }
+  };
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -605,6 +652,23 @@ export function PdfReaderModal({
             <MessageSquare className="h-3.5 w-3.5" />
             Tanya Jurnal
           </button>
+          <button
+            type="button"
+            onClick={() => setDesktopView("notes")}
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+              desktopView === "notes"
+                ? "bg-accent text-white"
+                : "text-ink-secondary hover:text-heading"
+            }`}
+          >
+            <Highlighter aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>Catatan</span>
+            {highlights.length > 0 && (
+              <span className="rounded bg-white/20 px-1 text-[10px] tabular-nums">
+                {highlights.length}
+              </span>
+            )}
+          </button>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -696,6 +760,17 @@ export function PdfReaderModal({
         >
           Tanya Jurnal
         </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab("notes")}
+          className={`min-h-[42px] border-b-2 text-xs font-semibold ${
+            mobileTab === "notes"
+              ? "border-accent text-accent-soft"
+              : "border-transparent text-ink-secondary"
+          }`}
+        >
+          Catatan{highlights.length > 0 ? ` (${highlights.length})` : ""}
+        </button>
       </div>
 
       {/* Main Split / Single Content Area */}
@@ -704,7 +779,13 @@ export function PdfReaderModal({
         <section
           className={`min-h-0 flex-1 flex-col border-line bg-surface lg:border-r ${
             mobileTab === "pdf" ? "flex" : "hidden lg:flex"
-          } ${desktopView === "translate" || desktopView === "chat" ? "lg:hidden" : ""}`}
+          } ${
+            desktopView === "translate" ||
+            desktopView === "chat" ||
+            desktopView === "notes"
+              ? "lg:hidden"
+              : ""
+          }`}
         >
           {(pdfProxyUrl || paper.localPdfUrl) ? (
             <div className="relative flex h-full w-full flex-col">
@@ -1155,6 +1236,184 @@ export function PdfReaderModal({
                 <Send className="h-4 w-4" />
               </button>
             </form>
+          </div>
+        </section>
+
+        {/* Highlights & Notes Pane */}
+        <section
+          className={`min-h-0 flex-1 flex-col bg-canvas ${
+            mobileTab === "notes" ? "flex" : "hidden"
+          } ${desktopView === "notes" ? "lg:flex" : "lg:hidden"}`}
+        >
+          <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-8">
+            <form
+              onSubmit={handleSaveHighlight}
+              className="space-y-3 rounded-xl border border-line-strong bg-surface p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="highlight-quote-input"
+                  className="text-xs font-semibold text-heading"
+                >
+                  Simpan Kutipan / Stabilo
+                </label>
+                <button
+                  type="button"
+                  onClick={handleCaptureSelection}
+                  className="btn-tactile rounded-lg border border-line-strong bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
+                >
+                  Tangkap Teks Terpilih
+                </button>
+              </div>
+              <textarea
+                id="highlight-quote-input"
+                rows={3}
+                value={highlightText}
+                onChange={(e) => setHighlightText(e.target.value)}
+                placeholder="Tempel atau tangkap kalimat penting dari jurnal di sini..."
+                className="w-full rounded-lg border border-line-strong bg-canvas p-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: "temuan", label: "Temuan" },
+                      { id: "metode", label: "Metode" },
+                      { id: "kutipan", label: "Kutipan" },
+                      { id: "catatan", label: "Catatan" },
+                    ] as Array<{ id: HighlightTag; label: string }>
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setHighlightTag(t.id)}
+                      className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        highlightTag === t.id
+                          ? "bg-accent text-white"
+                          : "border border-line-strong bg-canvas text-ink-secondary hover:text-heading"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  disabled={!highlightText.trim()}
+                  className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                >
+                  <Highlighter aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Simpan Stabilo</span>
+                </button>
+              </div>
+              <input
+                type="text"
+                value={highlightNote}
+                onChange={(e) => setHighlightNote(e.target.value)}
+                placeholder="Catatan singkat (opsional, mis. untuk Bab 2 bagian metode)"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+              />
+            </form>
+
+            {highlights.length === 0 ? (
+              <div className="rounded-xl border border-line bg-surface p-6 text-center">
+                <Highlighter aria-hidden="true" className="mx-auto h-6 w-6 text-accent-soft" />
+                <p className="mt-2 text-sm font-semibold text-heading">
+                  Belum ada stabilo tersimpan
+                </p>
+                <p className="mt-1 text-xs text-ink-secondary">
+                  Blok teks di panel terjemahan lalu klik &ldquo;Tangkap Teks Terpilih&rdquo;, atau tempel kutipan penting dari PDF.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-heading">
+                    Daftar Stabilo ({highlights.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const author = paper.authors[0] || "Anonim";
+                      const yr = paper.year || "t.t.";
+                      const all = highlights
+                        .map((h) => `[${h.tag.toUpperCase()}] "${h.text}" (${author}, ${yr})${h.note ? `\nCatatan: ${h.note}` : ""}`)
+                        .join("\n\n");
+                      void navigator.clipboard.writeText(all);
+                      setCopiedAllHighlights(true);
+                      setTimeout(() => setCopiedAllHighlights(false), 1800);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:text-heading"
+                  >
+                    {copiedAllHighlights ? (
+                      <>
+                        <Check aria-hidden="true" className="h-3 w-3 text-ok" />
+                        <span className="text-ok">Semua Tersalin</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy aria-hidden="true" className="h-3 w-3" />
+                        <span>Salin Semua</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {highlights.map((h) => (
+                  <div
+                    key={h.id}
+                    className="rounded-xl border border-line bg-surface p-3.5"
+                  >
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="rounded-md bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-accent-soft">
+                        {h.tag}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const author = paper.authors[0] || "Anonim";
+                            const yr = paper.year || "t.t.";
+                            void navigator.clipboard.writeText(`"${h.text}" (${author}, ${yr})`);
+                            setCopiedHighlightId(h.id);
+                            setTimeout(() => setCopiedHighlightId(null), 1600);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-md border border-line bg-canvas px-2 py-1 text-[11px] text-ink-secondary hover:text-heading"
+                        >
+                          {copiedHighlightId === h.id ? (
+                            <>
+                              <Check aria-hidden="true" className="h-3 w-3 text-ok" />
+                              <span className="text-ok">Tersalin</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy aria-hidden="true" className="h-3 w-3" />
+                              <span>Salin Kutipan</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Hapus stabilo"
+                          onClick={() => handleDeleteHighlight(h.id)}
+                          className="rounded-md p-1 text-ink-muted hover:text-danger"
+                        >
+                          <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs leading-relaxed text-ink-strong">
+                      &ldquo;{h.text}&rdquo;
+                    </p>
+                    {h.note && (
+                      <p className="mt-1.5 text-[11px] text-ink-secondary">
+                        Catatan: {h.note}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </div>

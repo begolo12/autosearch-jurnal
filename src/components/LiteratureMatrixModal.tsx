@@ -20,6 +20,7 @@ import { notifyQuotaUpdated } from "@/lib/local-cache";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import type {
   CitationStyleOption,
+  DiscussionComparisonResult,
   LiteratureMatrixResult,
   LiteratureReviewDraft,
 } from "@/lib/types";
@@ -73,12 +74,12 @@ export function LiteratureMatrixModal({
   onClose,
 }: LiteratureMatrixModalProps) {
   useBodyScrollLock(true);
-  const [activeSection, setActiveSection] = useState<"matrix" | "draft">(
-    "matrix"
-  );
+  const [activeSection, setActiveSection] = useState<
+    "matrix" | "draft" | "discussion"
+  >("matrix");
   const [downloadingDocx, setDownloadingDocx] = useState(false);
   const [copiedSection, setCopiedSection] = useState<
-    "synthesis" | "gaps" | "markdown" | "draft" | null
+    "synthesis" | "gaps" | "markdown" | "draft" | "bab4" | null
   >(null);
   const [viewMode, setViewMode] = useState<"table" | "cards">(() =>
     typeof window !== "undefined" && window.innerWidth < 768 ? "cards" : "table"
@@ -94,8 +95,14 @@ export function LiteratureMatrixModal({
   );
   const [downloadingDraftDocx, setDownloadingDraftDocx] = useState(false);
 
+  const [userFinding, setUserFinding] = useState("");
+  const [loadingDiscussion, setLoadingDiscussion] = useState(false);
+  const [discussionError, setDiscussionError] = useState<string | null>(null);
+  const [discussionResult, setDiscussionResult] =
+    useState<DiscussionComparisonResult | null>(null);
+
   const handleCopyText = async (
-    section: "synthesis" | "gaps" | "markdown" | "draft",
+    section: "synthesis" | "gaps" | "markdown" | "draft" | "bab4",
     text: string
   ) => {
     try {
@@ -254,6 +261,37 @@ export function LiteratureMatrixModal({
     );
   };
 
+  const handleGenerateDiscussion = async () => {
+    setLoadingDiscussion(true);
+    setDiscussionError(null);
+    try {
+      const res = await fetch("/api/ai/discussion-map", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          matrix,
+          userFinding: userFinding.trim() || undefined,
+        }),
+      });
+      const data = (await res.json()) as {
+        comparison?: DiscussionComparisonResult;
+        error?: string;
+      };
+      if (!res.ok || !data.comparison) {
+        setDiscussionError(
+          data.error || "Gagal memetakan persamaan & perbedaan temuan."
+        );
+        return;
+      }
+      setDiscussionResult(data.comparison);
+      notifyQuotaUpdated();
+    } catch {
+      setDiscussionError("Gagal menghubungi server. Periksa koneksi Anda.");
+    } finally {
+      setLoadingDiscussion(false);
+    }
+  };
+
   const rowTitles = matrix.rows.map((r) => r.title);
 
   return (
@@ -318,6 +356,20 @@ export function LiteratureMatrixModal({
                   <BookOpenText aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Draft Bab 2</span>
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSection === "discussion"}
+                  onClick={() => setActiveSection("discussion")}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    activeSection === "discussion"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <Layers aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Peta Bab 4</span>
+                </button>
               </div>
 
               {activeSection === "matrix" && (
@@ -379,7 +431,180 @@ export function LiteratureMatrixModal({
 
         {/* Scrollable Body */}
         <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
-          {activeSection === "draft" ? (
+          {activeSection === "discussion" ? (
+            <div className="mx-auto max-w-3xl space-y-5">
+              <section className="rounded-xl border border-line-strong bg-canvas p-4 sm:p-5">
+                <label
+                  htmlFor="user-finding-input"
+                  className="mb-1.5 block text-xs font-semibold text-heading"
+                >
+                  Temuan Penelitian Anda (Opsional)
+                </label>
+                <textarea
+                  id="user-finding-input"
+                  rows={3}
+                  value={userFinding}
+                  onChange={(e) => setUserFinding(e.target.value)}
+                  placeholder="Contoh: hasil uji kami menunjukkan akurasi meningkat 12% pada sampel lokal..."
+                  className="w-full rounded-lg border border-line-strong bg-surface p-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                />
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                  <span className="text-xs text-ink-secondary">
+                    Membandingkan {matrix.rows.length} jurnal untuk Bab 4 Pembahasan.
+                  </span>
+                  <button
+                    type="button"
+                    disabled={loadingDiscussion}
+                    onClick={() => void handleGenerateDiscussion()}
+                    className="btn-tactile inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                  >
+                    {loadingDiscussion ? (
+                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Layers aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {loadingDiscussion
+                        ? "Memetakan..."
+                        : discussionResult
+                          ? "Petakan Ulang"
+                          : "Petakan Persamaan & Perbedaan"}
+                    </span>
+                  </button>
+                </div>
+              </section>
+
+              {discussionError && (
+                <div className="flex items-start justify-between gap-3 rounded-xl border border-danger/35 bg-danger/10 p-4 text-xs text-danger-soft">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{discussionError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleGenerateDiscussion()}
+                    className="shrink-0 rounded-lg border border-danger/40 px-2.5 py-1 font-semibold hover:bg-danger/15"
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
+              )}
+
+              {loadingDiscussion && (
+                <div className="flex flex-col items-center justify-center rounded-xl border border-line bg-canvas px-6 py-12 text-center">
+                  <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin text-accent-soft" />
+                  <p className="mt-3 text-sm font-semibold text-heading">
+                    Memetakan temuan yang sejalan dan bertentangan...
+                  </p>
+                </div>
+              )}
+
+              {!loadingDiscussion && !discussionResult && !discussionError && (
+                <div className="rounded-xl border border-line bg-canvas p-6 text-center">
+                  <Layers aria-hidden="true" className="mx-auto h-7 w-7 text-accent-soft" />
+                  <h3 className="mt-3 text-sm font-semibold text-heading">
+                    Siap Menyusun Peta Pembahasan (Bab 4)
+                  </h3>
+                  <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-ink-secondary">
+                    Menyandingkan temuan Anda dengan jurnal terpilih: mana yang sejalan (mendukung) dan mana yang berbeda, lengkap dengan paragraf siap pakai.
+                  </p>
+                </div>
+              )}
+
+              {!loadingDiscussion && discussionResult && (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-line-strong bg-canvas p-4 sm:p-5">
+                    <h3 className="editorial-serif text-base font-semibold text-heading">
+                      Ringkasan Pola Temuan
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-ink-strong">
+                      {discussionResult.summary}
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <section className="rounded-xl border border-ok/30 bg-canvas p-4">
+                      <h4 className="mb-2.5 text-xs font-semibold text-ok">
+                        Temuan yang Sejalan ({discussionResult.agreements.length})
+                      </h4>
+                      {discussionResult.agreements.length === 0 ? (
+                        <p className="text-xs text-ink-muted">Tidak ada poin kesamaan spesifik.</p>
+                      ) : (
+                        <ul className="space-y-2.5 text-xs">
+                          {discussionResult.agreements.map((item, idx) => (
+                            <li key={idx} className="rounded-lg border border-line bg-surface p-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <strong className="text-heading">{item.point}</strong>
+                                <span className="shrink-0 font-mono text-[10px] text-accent-soft">
+                                  {item.papers}
+                                </span>
+                              </div>
+                              <p className="mt-1 leading-relaxed text-ink-body">
+                                {item.explanation}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+
+                    <section className="rounded-xl border border-warn/30 bg-canvas p-4">
+                      <h4 className="mb-2.5 text-xs font-semibold text-warn">
+                        Temuan yang Berbeda ({discussionResult.contradictions.length})
+                      </h4>
+                      {discussionResult.contradictions.length === 0 ? (
+                        <p className="text-xs text-ink-muted">Tidak ada kontradiksi signifikan.</p>
+                      ) : (
+                        <ul className="space-y-2.5 text-xs">
+                          {discussionResult.contradictions.map((item, idx) => (
+                            <li key={idx} className="rounded-lg border border-line bg-surface p-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <strong className="text-heading">{item.point}</strong>
+                                <span className="shrink-0 font-mono text-[10px] text-accent-soft">
+                                  {item.papers}
+                                </span>
+                              </div>
+                              <p className="mt-1 leading-relaxed text-ink-body">
+                                {item.explanation}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  </div>
+
+                  <section className="rounded-xl border border-accent/30 bg-canvas p-5">
+                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <h4 className="editorial-serif text-base font-semibold text-heading">
+                        Paragraf Pembahasan Siap Pakai (Bab 4)
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopyText("bab4", discussionResult.bab4Paragraph)
+                        }
+                        className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:text-heading"
+                      >
+                        {copiedSection === "bab4" ? (
+                          <>
+                            <Check aria-hidden="true" className="h-3 w-3 text-ok" />
+                            <span className="text-ok">Tersalin</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy aria-hidden="true" className="h-3 w-3" />
+                            <span>Salin Paragraf</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    {renderParagraphs(discussionResult.bab4Paragraph, rowTitles)}
+                  </section>
+                </div>
+              )}
+            </div>
+          ) : activeSection === "draft" ? (
             <div className="mx-auto max-w-3xl space-y-5">
               <section className="rounded-xl border border-line-strong bg-canvas p-4 sm:p-5">
                 <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">

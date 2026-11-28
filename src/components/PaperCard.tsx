@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  AlertTriangle,
   Bookmark,
   BookmarkCheck,
   BookOpenText,
@@ -26,6 +27,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { formatCitation, type CitationFormat } from "@/lib/citation";
+import { evaluateJournalSafety } from "@/lib/journal-safety";
 import {
   getCachedAbstractTranslation,
   getCachedTakeaways,
@@ -334,6 +336,7 @@ export function PaperCard({
 
   const tier = paper.journalMetrics?.primaryTier;
   const tierLabel = paper.journalMetrics?.tierLabel || null;
+  const safety = evaluateJournalSafety(paper);
   const hasImpactMetrics = Boolean(
     paper.journalMetrics &&
       (paper.journalMetrics.impactFactor > 0 ||
@@ -384,6 +387,15 @@ export function PaperCard({
         ) : (
           <span className="inline-block rounded-md border border-line-strong bg-elevated px-2 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
             Jurnal
+          </span>
+        )}
+        {safety.status === "caution" && (
+          <span
+            title={safety.detail}
+            className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-warn/45 bg-warn/12 px-2 py-0.5 text-[10px] font-semibold text-warn"
+          >
+            <AlertTriangle aria-hidden="true" className="h-3 w-3 shrink-0" />
+            <span>{safety.label}</span>
           </span>
         )}
         {hasImpactMetrics && paper.journalMetrics && (

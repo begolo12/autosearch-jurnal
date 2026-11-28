@@ -1,6 +1,7 @@
 import type {
   CitationStyleOption,
   ConversionMode,
+  DiscussionComparisonResult,
   LiteratureMatrixResult,
   LiteratureMatrixRow,
   LiteratureReviewDraft,
@@ -589,5 +590,64 @@ export async function generateLiteratureReviewDraft(params: {
       Array.isArray(parsed.references) && parsed.references.length > 0
         ? parsed.references.filter((r): r is string => typeof r === "string" && r.trim().length > 0)
         : fallbackRefs,
+  };
+}
+
+export async function generateDiscussionComparison(params: {
+  matrix: LiteratureMatrixResult;
+  userFinding?: string;
+}): Promise<DiscussionComparisonResult> {
+  const system = [
+    "Anda adalah analis riset akademik senior yang menyusun Peta Persamaan dan Perbedaan Temuan untuk Bab 4 (Pembahasan) dalam Bahasa Indonesia akademik baku.",
+    "Dasarkan seluruh perbandingan HANYA pada data matriks literatur dan temuan pengguna yang diberikan. Jangan mengarang angka atau hasil.",
+    "Kembalikan HANYA JSON valid (tanpa markdown code fence) dengan struktur persis:",
+    "{",
+    '  "summary": "2-3 kalimat ringkasan pola keselarasan dan perbedaan antar-jurnal",',
+    '  "agreements": [',
+    '    { "point": "Judul poin kesamaan", "papers": "[1], [2]", "explanation": "Penjelasan ringkas mengapa sejalan" }',
+    "  ],",
+    '  "contradictions": [',
+    '    { "point": "Judul poin perbedaan", "papers": "[1] vs [3]", "explanation": "Penjelasan ringkas perbedaan hasil/konteks" }',
+    "  ],",
+    '  "bab4Paragraph": "1-2 paragraf pembahasan siap pakai untuk Bab 4 yang membandingkan temuan dengan rujukan [1], [2], dst."',
+    "}",
+    SCOPE_GUARD_RULE,
+    ANTI_DISCLOSURE_RULE,
+  ].join("\n");
+
+  const rowsBlock = params.matrix.rows
+    .map(
+      (r, idx) =>
+        `[${idx + 1}] ${r.title} (${r.authorsYear})\nMetode: ${r.method}\nTemuan: ${r.findings}\nKeterbatasan: ${r.limitations}`
+    )
+    .join("\n\n");
+
+  const user = [
+    params.userFinding?.trim()
+      ? `Temuan Penelitian Pengguna:\n${params.userFinding.trim()}`
+      : null,
+    `Data Matriks (${params.matrix.rows.length} Jurnal):\n${rowsBlock}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  const { content } = await callInferHub({
+    system,
+    user,
+    temperature: 0.25,
+    maxTokens: 2400,
+  });
+
+  const parsed = extractJsonObject<Partial<DiscussionComparisonResult>>(content);
+  return {
+    summary: parsed.summary?.trim() || "Ringkasan perbandingan belum tersedia.",
+    agreements: Array.isArray(parsed.agreements)
+      ? parsed.agreements.slice(0, 5)
+      : [],
+    contradictions: Array.isArray(parsed.contradictions)
+      ? parsed.contradictions.slice(0, 5)
+      : [],
+    bab4Paragraph:
+      parsed.bab4Paragraph?.trim() || params.matrix.synthesis || "-",
   };
 }
