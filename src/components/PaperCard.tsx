@@ -18,6 +18,7 @@ import {
   Languages,
   ListChecks,
   Loader2,
+  MoreHorizontal,
   Plus,
   Quote,
   Square,
@@ -120,6 +121,7 @@ export function PaperCard({
   const [showCitePanel, setShowCitePanel] = useState(false);
   const [showNotePanel, setShowNotePanel] = useState(false);
   const [showSavePanel, setShowSavePanel] = useState(false);
+  const [showMobileMore, setShowMobileMore] = useState(false);
   const [quickProjectName, setQuickProjectName] = useState("");
   const [creatingQuickProject, setCreatingQuickProject] = useState(false);
   const [noteDraft, setNoteDraft] = useState(note || "");
@@ -675,8 +677,178 @@ export function PaperCard({
           </p>
         )}
 
-        {/* Action Row */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+        {/* Mobile Android Compact Action Bar */}
+        <div className="mt-3.5 sm:hidden">
+          <div className="flex items-center gap-2">
+            {paper.pdfUrl ? (
+              <button
+                type="button"
+                onClick={() => onOpenReader(paper, false)}
+                className="btn-tactile inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 text-xs font-semibold text-white hover:bg-accent-hover"
+              >
+                <BookOpenText className="h-3.5 w-3.5" />
+                <span>Baca &amp; AI</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onOpenReader(paper, true)}
+                className="btn-tactile inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3.5 text-xs font-semibold text-white hover:bg-accent-hover"
+              >
+                <Languages className="h-3.5 w-3.5" />
+                <span>Terjemahkan</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={isConverting || isPdfLoading}
+              onClick={() => {
+                setShowConvertPanel((v) => !v);
+                setShowCitePanel(false);
+                setShowNotePanel(false);
+                setShowSavePanel(false);
+                setShowMobileMore(false);
+              }}
+              className={`btn-tactile inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-medium disabled:opacity-60 ${
+                showConvertPanel
+                  ? "border-accent bg-accent/15 text-accent-tint"
+                  : "border-line-strong bg-elevated text-ink-strong"
+              }`}
+            >
+              {isConverting || isPdfLoading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+              ) : (
+                <FileDown className="h-3.5 w-3.5" />
+              )}
+              <span>{isConverting || isPdfLoading ? "Proses" : "Ekspor"}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={bookmarkPending}
+              aria-label={isBookmarked ? "Kelola tersimpan" : "Simpan jurnal"}
+              onClick={() => {
+                setShowSavePanel((v) => !v);
+                setShowConvertPanel(false);
+                setShowCitePanel(false);
+                setShowNotePanel(false);
+                setShowMobileMore(false);
+              }}
+              className={`btn-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border ${
+                isBookmarked || showSavePanel
+                  ? "border-accent/45 bg-accent/15 text-accent-tint"
+                  : "border-line-strong bg-elevated text-ink-strong"
+              }`}
+            >
+              {bookmarkPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : isBookmarked ? (
+                <BookmarkCheck className="h-4 w-4" />
+              ) : (
+                <Bookmark className="h-4 w-4" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Aksi lainnya"
+              aria-expanded={showMobileMore}
+              onClick={() => {
+                setShowMobileMore((v) => !v);
+                setShowConvertPanel(false);
+                setShowCitePanel(false);
+                setShowNotePanel(false);
+                setShowSavePanel(false);
+              }}
+              className={`btn-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border ${
+                showMobileMore || selectedForMatrix
+                  ? "border-accent/45 bg-accent/15 text-accent-tint"
+                  : "border-line-strong bg-elevated text-ink-secondary"
+              }`}
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </div>
+
+          {showMobileMore && (
+            <div className="animate-panel-open mt-2 grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCitePanel((v) => !v);
+                  setShowConvertPanel(false);
+                  setShowNotePanel(false);
+                  setShowSavePanel(false);
+                }}
+                className={`btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium ${
+                  showCitePanel
+                    ? "border-accent bg-accent/15 text-accent-tint"
+                    : "border-line-strong bg-surface text-ink-strong"
+                }`}
+              >
+                <Quote className="h-3.5 w-3.5" />
+                <span>Sitasi</span>
+              </button>
+
+              {onOpenNetwork && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMobileMore(false);
+                    onOpenNetwork(paper);
+                  }}
+                  className="btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface px-2.5 text-xs font-medium text-ink-secondary"
+                >
+                  <GitBranch className="h-3.5 w-3.5 text-accent-soft" />
+                  <span>Jejaring</span>
+                </button>
+              )}
+
+              {onToggleSelectMatrix && (
+                <button
+                  type="button"
+                  onClick={() => onToggleSelectMatrix(paper)}
+                  className={`btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium ${
+                    selectedForMatrix
+                      ? "border-accent-soft bg-accent/20 text-accent-tint"
+                      : "border-line-strong bg-surface text-ink-secondary"
+                  }`}
+                >
+                  {selectedForMatrix ? (
+                    <CheckSquare className="h-3.5 w-3.5 text-accent-soft" />
+                  ) : (
+                    <Square className="h-3.5 w-3.5" />
+                  )}
+                  <span>{selectedForMatrix ? "Dipilih" : "Matriks"}</span>
+                </button>
+              )}
+
+              {bookmarkId && onUpdateBookmarkMeta && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowNotePanel((v) => !v);
+                    setShowConvertPanel(false);
+                    setShowCitePanel(false);
+                    setShowSavePanel(false);
+                  }}
+                  className={`btn-tactile col-span-3 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-medium ${
+                    showNotePanel || note || projectId
+                      ? "border-accent/40 bg-accent/12 text-accent-tint"
+                      : "border-line-strong bg-surface text-ink-secondary"
+                  }`}
+                >
+                  <StickyNote className="h-3.5 w-3.5" />
+                  <span>{note ? "Catatan & Proyek ✓" : "Proyek & Catatan"}</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Web Full 1-Click Toolbar */}
+        <div className="mt-3.5 hidden sm:flex sm:flex-wrap sm:items-center sm:gap-2">
           {paper.pdfUrl ? (
             <button
               type="button"

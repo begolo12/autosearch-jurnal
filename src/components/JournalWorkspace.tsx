@@ -15,7 +15,6 @@ import {
   FolderOpen,
   Gauge,
   HelpCircle,
-  History,
   Loader2,
   LogOut,
   PanelLeftClose,
@@ -37,6 +36,11 @@ import {
 import { AuthModal } from "@/components/AuthModal";
 import { CitationNetworkModal } from "@/components/CitationNetworkModal";
 import { LiteratureMatrixModal } from "@/components/LiteratureMatrixModal";
+import {
+  MobileBottomNav,
+  MobileFilterSheet,
+  MobileTopBar,
+} from "@/components/MobileAppShell";
 import { PaperCard } from "@/components/PaperCard";
 import { PdfReaderModal } from "@/components/PdfReaderModal";
 import { PwaRegistrar } from "@/components/PwaRegistrar";
@@ -200,6 +204,7 @@ export function JournalWorkspace() {
   const [yearFrom, setYearFrom] = useState<string>("");
   const [sort, setSort] = useState<SortOption>("relevance");
   const [showFilterMenu, setShowFilterMenu] = useState(false);
+  const [showMobileFilterSheet, setShowMobileFilterSheet] = useState(false);
 
   const [searchResult, setSearchResult] = useState<SearchResponse | null>(null);
   const [searching, setSearching] = useState(false);
@@ -706,6 +711,7 @@ export function JournalWorkspace() {
 
       if (e.key === "Escape") {
         setShowFilterMenu(false);
+        setShowMobileFilterSheet(false);
         setShowAuthModal(false);
         setShowShortcutsModal(false);
         setSettingsTab(null);
@@ -2274,9 +2280,47 @@ export function JournalWorkspace() {
           isLanding ? "ambient-rose-glow" : ""
         }`}
       >
-        {/* Top Utility Bar */}
+        <input
+          ref={pdfUploadInputRef}
+          type="file"
+          accept="application/pdf,.pdf"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void handleUploadPdfFile(file);
+          }}
+        />
+
+        {/* Dedicated Android Material 3 Mobile App Top Bar */}
+        <MobileTopBar
+          activeTab={activeTab}
+          isLanding={isLanding}
+          query={query}
+          onQueryChange={setQuery}
+          onSubmitSearch={() => void runSearch()}
+          onResetHome={resetToHome}
+          activeFilterCount={
+            (tierPreset !== "all" ? 1 : 0) +
+            (pdfOnly ? 1 : 0) +
+            (yearFrom ? 1 : 0) +
+            (selectedSources.length < ALL_SOURCES.length ? 1 : 0) +
+            (sort !== "relevance" ? 1 : 0)
+          }
+          onOpenFilterSheet={() => setShowMobileFilterSheet(true)}
+          uploadingPdf={uploadingPdf}
+          onTriggerUploadPdf={() => pdfUploadInputRef.current?.click()}
+          authUser={authUser}
+          onOpenAccount={() => setSettingsTab("account")}
+          onOpenAuth={() => setShowAuthModal(true)}
+          bookmarksCount={bookmarks.length}
+          conversionsCount={conversions.length}
+          historyCount={history.length}
+        />
+
+        {/* Desktop Web Top Utility Bar */}
         <header
-          className={`flex items-center justify-between gap-2 px-3.5 py-3 sm:px-6 ${
+          className={`hidden items-center justify-between gap-2 px-6 py-3 md:flex ${
             !isLanding ? "border-b border-line/60" : ""
           }`}
         >
@@ -2286,63 +2330,35 @@ export function JournalWorkspace() {
                 type="button"
                 aria-label="Buka sidebar"
                 onClick={() => setSidebarOpen(true)}
-                className="hidden rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-elevated hover:text-heading md:inline-flex"
+                className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-elevated hover:text-heading inline-flex"
               >
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={resetToHome}
-              className="flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap md:hidden"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo-mark.png?v=2"
-                alt="SmartSari"
-                className="h-6 w-6 shrink-0 object-contain"
-              />
-              <span className="text-sm font-semibold text-heading">
-                Smart<span className="text-accent-soft">Sari</span>
-              </span>
-            </button>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <input
-              ref={pdfUploadInputRef}
-              type="file"
-              accept="application/pdf,.pdf"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) void handleUploadPdfFile(file);
-              }}
-            />
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               disabled={uploadingPdf}
               onClick={() => pdfUploadInputRef.current?.click()}
               title="Unggah PDF pribadi (maks. 4 MB) untuk baca, terjemahan ID, tanya AI, dan ekspor Word"
-              className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-2.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60 sm:min-h-[34px] sm:px-3"
+              className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
             >
               {uploadingPdf ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
               ) : (
                 <Upload className="h-3.5 w-3.5 text-accent-soft" />
               )}
-              <span className="hidden sm:inline">Upload PDF</span>
-              <span className="sm:hidden">PDF</span>
+              <span>Upload PDF</span>
             </button>
             {quotaStatus && (
               <button
                 type="button"
                 onClick={() => setSettingsTab("general")}
                 title={`Sisa kuota AI harian: ${quotaStatus.remaining} dari ${quotaStatus.limit} (klik untuk detail)`}
-                className={`hidden h-8 items-center gap-1 rounded-full border border-line-strong bg-surface px-2.5 font-mono text-[11px] font-semibold transition-colors hover:border-accent-soft/45 ${
-                  !sidebarOpen ? "sm:inline-flex" : "sm:inline-flex md:hidden"
+                className={`h-8 items-center gap-1 rounded-full border border-line-strong bg-surface px-2.5 font-mono text-[11px] font-semibold transition-colors hover:border-accent-soft/45 ${
+                  !sidebarOpen ? "inline-flex" : "hidden"
                 } ${
                   quotaStatus.remaining === 0
                     ? "text-danger"
@@ -2360,7 +2376,7 @@ export function JournalWorkspace() {
               onClick={() => setShowShortcutsModal(true)}
               aria-label="Pintasan keyboard dan tips"
               title="Pintasan & Tips (?)"
-              className="btn-tactile hidden h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-secondary hover:border-accent-soft/45 hover:text-heading sm:inline-flex"
+              className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
             >
               <HelpCircle className="h-4 w-4" />
             </button>
@@ -2369,36 +2385,17 @@ export function JournalWorkspace() {
               onClick={() => setSettingsTab("general")}
               aria-label="Pengaturan tema, kuota, dan akun"
               title="Pengaturan & Tema"
-              className="btn-tactile inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-secondary hover:border-accent-soft/45 hover:text-heading sm:h-8 sm:w-8"
+              className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
             >
               <Settings className="h-4 w-4" />
             </button>
             <PwaRegistrar />
-            {authUser ? (
-              <button
-                type="button"
-                onClick={() => setSettingsTab("account")}
-                className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-xs font-medium text-heading hover:border-accent-soft/45 md:hidden"
-              >
-                <User className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
-                <span className="max-w-[68px] truncate">{authUser.name}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(true)}
-                className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading md:hidden"
-              >
-                <Cloud className="h-3.5 w-3.5 text-accent-soft" />
-                <span>Masuk</span>
-              </button>
-            )}
           </div>
         </header>
 
-        {/* Sticky Search Header When Showing Results */}
+        {/* Desktop Sticky Search Header When Showing Results */}
         {activeTab === "search" && !isLanding && (
-          <div className="sticky top-0 z-20 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur-md sm:px-6">
+          <div className="sticky top-0 z-20 hidden border-b border-line bg-canvas/90 px-6 py-3 backdrop-blur-md md:block">
             {renderPillSearchBar(true)}
           </div>
         )}
@@ -2453,7 +2450,7 @@ export function JournalWorkspace() {
 
           {activeTab === "search" && isLanding && (
             <div className="animate-fade-up flex min-h-[70vh] flex-col items-center justify-center py-4 sm:min-h-[74vh] sm:py-6">
-              <div className="mb-3 flex items-center gap-2.5 text-sm">
+              <div className="mb-3 hidden items-center gap-2.5 text-sm md:flex">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo-mark.png?v=2"
@@ -2660,8 +2657,99 @@ export function JournalWorkspace() {
                     </span>
                   </div>
 
-                  {/* Unified Tier + PDF Filter Chips & Quick Sort/Filter Row */}
-                  <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  {/* Mobile Android Horizontal Chip Strip */}
+                  <div className="-mx-4 mb-3 flex items-center gap-2 overflow-x-auto no-scrollbar px-4 pb-1 md:hidden">
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileFilterSheet(true)}
+                      className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-line-strong bg-surface px-3 text-xs font-semibold text-heading"
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-accent-soft" />
+                      <span>Filter</span>
+                      {sort !== "relevance" && (
+                        <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent-soft">
+                          {sort === "impact"
+                            ? "IF"
+                            : sort === "newest"
+                              ? "Baru"
+                              : "Sitasi"}
+                        </span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextPdfOnly = !pdfOnly;
+                        setPdfOnly(nextPdfOnly);
+                        void runSearch(
+                          searchResult.query,
+                          nextPdfOnly,
+                          undefined,
+                          1,
+                          false
+                        );
+                      }}
+                      className={`btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-medium transition-colors ${
+                        pdfOnly
+                          ? "border-ok/40 bg-ok/15 text-ok-soft"
+                          : "border-line-strong bg-surface text-ink-secondary"
+                      }`}
+                    >
+                      <FileText className="h-3 w-3" />
+                      <span>PDF Penuh</span>
+                    </button>
+
+                    {TIER_PRESETS.map((preset) => {
+                      const active = tierPreset === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => {
+                            setTierPreset(preset.id);
+                            void runSearch(
+                              searchResult.query,
+                              undefined,
+                              preset.id,
+                              1,
+                              false
+                            );
+                          }}
+                          className={`btn-tactile min-h-[36px] shrink-0 whitespace-nowrap rounded-xl px-3 text-xs font-medium transition-colors ${
+                            active
+                              ? "bg-accent text-white"
+                              : "border border-line-strong bg-surface text-ink-secondary"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+
+                    {searchResult.papers.length >= 2 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const topFive = groupedResults
+                            .flatMap((g) => g.papers)
+                            .slice(0, 5);
+                          const nextMap: Record<string, JournalPaper> = {};
+                          for (const p of topFive) {
+                            nextMap[p.paperKey] = p;
+                          }
+                          setSelectedPapersMap(nextMap);
+                        }}
+                        className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-accent/35 bg-accent/12 px-3 text-xs font-medium text-accent-tint"
+                      >
+                        <Table2 className="h-3 w-3" />
+                        <span>Pilih Top 5</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Desktop Unified Tier + PDF Filter Chips & Quick Sort/Filter Row */}
+                  <div className="mb-3 hidden md:flex md:items-center md:justify-between">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {TIER_PRESETS.map((preset) => {
                         const active = tierPreset === preset.id;
@@ -2769,52 +2857,18 @@ export function JournalWorkspace() {
                       )}
                     </div>
 
-                    <div
-                      className={
-                        searchResult.papers.length > 3
-                          ? "flex shrink-0 items-center gap-2 sm:w-auto"
-                          : "flex items-center sm:hidden"
-                      }
-                    >
-                      <select
-                        aria-label="Urutkan hasil di seluler"
-                        value={sort}
-                        onChange={(e) => {
-                          const nextSort = e.target.value as SortOption;
-                          setSort(nextSort);
-                          if (searchResult && activeTab === "search") {
-                            void runSearch(
-                              searchResult.query,
-                              undefined,
-                              undefined,
-                              1,
-                              false,
-                              false,
-                              nextSort
-                            );
-                          }
-                        }}
-                        className="shrink-0 cursor-pointer rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs font-medium leading-none text-ink-strong focus:border-accent-soft sm:hidden"
-                      >
-                        <option value="relevance">Relevansi</option>
-                        <option value="impact">Impact</option>
-                        <option value="newest">Terbaru</option>
-                        <option value="citations">Sitasi</option>
-                      </select>
-
-                      {searchResult.papers.length > 3 && (
-                        <div className="relative min-w-0 flex-1 sm:w-36 lg:w-40">
-                          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
-                          <input
-                            type="search"
-                            value={resultFilter}
-                            onChange={(e) => setResultFilter(e.target.value)}
-                            placeholder="Saring hasil..."
-                            className="min-h-[36px] w-full rounded-full border border-line-strong bg-surface py-1 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:min-h-[30px]"
-                          />
-                        </div>
-                      )}
-                    </div>
+                    {searchResult.papers.length > 3 && (
+                      <div className="relative w-36 shrink-0 lg:w-40">
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+                        <input
+                          type="search"
+                          value={resultFilter}
+                          onChange={(e) => setResultFilter(e.target.value)}
+                          placeholder="Saring hasil..."
+                          className="min-h-[30px] w-full rounded-full border border-line-strong bg-surface py-1 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Compact AI Research Brief & Query Optimizer */}
@@ -2951,7 +3005,7 @@ export function JournalWorkspace() {
                       {groupedResults.length > 1 && (
                         <nav
                           aria-label="Lompat ke peringkat"
-                          className="sticky top-[68px] z-10 -mx-1 mb-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-line bg-canvas/95 px-1 py-2 backdrop-blur-sm"
+                          className="sticky top-14 z-10 -mx-1 mb-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-line bg-canvas/95 px-1 py-2 backdrop-blur-sm md:top-[68px]"
                         >
                           <span className="shrink-0 text-[11px] font-medium text-ink-muted">
                             Lompat:
@@ -3623,86 +3677,97 @@ export function JournalWorkspace() {
         </button>
       )}
 
-      {/* Mobile Sticky Bottom Navigation */}
-      <nav
-        aria-label="Navigasi seluler"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab("search")}
-          className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 border-t-2 text-[10px] font-semibold ${
-            activeTab === "search" && settingsTab === null
-              ? "border-accent text-accent-soft"
-              : "border-transparent text-ink-secondary"
-          }`}
-        >
-          <Search className="h-4 w-4" />
-          <span>Cari</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("bookmarks")}
-          className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 border-t-2 text-[10px] font-semibold ${
-            activeTab === "bookmarks" && settingsTab === null
-              ? "border-accent text-accent-soft"
-              : "border-transparent text-ink-secondary"
-          }`}
-        >
-          <span className="relative">
-            <Bookmark className="h-4 w-4" />
-            {bookmarks.length > 0 && (
-              <span className="absolute -right-2.5 -top-1 rounded-full bg-accent px-1 font-mono text-[9px] leading-tight text-white">
-                {bookmarks.length}
-              </span>
-            )}
-          </span>
-          <span>Simpan</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("conversions")}
-          className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 border-t-2 text-[10px] font-semibold ${
-            activeTab === "conversions" && settingsTab === null
-              ? "border-accent text-accent-soft"
-              : "border-transparent text-ink-secondary"
-          }`}
-        >
-          <span className="relative">
-            <FileText className="h-4 w-4" />
-            {conversions.length > 0 && (
-              <span className="absolute -right-2.5 -top-1 rounded-full bg-accent px-1 font-mono text-[9px] leading-tight text-white">
-                {conversions.length}
-              </span>
-            )}
-          </span>
-          <span>Word</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("history")}
-          className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 border-t-2 text-[10px] font-semibold ${
-            activeTab === "history" && settingsTab === null
-              ? "border-accent text-accent-soft"
-              : "border-transparent text-ink-secondary"
-          }`}
-        >
-          <History className="h-4 w-4" />
-          <span>Riwayat</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSettingsTab("general")}
-          className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 border-t-2 text-[10px] font-semibold ${
-            settingsTab !== null
-              ? "border-accent text-accent-soft"
-              : "border-transparent text-ink-secondary"
-          }`}
-        >
-          <Settings className="h-4 w-4" />
-          <span>Setelan</span>
-        </button>
-      </nav>
+      {/* Mobile Material 3 Bottom Navigation Bar */}
+      <MobileBottomNav
+        activeTab={activeTab}
+        settingsOpen={settingsTab !== null}
+        bookmarksCount={bookmarks.length}
+        conversionsCount={conversions.length}
+        onSelectTab={(nextTab) => setActiveTab(nextTab)}
+        onOpenSettings={() => setSettingsTab("general")}
+      />
+
+      {/* Mobile Filter & Sort Bottom Sheet */}
+      {showMobileFilterSheet && searchResult && (
+        <MobileFilterSheet
+          sort={sort}
+          tierPreset={tierPreset}
+          tierPresets={TIER_PRESETS}
+          pdfOnly={pdfOnly}
+          selectedSources={selectedSources}
+          allSources={ALL_SOURCES}
+          yearFrom={yearFrom}
+          resultFilter={resultFilter}
+          totalPapers={searchResult.papers.length}
+          onChangeSort={(nextSort) => {
+            setSort(nextSort);
+            void runSearch(
+              searchResult.query,
+              undefined,
+              undefined,
+              1,
+              false,
+              false,
+              nextSort
+            );
+          }}
+          onChangeTier={(nextTier) => {
+            setTierPreset(nextTier);
+            void runSearch(
+              searchResult.query,
+              undefined,
+              nextTier,
+              1,
+              false
+            );
+          }}
+          onTogglePdfOnly={() => {
+            const nextPdf = !pdfOnly;
+            setPdfOnly(nextPdf);
+            void runSearch(searchResult.query, nextPdf, undefined, 1, false);
+          }}
+          onToggleSource={toggleSource}
+          onChangeYearFrom={(nextYear) => {
+            setYearFrom(nextYear);
+            void runSearch(
+              searchResult.query,
+              undefined,
+              undefined,
+              1,
+              false,
+              false,
+              undefined,
+              nextYear
+            );
+          }}
+          onChangeResultFilter={setResultFilter}
+          onResetFilters={() => {
+            const allSrc: SearchSource[] = [
+              "openalex",
+              "europepmc",
+              "crossref",
+            ];
+            setSort("relevance");
+            setTierPreset("all");
+            setPdfOnly(false);
+            setYearFrom("");
+            setSelectedSources(allSrc);
+            setResultFilter("");
+            void runSearch(
+              searchResult.query,
+              false,
+              "all",
+              1,
+              false,
+              false,
+              "relevance",
+              "",
+              allSrc
+            );
+          }}
+          onClose={() => setShowMobileFilterSheet(false)}
+        />
+      )}
 
       {/* Floating Literature Matrix Selection Bar */}
       {selectedMatrixList.length > 0 && (
