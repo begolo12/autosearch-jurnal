@@ -187,7 +187,7 @@ export function LiteratureMatrixModal({
                 <Table2 className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <h2 className="truncate text-base font-semibold tracking-tight text-heading sm:text-lg">
+                <h2 className="editorial-serif truncate text-lg font-semibold tracking-tight text-heading sm:text-xl">
                   Matriks Literatur &amp; Sintesis
                 </h2>
                 <p className="text-xs text-ink-secondary">
@@ -262,8 +262,8 @@ export function LiteratureMatrixModal({
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent/15 text-accent-soft">
                     <Layers className="h-3.5 w-3.5" />
                   </span>
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent-soft">
-                    01 · Sintesis Lintas Jurnal
+                  <h3 className="editorial-serif text-[17px] font-semibold text-heading">
+                    Sintesis Lintas Jurnal
                   </h3>
                 </div>
                 <button
@@ -295,8 +295,8 @@ export function LiteratureMatrixModal({
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-elevated text-accent-soft">
                     <Lightbulb className="h-3.5 w-3.5" />
                   </span>
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-heading">
-                    02 · Celah Penelitian (Research Gaps)
+                  <h3 className="editorial-serif text-[17px] font-semibold text-heading">
+                    Celah Penelitian (Research Gaps)
                   </h3>
                 </div>
                 <button
@@ -354,7 +354,7 @@ export function LiteratureMatrixModal({
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <h3 className="text-sm font-semibold text-heading">
+                <h3 className="editorial-serif text-base font-semibold text-heading">
                   Perbandingan Detail Jurnal
                 </h3>
                 <span className="rounded-full border border-line-strong bg-elevated px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
@@ -439,7 +439,7 @@ export function LiteratureMatrixModal({
                               {row.tier}
                             </span>
                           </div>
-                          <p className="font-semibold leading-snug text-heading">
+                          <p className="editorial-serif font-semibold leading-snug text-heading">
                             {row.title}
                           </p>
                           <p className="mt-1.5 text-[11px] leading-snug text-ink-secondary">
@@ -483,7 +483,7 @@ export function LiteratureMatrixModal({
                           {row.tier}
                         </span>
                       </div>
-                      <h4 className="text-sm font-semibold leading-snug text-heading sm:text-[15px]">
+                      <h4 className="editorial-serif text-[15px] font-semibold leading-snug text-heading sm:text-base">
                         {row.title}
                       </h4>
                       <p className="mt-1.5 text-xs text-ink-secondary">

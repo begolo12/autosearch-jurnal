@@ -59,7 +59,7 @@ export function LegalPageShell({
             {badgeIcon}
             <span>{badgeLabel}</span>
           </div>
-          <h1 className="text-3xl font-bold leading-[1.15] tracking-[-0.03em] text-heading sm:text-4xl">
+          <h1 className="editorial-serif text-3xl font-medium leading-[1.12] tracking-[-0.025em] text-heading sm:text-4xl">
             {title}
           </h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-7 text-ink-body">

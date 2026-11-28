@@ -66,12 +66,12 @@ export function MobileTopBar({
 }: MobileTopBarProps) {
   if (activeTab === "search" && !isLanding) {
     return (
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-line bg-surface/95 px-2.5 backdrop-blur-md md:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-line bg-surface/92 px-2 backdrop-blur-xl md:hidden">
         <button
           type="button"
           onClick={onResetHome}
           aria-label="Kembali ke beranda"
-          className="btn-tactile inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-elevated hover:text-heading"
+          className="btn-tactile inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-elevated hover:text-heading"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -81,7 +81,7 @@ export function MobileTopBar({
             e.preventDefault();
             onSubmitSearch();
           }}
-          className="flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3"
+          className="flex h-10 min-w-0 flex-1 items-center gap-1 rounded-full border border-line-strong bg-elevated/90 px-2.5"
         >
           <Search className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
           <input
@@ -89,7 +89,7 @@ export function MobileTopBar({
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Cari topik atau DOI..."
-            className="search-pill-input min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted"
+            className="search-pill-input min-w-0 flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-muted"
           />
           {query.trim().length > 0 && (
             <button
@@ -107,7 +107,7 @@ export function MobileTopBar({
           type="button"
           onClick={onOpenFilterSheet}
           aria-label="Buka filter dan urutan"
-          className={`btn-tactile relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+          className={`btn-tactile relative inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
             activeFilterCount > 0
               ? "bg-accent/15 text-accent-soft"
               : "text-ink-secondary hover:bg-elevated hover:text-heading"
@@ -115,7 +115,7 @@ export function MobileTopBar({
         >
           <SlidersHorizontal className="h-4.5 w-4.5" />
           {activeFilterCount > 0 && (
-            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] font-bold text-white">
+            <span className="absolute right-1 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] font-bold text-white">
               {activeFilterCount}
             </span>
           )}
@@ -134,10 +134,10 @@ export function MobileTopBar({
           : null;
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line/70 bg-surface/95 px-3.5 backdrop-blur-md md:hidden">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line/70 bg-surface/92 px-3.5 backdrop-blur-xl md:hidden">
       {sectionMeta ? (
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-base font-semibold tracking-tight text-heading">
+          <span className="editorial-serif truncate text-[17px] font-semibold tracking-tight text-heading">
             {sectionMeta.title}
           </span>
           <span className="rounded-full border border-line-strong bg-elevated px-2 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
@@ -271,7 +271,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Navigasi utama seluler"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/92 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-xl md:hidden"
     >
       {navItems.map(({ id, label, Icon, badge, active, onClick }) => (
         <button
@@ -394,7 +394,7 @@ export function MobileFilterSheet<TPreset extends string>({
 
         <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
           <div>
-            <h2 className="text-base font-semibold text-heading">
+            <h2 className="editorial-serif text-lg font-semibold text-heading">
               Filter &amp; Urutan
             </h2>
             <p className="text-xs text-ink-secondary">

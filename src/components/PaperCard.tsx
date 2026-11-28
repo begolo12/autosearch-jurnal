@@ -347,25 +347,24 @@ export function PaperCard({
         ? "bg-accent/15 text-accent-soft border border-accent/35"
         : "border border-line-strong bg-elevated text-ink-body";
 
-  const metaItems: string[] = [];
-  if (paper.authors.length > 0) {
-    const firstAuthors = paper.authors.slice(0, 3).join(", ");
-    metaItems.push(
-      paper.authors.length > 3 ? `${firstAuthors} dkk.` : firstAuthors
-    );
-  }
-  if (paper.venue) metaItems.push(paper.venue);
-  if (paper.year) metaItems.push(String(paper.year));
+  const authorLabel =
+    paper.authors.length > 0
+      ? paper.authors.length > 3
+        ? `${paper.authors.slice(0, 3).join(", ")} dkk.`
+        : paper.authors.slice(0, 3).join(", ")
+      : null;
+
+  const secondaryMeta: string[] = [];
   if (paper.citations !== null && paper.citations >= 0) {
-    metaItems.push(`${paper.citations.toLocaleString("id-ID")} sitasi`);
+    secondaryMeta.push(`${paper.citations.toLocaleString("id-ID")} sitasi`);
   }
-  metaItems.push(SOURCE_LABELS[paper.source] || paper.source);
-  if (paper.language) metaItems.push(paper.language);
+  secondaryMeta.push(SOURCE_LABELS[paper.source] || paper.source);
+  if (paper.language) secondaryMeta.push(paper.language);
 
   return (
-    <article className="-mx-3 rounded-2xl border border-transparent px-4 py-5 transition-all duration-150 hover:border-line-strong/70 hover:bg-surface/85 sm:grid sm:grid-cols-[96px_1fr] sm:gap-6">
-      {/* Left Rank Indicator */}
-      <div className="mb-2 flex items-baseline gap-2.5 sm:mb-0 sm:block sm:pt-0.5">
+    <article className="-mx-3 rounded-2xl border border-transparent px-4 py-5 transition-[background-color,border-color] duration-150 hover:border-line-strong/80 hover:bg-surface/90 sm:grid sm:grid-cols-[104px_1fr] sm:gap-6">
+      {/* Left Rank Indicator & Unboxed Bibliometrics */}
+      <div className="mb-2.5 flex items-baseline gap-3 sm:mb-0 sm:block sm:pt-1">
         {tierLabel ? (
           <span
             title={
@@ -375,7 +374,7 @@ export function PaperCard({
                   : "Estimasi SINTA berdasarkan metrik indeks OpenAlex"
                 : undefined
             }
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold tracking-tight ${tierBadgeClass}`}
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold tracking-tight ${tierBadgeClass}`}
           >
             {tierLabel}
             {tier?.startsWith("SINTA") && paper.journalMetrics?.sintaVerified && (
@@ -388,13 +387,23 @@ export function PaperCard({
           </span>
         )}
         {hasImpactMetrics && paper.journalMetrics && (
-          <div className="flex items-center gap-1.5 font-mono text-[10px] tabular-nums text-ink-secondary sm:mt-2 sm:flex-col sm:items-start sm:gap-1">
-            <span className="rounded border border-line bg-canvas px-1.5 py-0.5">
-              IF {paper.journalMetrics.impactFactor}
-            </span>
-            <span className="rounded border border-line bg-canvas px-1.5 py-0.5">
-              H-{paper.journalMetrics.hIndex}
-            </span>
+          <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums sm:mt-2.5 sm:flex-col sm:items-start sm:gap-1">
+            {paper.journalMetrics.impactFactor > 0 && (
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-ink-muted">IF</span>
+                <span className="font-semibold text-ink-strong">
+                  {paper.journalMetrics.impactFactor}
+                </span>
+              </div>
+            )}
+            {paper.journalMetrics.hIndex > 0 && (
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-ink-muted">H-idx</span>
+                <span className="font-semibold text-ink-strong">
+                  {paper.journalMetrics.hIndex}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -402,7 +411,7 @@ export function PaperCard({
       {/* Main Content */}
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[16.5px] font-semibold leading-[1.35] tracking-[-0.015em] text-ink sm:text-[17.5px]">
+          <h3 className="editorial-serif text-[18px] font-semibold leading-[1.32] tracking-[-0.015em] text-heading sm:text-[19.5px]">
             {translatedAbstract ? translatedAbstract.title : paper.title}
           </h3>
           <button
@@ -421,7 +430,7 @@ export function PaperCard({
                 })
                 .catch(() => {});
             }}
-            className="mt-0.5 inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1 rounded-md border border-transparent px-2 py-1 text-[11px] text-ink-muted transition-colors hover:border-line-strong hover:bg-elevated hover:text-heading sm:min-h-0 sm:min-w-0 sm:px-1.5 sm:py-0.5"
+            className="mt-0.5 inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1 rounded-lg border border-transparent px-2 py-1 text-[11px] text-ink-muted transition-colors hover:border-line-strong hover:bg-elevated hover:text-heading sm:min-h-0 sm:min-w-0 sm:px-1.5 sm:py-1"
           >
             {copiedTitle ? (
               <Check className="h-3.5 w-3.5 text-ok" />
@@ -431,77 +440,114 @@ export function PaperCard({
           </button>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] leading-relaxed text-ink-secondary">
-          {paper.pdfUrl ? (
-            <span className="inline-flex items-center rounded-full border border-ok/30 bg-ok/10 px-2.5 py-0.5 text-[11px] font-medium text-ok-soft">
-              PDF Akses Terbuka
-            </span>
-          ) : (
-            <span className="inline-flex items-center rounded-full border border-line-strong bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
-              Abstrak &amp; DOI
-            </span>
+        {/* Clean 2-Line Scholarly Metadata */}
+        <div className="mt-1.5 space-y-1">
+          {(authorLabel || paper.venue || paper.year) && (
+            <p className="text-[13px] leading-relaxed text-ink-body">
+              {authorLabel && (
+                <span className="font-medium text-ink-strong">{authorLabel}</span>
+              )}
+              {authorLabel && (paper.venue || paper.year) && (
+                <span className="mx-1.5 text-ink-muted">·</span>
+              )}
+              {paper.venue && (
+                <span className="italic text-ink-secondary">{paper.venue}</span>
+              )}
+              {paper.year && (
+                <>
+                  {(authorLabel || paper.venue) && (
+                    <span className="mx-1.5 text-ink-muted">·</span>
+                  )}
+                  <span className="font-mono text-xs tabular-nums text-ink-secondary">
+                    {paper.year}
+                  </span>
+                </>
+              )}
+            </p>
           )}
-          <span className="min-w-0">{metaItems.join(" · ")}</span>
-          {(paper.doi || getSafeHttpUrl(paper.landingUrl)) && (
-            <div className="inline-flex flex-wrap items-center gap-1.5">
-              {paper.doi && (
+
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs leading-relaxed text-ink-secondary">
+            {paper.pdfUrl ? (
+              <span className="inline-flex items-center gap-1.5 font-medium text-ok-soft">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-ok"
+                />
+                PDF Terbuka
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-ink-faint"
+                />
+                Abstrak &amp; DOI
+              </span>
+            )}
+
+            <span className="text-ink-muted">{secondaryMeta.join(" · ")}</span>
+
+            {(paper.doi || getSafeHttpUrl(paper.landingUrl)) && (
+              <div className="inline-flex flex-wrap items-center gap-2">
+                {paper.doi && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard
+                        .writeText(paper.doi!)
+                        .then(() => {
+                          setCopiedDoi(true);
+                          setTimeout(() => setCopiedDoi(false), 1800);
+                        })
+                        .catch(() => {});
+                    }}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-md px-1.5 py-1 font-mono text-[11px] text-ink-secondary transition-colors hover:bg-elevated hover:text-heading sm:min-h-0 sm:px-1 sm:py-0.5 sm:text-[11px]"
+                  >
+                    {copiedDoi ? (
+                      <>
+                        <Check className="h-3 w-3 text-ok" />
+                        <span className="text-ok">DOI tersalin</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span>Salin DOI</span>
+                      </>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
+                    const link = paper.doi
+                      ? `https://doi.org/${paper.doi}`
+                      : getSafeHttpUrl(paper.landingUrl);
+                    if (!link) return;
                     void navigator.clipboard
-                      .writeText(paper.doi!)
+                      .writeText(link)
                       .then(() => {
-                        setCopiedDoi(true);
-                        setTimeout(() => setCopiedDoi(false), 1800);
+                        setCopiedLink(true);
+                        setTimeout(() => setCopiedLink(false), 1800);
                       })
                       .catch(() => {});
                   }}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-line-strong bg-elevated px-2.5 py-1 font-mono text-[11px] text-ink-secondary transition-colors hover:border-accent-soft/45 hover:text-heading sm:min-h-0 sm:rounded sm:px-1.5 sm:py-0.5 sm:text-[10px]"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-ink-secondary transition-colors hover:bg-elevated hover:text-heading sm:min-h-0 sm:px-1 sm:py-0.5 sm:text-[11px]"
                 >
-                  {copiedDoi ? (
+                  {copiedLink ? (
                     <>
-                      <Check className="h-2.5 w-2.5 text-ok" />
-                      <span className="text-ok">DOI tersalin</span>
+                      <Check className="h-3 w-3 text-ok" />
+                      <span className="text-ok">Tautan tersalin</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-2.5 w-2.5" />
-                      <span>DOI</span>
+                      <Copy className="h-3 w-3" />
+                      <span>Salin tautan</span>
                     </>
                   )}
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  const link = paper.doi
-                    ? `https://doi.org/${paper.doi}`
-                    : getSafeHttpUrl(paper.landingUrl);
-                  if (!link) return;
-                  void navigator.clipboard
-                    .writeText(link)
-                    .then(() => {
-                      setCopiedLink(true);
-                      setTimeout(() => setCopiedLink(false), 1800);
-                    })
-                    .catch(() => {});
-                }}
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-line-strong bg-elevated px-2.5 py-1 text-[11px] text-ink-secondary transition-colors hover:border-accent-soft/45 hover:text-heading sm:min-h-0 sm:rounded sm:px-1.5 sm:py-0.5 sm:text-[10px]"
-              >
-                {copiedLink ? (
-                  <>
-                    <Check className="h-2.5 w-2.5 text-ok" />
-                    <span className="text-ok">Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-2.5 w-2.5" />
-                    <span>Salin tautan</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
 
         {abstractText ? (
@@ -847,13 +893,13 @@ export function PaperCard({
           )}
         </div>
 
-        {/* Desktop Web Full 1-Click Toolbar */}
-        <div className="mt-3.5 hidden sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+        {/* Desktop Web Quiet Editorial Toolbar */}
+        <div className="mt-3.5 hidden sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
           {paper.pdfUrl ? (
             <button
               type="button"
               onClick={() => onOpenReader(paper, false)}
-              className="btn-tactile col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover sm:col-span-1 sm:min-h-[34px] sm:justify-start"
+              className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
             >
               <BookOpenText className="h-3.5 w-3.5" />
               Baca &amp; AI
@@ -862,7 +908,7 @@ export function PaperCard({
             <button
               type="button"
               onClick={() => onOpenReader(paper, true)}
-              className="btn-tactile col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover sm:col-span-1 sm:min-h-[34px] sm:justify-start"
+              className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
             >
               <Languages className="h-3.5 w-3.5" />
               Terjemahkan &amp; AI
@@ -878,10 +924,10 @@ export function PaperCard({
               setShowNotePanel(false);
               setShowSavePanel(false);
             }}
-            className={`btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-60 sm:min-h-[34px] sm:justify-start ${
+            className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${
               showConvertPanel
                 ? "border-accent bg-accent/15 text-accent-tint"
-                : "border-line-strong bg-elevated text-ink-strong hover:border-line-hover hover:text-heading"
+                : "border-line bg-surface/65 text-ink-body hover:border-line-strong hover:bg-elevated hover:text-heading"
             }`}
           >
             {isConverting || isPdfLoading ? (
@@ -911,10 +957,10 @@ export function PaperCard({
               setShowNotePanel(false);
               setShowSavePanel(false);
             }}
-            className={`btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium sm:min-h-[34px] sm:justify-start ${
+            className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
               showCitePanel
                 ? "border-accent bg-accent/15 text-accent-tint"
-                : "border-line-strong bg-elevated text-ink-strong hover:border-line-hover hover:text-heading"
+                : "border-line bg-surface/65 text-ink-body hover:border-line-strong hover:bg-elevated hover:text-heading"
             }`}
           >
             <Quote className="h-3.5 w-3.5" />
@@ -925,7 +971,7 @@ export function PaperCard({
             <button
               type="button"
               onClick={() => onOpenNetwork(paper)}
-              className="btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent-soft/45 hover:text-accent-tint sm:min-h-[34px] sm:justify-start"
+              className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-line bg-surface/65 px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent-soft/45 hover:bg-elevated hover:text-accent-tint"
             >
               <GitBranch className="h-3.5 w-3.5 text-accent-soft" />
               <span>Jejaring</span>
@@ -936,10 +982,10 @@ export function PaperCard({
             <button
               type="button"
               onClick={() => onToggleSelectMatrix(paper)}
-              className={`btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium sm:min-h-[34px] sm:justify-start ${
+              className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
                 selectedForMatrix
                   ? "border-accent-soft bg-accent/20 text-accent-tint"
-                  : "border-line-strong bg-elevated text-ink-secondary hover:border-line-hover hover:text-heading"
+                  : "border-line bg-surface/65 text-ink-secondary hover:border-line-strong hover:bg-elevated hover:text-heading"
               }`}
             >
               {selectedForMatrix ? (
@@ -960,10 +1006,10 @@ export function PaperCard({
               setShowCitePanel(false);
               setShowNotePanel(false);
             }}
-            className={`btn-tactile inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium sm:min-h-[34px] sm:justify-start ${
+            className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
               isBookmarked || showSavePanel
                 ? "border-accent/45 bg-accent/15 text-accent-tint"
-                : "border-line-strong bg-elevated text-ink-strong hover:border-line-hover hover:text-heading"
+                : "border-line bg-surface/65 text-ink-body hover:border-line-strong hover:bg-elevated hover:text-heading"
             }`}
           >
             {bookmarkPending ? (
@@ -996,10 +1042,10 @@ export function PaperCard({
                 setShowCitePanel(false);
                 setShowSavePanel(false);
               }}
-              className={`btn-tactile col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium sm:col-span-1 sm:min-h-[34px] sm:justify-start ${
+              className={`btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
                 showNotePanel || note || projectId
                   ? "border-accent/40 bg-accent/12 text-accent-tint"
-                  : "border-line-strong bg-elevated text-ink-secondary hover:border-line-hover hover:text-heading"
+                  : "border-line bg-surface/65 text-ink-secondary hover:border-line-strong hover:bg-elevated hover:text-heading"
               }`}
             >
               <StickyNote className="h-3.5 w-3.5" />
@@ -1010,7 +1056,7 @@ export function PaperCard({
 
         {/* Inline Direct Save to Library / Research Project Picker */}
         {showSavePanel && (
-          <div className="animate-panel-open mt-3 space-y-3 rounded-xl border border-line-strong border-t-2 border-t-accent/65 bg-surface p-3.5 shadow-lg">
+          <div className="animate-panel-open mt-3 space-y-3 rounded-2xl border border-line-strong bg-elevated/55 p-4 shadow-lg">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-heading">
                 Simpan ke Pustaka
@@ -1108,7 +1154,7 @@ export function PaperCard({
 
         {/* Inline 1-Click Citation Panel */}
         {showCitePanel && (
-          <div className="animate-panel-open mt-3 rounded-xl border border-line-strong border-t-2 border-t-accent/65 bg-surface p-3.5 shadow-lg">
+          <div className="animate-panel-open mt-3 rounded-2xl border border-line-strong bg-elevated/55 p-4 shadow-lg">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1">
                 {(
@@ -1171,7 +1217,7 @@ export function PaperCard({
 
         {/* Unified Download & Word Export Panel */}
         {showConvertPanel && (
-          <div className="animate-panel-open mt-3 rounded-xl border border-line-strong border-t-2 border-t-accent/65 bg-surface p-3.5 shadow-lg">
+          <div className="animate-panel-open mt-3 rounded-2xl border border-line-strong bg-elevated/55 p-4 shadow-lg">
             <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-line pb-3">
               {paper.pdfUrl && (
                 <button
@@ -1270,7 +1316,7 @@ export function PaperCard({
 
         {/* Inline Project & Note Panel (Saved Papers) */}
         {showNotePanel && bookmarkId && onUpdateBookmarkMeta && (
-          <div className="animate-panel-open mt-3 space-y-3 rounded-xl border border-line-strong border-t-2 border-t-accent/65 bg-surface p-3.5 shadow-lg">
+          <div className="animate-panel-open mt-3 space-y-3 rounded-2xl border border-line-strong bg-elevated/55 p-4 shadow-lg">
             {projects && projects.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary">

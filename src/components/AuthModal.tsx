@@ -504,7 +504,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
               <Cloud className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-semibold text-heading">
+              <h2 className="editorial-serif text-lg font-semibold text-heading">
                 {mode === "forgot"
                   ? "Atur Ulang Kata Sandi"
                   : "Sinkronkan Ruang Riset"}

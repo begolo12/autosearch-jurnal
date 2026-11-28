@@ -309,7 +309,7 @@ export function SettingsModal({
               <Settings className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-heading">
+              <h2 className="editorial-serif text-lg font-semibold text-heading">
                 Pengaturan SmartSari
               </h2>
               <p className="truncate text-xs text-ink-secondary">
@@ -408,7 +408,7 @@ export function SettingsModal({
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
                     <div
-                      className={`h-full rounded-full transition-all ${
+                      className={`h-full rounded-full transition-[width] duration-300 ${
                         quotaStatus.remaining === 0
                           ? "bg-danger"
                           : quotaStatus.remaining <= 2

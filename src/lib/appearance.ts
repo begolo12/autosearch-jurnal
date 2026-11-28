@@ -39,13 +39,13 @@ export const PALETTE_OPTIONS: Array<{
     id: "rose",
     label: "Mawar",
     desc: "Aksen bawaan SmartSari",
-    swatch: "#DB2777",
+    swatch: "#C81E68",
   },
   {
     id: "indigo",
     label: "Indigo",
     desc: "Nuansa akademik modern",
-    swatch: "#4F46E5",
+    swatch: "#4338CA",
   },
   {
     id: "emerald",
@@ -139,7 +139,7 @@ export function applyAppearanceToDom(prefs: AppearancePrefs): void {
     'meta[name="theme-color"]'
   );
   if (metaTheme) {
-    metaTheme.content = resolved === "light" ? "#F8FAFC" : "#0E0F12";
+    metaTheme.content = resolved === "light" ? "#F7F5F0" : "#09090C";
   }
 }
 
