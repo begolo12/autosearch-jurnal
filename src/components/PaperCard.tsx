@@ -365,7 +365,7 @@ export function PaperCard({
   if (paper.language) secondaryMeta.push(paper.language);
 
   return (
-    <article className="rounded-2xl border border-transparent px-3 py-4 transition-[background-color,border-color] duration-150 hover:border-line-strong/80 hover:bg-surface/90 sm:-mx-3 sm:grid sm:grid-cols-[104px_1fr] sm:gap-6 sm:px-4 sm:py-5">
+    <article className="rounded-2xl border border-line bg-surface p-4 transition-[background-color,border-color] duration-150 hover:border-line-strong/80 sm:-mx-3 sm:grid sm:grid-cols-[104px_1fr] sm:gap-6 sm:border-transparent sm:bg-transparent sm:px-4 sm:py-5 sm:hover:bg-surface/90">
       {/* Left Rank Indicator & Unboxed Bibliometrics */}
       <div className="mb-2.5 flex items-baseline gap-3 sm:mb-0 sm:block sm:pt-1">
         {tierLabel ? (
@@ -423,7 +423,7 @@ export function PaperCard({
       {/* Main Content */}
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="editorial-serif text-[18px] font-semibold leading-[1.32] tracking-[-0.015em] text-heading sm:text-[19.5px]">
+          <h3 className="text-[15.5px] font-semibold leading-snug tracking-[-0.01em] text-heading sm:editorial-serif sm:text-[19.5px] sm:leading-[1.32] sm:tracking-[-0.015em]">
             {translatedAbstract ? translatedAbstract.title : paper.title}
           </h3>
           <button

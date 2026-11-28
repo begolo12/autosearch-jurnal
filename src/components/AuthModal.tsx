@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
-  Cloud,
   Eye,
   EyeOff,
   KeyRound,
@@ -511,19 +510,26 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
         />
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent-soft">
-              <Cloud className="h-4 w-4" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated p-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-mark.png?v=2"
+                alt="SmartSari"
+                className="h-full w-full object-contain"
+              />
             </span>
             <div>
-              <h2 className="editorial-serif text-lg font-semibold text-heading">
+              <h2 className="text-base font-semibold text-heading sm:text-lg">
                 {mode === "forgot"
                   ? "Atur Ulang Kata Sandi"
-                  : "Sinkronkan Ruang Riset"}
+                  : mode === "register"
+                    ? "Buat Akun SmartSari"
+                    : "Masuk ke SmartSari"}
               </h2>
               <p className="text-xs text-ink-secondary">
                 {mode === "forgot"
                   ? "Verifikasi email Anda dengan kode OTP 6 digit."
-                  : "Simpan proyek, catatan & riwayat di semua perangkat."}
+                  : "Simpan jurnal, catatan, dan riwayat riset Anda."}
               </p>
             </div>
           </div>
