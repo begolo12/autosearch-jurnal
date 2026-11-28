@@ -15,11 +15,11 @@ export interface SearchDefaultPrefs {
   defaultTierPreset: DefaultTierPreset;
 }
 
-export const APPEARANCE_STORAGE_KEY = "smartsari:v1:appearance";
+export const APPEARANCE_STORAGE_KEY = "smartsari:v2:appearance";
 export const SEARCH_PREFS_STORAGE_KEY = "smartsari:v1:search_prefs";
 
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
-  theme: "dark",
+  theme: "light",
   palette: "rose",
 };
 
@@ -39,7 +39,7 @@ export const PALETTE_OPTIONS: Array<{
     id: "rose",
     label: "Mawar",
     desc: "Aksen bawaan SmartSari",
-    swatch: "#C81E68",
+    swatch: "#9D174D",
   },
   {
     id: "indigo",
@@ -114,20 +114,20 @@ export function resolveTheme(theme: ThemePreference): "dark" | "light" {
   if (
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: light)").matches
+    window.matchMedia("(prefers-color-scheme: dark)").matches
   ) {
-    return "light";
+    return "dark";
   }
-  return "dark";
+  return "light";
 }
 
 export function getActiveResolvedTheme(): "dark" | "light" {
   if (typeof document !== "undefined") {
-    return document.documentElement.dataset.theme === "light"
-      ? "light"
-      : "dark";
+    return document.documentElement.dataset.theme === "dark"
+      ? "dark"
+      : "light";
   }
-  return "dark";
+  return "light";
 }
 
 export function applyAppearanceToDom(prefs: AppearancePrefs): void {
@@ -139,7 +139,7 @@ export function applyAppearanceToDom(prefs: AppearancePrefs): void {
     'meta[name="theme-color"]'
   );
   if (metaTheme) {
-    metaTheme.content = resolved === "light" ? "#F7F5F0" : "#09090C";
+    metaTheme.content = resolved === "dark" ? "#131210" : "#F7F4EE";
   }
 }
 
@@ -195,4 +195,4 @@ export function saveSearchPrefs(prefs: SearchDefaultPrefs): void {
 
 export const APPEARANCE_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(
   APPEARANCE_STORAGE_KEY
-)});var p=raw?JSON.parse(raw):{};var t=p.theme==="light"||p.theme==="dark"||p.theme==="system"?p.theme:"dark";var r=t==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;var c=p.palette==="rose"||p.palette==="indigo"||p.palette==="emerald"||p.palette==="sky"||p.palette==="amber"?p.palette:"rose";document.documentElement.dataset.theme=r;document.documentElement.dataset.palette=c;}catch(e){}})();`;
+)});var p=raw?JSON.parse(raw):{};var t=p.theme==="light"||p.theme==="dark"||p.theme==="system"?p.theme:"light";var r=t==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var c=p.palette==="rose"||p.palette==="indigo"||p.palette==="emerald"||p.palette==="sky"||p.palette==="amber"?p.palette:"rose";document.documentElement.dataset.theme=r;document.documentElement.dataset.palette=c;}catch(e){}})();`;

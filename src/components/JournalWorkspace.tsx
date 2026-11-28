@@ -7,10 +7,8 @@ import {
   ArrowUp,
   ArrowUpRight,
   BookOpen,
-  Bookmark,
   Check,
   ChevronRight,
-  Cloud,
   Copy,
   FileDown,
   FileText,
@@ -19,15 +17,14 @@ import {
   HelpCircle,
   Loader2,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Moon,
   Plus,
   RefreshCw,
   Search,
   Settings,
   Share2,
   SlidersHorizontal,
-  SquarePen,
+  Sun,
   Table2,
   Trash2,
   Upload,
@@ -52,7 +49,10 @@ import { FootnoteLinkedText } from "@/lib/footnote-links";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import {
   DEFAULT_SEARCH_PREFS,
+  getActiveResolvedTheme,
+  getStoredAppearance,
   getStoredSearchPrefs,
+  saveAppearance,
   type SearchDefaultPrefs,
 } from "@/lib/appearance";
 import {
@@ -202,7 +202,7 @@ function parseFilenameFromHeader(
 
 export function JournalWorkspace() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("search");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("light");
 
   const [query, setQuery] = useState("");
   const [selectedSources, setSelectedSources] = useState<SearchSource[]>([
@@ -515,7 +515,6 @@ export function JournalWorkspace() {
             ? urlTab
             : saved.activeTab
         );
-        setSidebarOpen(saved.sidebarOpen);
         setSelectedProjectId(urlProject ?? saved.selectedProjectId);
         setQuery(urlQuery ?? saved.query);
         if (saved.selectedSources?.length) {
@@ -617,17 +616,28 @@ export function JournalWorkspace() {
   }, [reloadWorkspaceData]);
 
   useEffect(() => {
+    const syncTheme = () => setResolvedTheme(getActiveResolvedTheme());
+    queueMicrotask(syncTheme);
     const onQuotaUpdated = () => {
       void refreshQuota();
     };
+    window.addEventListener("smartsari:appearance-changed", syncTheme);
     window.addEventListener("smartsari:quota-updated", onQuotaUpdated);
     return () => {
+      window.removeEventListener("smartsari:appearance-changed", syncTheme);
       window.removeEventListener("smartsari:quota-updated", onQuotaUpdated);
       if (uploadedBlobUrlRef.current) {
         URL.revokeObjectURL(uploadedBlobUrlRef.current);
       }
     };
   }, [refreshQuota]);
+
+  const handleToggleQuickTheme = useCallback(() => {
+    const current = getStoredAppearance();
+    const nextTheme = resolvedTheme === "light" ? "dark" : "light";
+    saveAppearance({ ...current, theme: nextTheme });
+    setResolvedTheme(nextTheme);
+  }, [resolvedTheme]);
 
   useEffect(() => {
     if (!sessionHydratedRef.current) return;
@@ -640,7 +650,7 @@ export function JournalWorkspace() {
 
     setUiSession({
       activeTab,
-      sidebarOpen,
+      sidebarOpen: false,
       selectedProjectId,
       query,
       selectedSources,
@@ -694,7 +704,6 @@ export function JournalWorkspace() {
     }
   }, [
     activeTab,
-    sidebarOpen,
     selectedProjectId,
     query,
     selectedSources,
@@ -2081,357 +2090,7 @@ export function JournalWorkspace() {
   };
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      {/* Collapsible Left Sidebar */}
-      <aside
-        className={`hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen ${
-          sidebarOpen ? "w-[264px]" : "w-0 overflow-hidden border-r-0"
-        }`}
-      >
-        {/* Sidebar Top Header */}
-        <div className="flex items-center justify-between px-4 py-3.5">
-          <button
-            type="button"
-            onClick={resetToHome}
-            className="flex items-center gap-2 text-left"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo-mark.png?v=2"
-              alt="SmartSari"
-              className="h-6 w-6 object-contain"
-            />
-            <span className="text-sm font-semibold tracking-[-0.01em] text-ink">
-              Smart<span className="text-accent-soft">Sari</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            aria-label="Tutup sidebar"
-            onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-chip-active hover:text-heading"
-          >
-            <PanelLeftClose aria-hidden="true" className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Editorial Sidebar Navigation */}
-        <nav aria-label="Menu utama" className="space-y-1 px-2.5">
-          <button
-            type="button"
-            onClick={resetToHome}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-              activeTab === "search"
-                ? "border border-line-strong bg-elevated font-semibold text-heading"
-                : "border border-transparent text-ink-secondary hover:bg-elevated/70 hover:text-heading"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <SquarePen aria-hidden="true" className="h-4 w-4 text-accent-soft" />
-              <span>Pencarian</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("bookmarks")}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-              activeTab === "bookmarks"
-                ? "border border-line-strong bg-elevated font-semibold text-heading"
-                : "border border-transparent text-ink-secondary hover:bg-elevated/70 hover:text-heading"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Bookmark aria-hidden="true" className="h-4 w-4" />
-              <span>Tersimpan</span>
-            </span>
-            <span className="text-[11px] tabular-nums text-ink-muted">
-              {bookmarks.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("conversions")}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-              activeTab === "conversions"
-                ? "border border-line-strong bg-elevated font-semibold text-heading"
-                : "border border-transparent text-ink-secondary hover:bg-elevated/70 hover:text-heading"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <FileText aria-hidden="true" className="h-4 w-4" />
-              <span>Arsip Word</span>
-            </span>
-            <span className="text-[11px] tabular-nums text-ink-muted">
-              {conversions.length}
-            </span>
-          </button>
-        </nav>
-
-        {/* Flat Proyek Riset, Arsip Word & Searchable History */}
-        <div className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-          <section>
-            <div className="mb-1.5 flex items-center justify-between px-1">
-              <span className="text-[11px] font-medium text-ink-muted">
-                Proyek Riset
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowNewProjectInput((v) => !v)}
-                className="inline-flex items-center gap-0.5 text-[11px] font-medium text-accent-soft hover:text-accent-tint"
-              >
-                <Plus className="h-3 w-3" />
-                Baru
-              </button>
-            </div>
-
-            {showNewProjectInput && (
-              <form
-                onSubmit={(e) => void handleCreateProject(e)}
-                className="mb-2 flex items-center gap-1"
-              >
-                <input
-                  type="text"
-                  value={newProjectName}
-                  onChange={(e) => setNewProjectName(e.target.value)}
-                  placeholder="Nama proyek..."
-                  className="min-w-0 flex-1 rounded-lg border border-line-strong bg-canvas px-2.5 py-1 text-xs text-heading placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={creatingProject || !newProjectName.trim()}
-                  className="rounded-lg bg-accent px-2 py-1 text-[11px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
-                >
-                  Simpan
-                </button>
-              </form>
-            )}
-
-            {projects.length === 0 ? (
-              <p className="px-1 text-[11px] text-ink-muted">
-                Belum ada proyek riset.
-              </p>
-            ) : (
-              <ul className="space-y-0.5">
-                {projects.map((proj) => (
-                  <li
-                    key={proj.id}
-                    className="group flex items-center gap-1 rounded-lg px-2 py-1.5 transition-colors hover:bg-elevated"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedProjectId(proj.id);
-                        setActiveTab("bookmarks");
-                      }}
-                      className={`flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-xs ${
-                        activeTab === "bookmarks" &&
-                        selectedProjectId === proj.id
-                          ? "font-semibold text-accent-soft"
-                          : "text-ink-body group-hover:text-heading"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
-                        <span className="truncate">{proj.name}</span>
-                      </span>
-                      <span className="shrink-0 font-mono text-[10px] text-ink-muted">
-                        {proj.bookmarkCount}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Hapus proyek ${proj.name}`}
-                      onClick={() => void handleDeleteProject(proj.id)}
-                      className="shrink-0 rounded p-0.5 text-ink-muted opacity-0 transition-opacity hover:text-danger group-hover:opacity-100 focus:opacity-100"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section>
-            <div className="mb-1.5 flex items-center justify-between px-1">
-              <span className="text-[11px] font-medium text-ink-muted">
-                Riwayat
-              </span>
-              {history.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!confirmClearHistory) {
-                      setConfirmClearHistory(true);
-                      return;
-                    }
-                    setConfirmClearHistory(false);
-                    void handleClearHistory();
-                  }}
-                  className={`text-[11px] transition-colors ${
-                    confirmClearHistory
-                      ? "font-semibold text-danger"
-                      : "text-ink-muted hover:text-danger"
-                  }`}
-                >
-                  {confirmClearHistory ? "Yakin hapus?" : "Hapus"}
-                </button>
-              )}
-            </div>
-
-            {history.length > 3 && (
-              <div className="relative mb-2">
-                <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-ink-muted" />
-                <input
-                  type="search"
-                  value={historyFilter}
-                  onChange={(e) => setHistoryFilter(e.target.value)}
-                  placeholder="Cari riwayat..."
-                  className="w-full rounded-lg border border-line bg-canvas py-1.5 pl-7 pr-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                />
-              </div>
-            )}
-
-            {loadingSidebar ? (
-              <div className="animate-pulse space-y-1.5 px-1">
-                <div className="h-5 rounded bg-elevated" />
-                <div className="h-5 rounded bg-elevated" />
-              </div>
-            ) : history.length === 0 ? (
-              <p className="px-1 text-xs text-ink-muted">
-                Belum ada riwayat.
-              </p>
-            ) : filteredHistory.length === 0 ? (
-              <p className="px-1 text-[11px] text-ink-muted">
-                Tidak cocok dengan &ldquo;{historyFilter}&rdquo;.
-              </p>
-            ) : (
-              <ul className="space-y-0.5">
-                {filteredHistory.slice(0, 14).map((item) => (
-                  <li
-                    key={item.id}
-                    className="group flex items-center gap-1 rounded-lg px-2 py-1.5 transition-colors hover:bg-elevated"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => void runSearch(item.query)}
-                      className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-xs text-ink-body group-hover:text-heading"
-                    >
-                      <span className="truncate">{item.query}</span>
-                      <span className="shrink-0 font-mono text-[10px] text-ink-muted">
-                        {formatRelativeTimeId(item.createdAt)}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Hapus riwayat ${item.query}`}
-                      onClick={() => void handleDeleteHistoryItem(item.id)}
-                      className="shrink-0 rounded p-0.5 text-ink-muted opacity-0 transition-opacity hover:text-danger group-hover:opacity-100 focus:opacity-100"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        {/* Account & Quota Footer */}
-        <div className="space-y-2 border-t border-line p-3">
-          {quotaStatus && (
-            <button
-              type="button"
-              onClick={() => setSettingsTab("general")}
-              className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-left transition-colors hover:border-line-hover"
-            >
-              <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                <span className="inline-flex items-center gap-1 font-medium text-ink-body">
-                  <Gauge aria-hidden="true" className="h-3 w-3 text-accent-soft" />
-                  Kuota AI Harian
-                </span>
-                <span
-                  className={`tabular-nums font-semibold ${
-                    quotaStatus.remaining === 0
-                      ? "text-danger"
-                      : quotaStatus.remaining <= 2
-                        ? "text-warn"
-                        : "text-ok"
-                  }`}
-                >
-                  {quotaStatus.remaining}/{quotaStatus.limit}
-                </span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
-                <div
-                  className={`h-full rounded-full transition-[width] duration-300 ${
-                    quotaStatus.remaining === 0
-                      ? "bg-danger"
-                      : quotaStatus.remaining <= 2
-                        ? "bg-warn"
-                        : "bg-accent"
-                  }`}
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      Math.round((quotaStatus.remaining / quotaStatus.limit) * 100)
-                    )}%`,
-                  }}
-                />
-              </div>
-              {quotaStatus.tier === "guest" && !authUser && (
-                <span className="mt-1.5 block text-[10px] font-medium text-accent-soft">
-                  Daftar gratis untuk kuota 100×/hari
-                </span>
-              )}
-            </button>
-          )}
-
-          {authUser ? (
-            <div className="flex items-center justify-between gap-2 rounded-lg bg-elevated px-2.5 py-2">
-              <button
-                type="button"
-                onClick={() => setSettingsTab("account")}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left transition-colors hover:opacity-90"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent-soft">
-                  <User aria-hidden="true" className="h-3.5 w-3.5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-heading">
-                    {authUser.name}
-                  </p>
-                  <p className="truncate text-[10px] text-ink-secondary">
-                    Tersinkronisasi
-                  </p>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                aria-label="Keluar dari akun"
-                title="Keluar"
-                className="rounded-lg p-1.5 text-ink-secondary hover:bg-chip-active hover:text-danger"
-              >
-                <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className="btn-tactile flex w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-elevated px-3 py-2 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
-            >
-              <Cloud aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-              <span>Masuk &amp; Sinkronkan</span>
-            </button>
-          )}
-        </div>
-      </aside>
-
+    <div className="flex min-h-screen flex-col bg-canvas text-ink pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
       {/* Main Workspace */}
       <div
         className={`flex min-w-0 flex-1 flex-col ${
@@ -2461,7 +2120,7 @@ export function JournalWorkspace() {
           }}
         />
 
-        {/* Dedicated Android Material 3 Mobile App Top Bar */}
+        {/* Mobile App Top Bar */}
         <MobileTopBar
           activeTab={activeTab}
           isLanding={isLanding}
@@ -2487,106 +2146,186 @@ export function JournalWorkspace() {
           historyCount={history.length}
         />
 
-        {/* Desktop Web Top Utility Bar */}
-        <header
-          className={`hidden h-14 items-center justify-between gap-2 px-6 md:flex ${
-            !isLanding ? "border-b border-line/60" : ""
-          }`}
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            {!sidebarOpen ? (
-              <>
-                <button
-                  type="button"
-                  aria-label="Buka sidebar"
-                  onClick={() => setSidebarOpen(true)}
-                  className="inline-flex rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
-                >
-                  <PanelLeftOpen aria-hidden="true" className="h-4 w-4" />
-                </button>
+        {/* Editorial Top Masthead (Desktop) */}
+        <header className="sticky top-0 z-30 hidden h-[60px] border-b border-line bg-surface md:block">
+          <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-4 px-6">
+            <div className="flex h-full min-w-0 items-center gap-6">
+              <button
+                type="button"
+                onClick={resetToHome}
+                className="flex shrink-0 items-center gap-2 text-left transition-opacity hover:opacity-85"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo-mark.png?v=2"
+                  alt="SmartSari"
+                  className="h-6 w-6 object-contain"
+                />
+                <span className="editorial-serif text-[20px] font-semibold tracking-[-0.02em] text-heading">
+                  SmartSari
+                </span>
+              </button>
+
+              <nav aria-label="Menu utama" className="flex h-full items-center gap-1">
                 <button
                   type="button"
                   onClick={resetToHome}
-                  className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-elevated"
+                  className={`inline-flex h-full items-center border-b-2 px-3 text-[13px] transition-colors ${
+                    activeTab === "search"
+                      ? "border-accent font-semibold text-heading"
+                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
+                  }`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/logo-mark.png?v=2"
-                    alt="SmartSari"
-                    className="h-5 w-5 object-contain"
-                  />
-                  <span className="text-sm font-semibold tracking-[-0.01em] text-ink">
-                    Smart<span className="text-accent-soft">Sari</span>
+                  Katalog
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("bookmarks")}
+                  className={`inline-flex h-full items-center gap-1.5 border-b-2 px-3 text-[13px] transition-colors ${
+                    activeTab === "bookmarks"
+                      ? "border-accent font-semibold text-heading"
+                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <span>Pustaka</span>
+                  {bookmarks.length > 0 && (
+                    <span className="text-[11px] tabular-nums text-ink-muted">
+                      {bookmarks.length}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("conversions")}
+                  className={`inline-flex h-full items-center gap-1.5 border-b-2 px-3 text-[13px] transition-colors ${
+                    activeTab === "conversions"
+                      ? "border-accent font-semibold text-heading"
+                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <span>Arsip Word</span>
+                  {conversions.length > 0 && (
+                    <span className="text-[11px] tabular-nums text-ink-muted">
+                      {conversions.length}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("history")}
+                  className={`inline-flex h-full items-center border-b-2 px-3 text-[13px] transition-colors ${
+                    activeTab === "history"
+                      ? "border-accent font-semibold text-heading"
+                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  Riwayat
+                </button>
+              </nav>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {quotaStatus && (
+                <button
+                  type="button"
+                  onClick={() => setSettingsTab("general")}
+                  title={`Sisa kuota AI harian: ${quotaStatus.remaining} dari ${quotaStatus.limit}`}
+                  className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-canvas px-2.5 text-xs font-medium tabular-nums text-ink-secondary transition-colors hover:border-line-hover hover:text-heading"
+                >
+                  <Gauge aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                  <span>
+                    {quotaStatus.remaining}/{quotaStatus.limit}
                   </span>
                 </button>
-              </>
-            ) : !isLanding ? (
-              <span className="text-sm font-semibold text-heading">
-                {activeTab === "bookmarks"
-                  ? "Tersimpan"
-                  : activeTab === "conversions"
-                    ? "Arsip Word"
-                    : activeTab === "history"
-                      ? "Riwayat"
-                      : "Hasil Pencarian"}
-              </span>
-            ) : null}
-          </div>
+              )}
 
-          <div className="flex shrink-0 items-center gap-2">
-            {!sidebarOpen && quotaStatus && (
+              <button
+                type="button"
+                disabled={uploadingPdf}
+                onClick={() => pdfUploadInputRef.current?.click()}
+                title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya AI, dan ekspor Word"
+                className="btn-tactile inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-canvas px-3 text-xs font-medium text-ink-strong hover:border-line-hover hover:text-heading disabled:opacity-60"
+              >
+                {uploadingPdf ? (
+                  <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+                ) : (
+                  <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                )}
+                <span>Upload PDF</span>
+              </button>
+
+              {authUser ? (
+                <div className="inline-flex items-center overflow-hidden rounded-md border border-line-strong bg-canvas">
+                  <button
+                    type="button"
+                    onClick={() => setSettingsTab("account")}
+                    className="inline-flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium text-heading hover:bg-elevated"
+                  >
+                    <User aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                    <span className="max-w-[110px] truncate">{authUser.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleLogout()}
+                    aria-label="Keluar dari akun"
+                    title="Keluar"
+                    className="inline-flex h-8 w-8 items-center justify-center border-l border-line text-ink-secondary hover:bg-elevated hover:text-danger"
+                  >
+                    <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(true)}
+                  className="btn-tactile inline-flex h-8 items-center gap-1.5 rounded-md bg-heading px-3 text-xs font-semibold text-canvas hover:opacity-90"
+                >
+                  <span>Masuk</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleToggleQuickTheme}
+                aria-label={
+                  resolvedTheme === "light"
+                    ? "Beralih ke tema gelap"
+                    : "Beralih ke tema terang"
+                }
+                title={
+                  resolvedTheme === "light" ? "Tema Terang (klik untuk Gelap)" : "Tema Gelap (klik untuk Terang)"
+                }
+                className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-canvas text-ink-secondary hover:border-line-hover hover:text-heading"
+              >
+                {resolvedTheme === "light" ? (
+                  <Moon aria-hidden="true" className="h-3.5 w-3.5" />
+                ) : (
+                  <Sun aria-hidden="true" className="h-3.5 w-3.5" />
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={() => setSettingsTab("general")}
-                title={`Sisa kuota AI harian: ${quotaStatus.remaining} dari ${quotaStatus.limit} (klik untuk detail)`}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 tabular-nums text-xs font-semibold transition-colors hover:border-accent-soft/45 ${
-                  quotaStatus.remaining === 0
-                    ? "text-danger"
-                    : quotaStatus.remaining <= 2
-                      ? "text-warn"
-                      : "text-ok"
-                }`}
+                aria-label="Pengaturan"
+                title="Pengaturan"
+                className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-canvas text-ink-secondary hover:border-line-hover hover:text-heading"
               >
-                <Gauge aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-                {quotaStatus.remaining}/{quotaStatus.limit}
+                <Settings aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
-            )}
-            <button
-              type="button"
-              disabled={uploadingPdf}
-              onClick={() => pdfUploadInputRef.current?.click()}
-              title="Unggah PDF pribadi (maks. 4 MB) untuk baca, terjemahan ID, tanya AI, dan ekspor Word"
-              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
-            >
-              {uploadingPdf ? (
-                <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
-              ) : (
-                <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-              )}
-              <span>Upload PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSettingsTab("general")}
-              aria-label="Pengaturan"
-              title="Pengaturan"
-              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
-            >
-              <Settings aria-hidden="true" className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">Pengaturan</span>
-            </button>
-            <PwaRegistrar />
+              <PwaRegistrar />
+            </div>
           </div>
         </header>
 
         {/* Desktop Sticky Search Header When Showing Results */}
         {activeTab === "search" && !isLanding && (
-          <div className="sticky top-0 z-20 hidden border-b border-line bg-canvas/90 px-6 py-3 backdrop-blur-md md:block">
+          <div className="sticky top-[60px] z-20 hidden border-b border-line bg-canvas/95 px-6 py-3 backdrop-blur-sm md:block">
             {renderPillSearchBar(true)}
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6">
           {isOffline && (
             <div className="mb-4 flex items-center gap-2 rounded-xl border border-warn/35 bg-warn/10 px-4 py-2 text-xs text-warn-soft">
               <WifiOff className="h-3.5 w-3.5 shrink-0" />
@@ -2636,14 +2375,14 @@ export function JournalWorkspace() {
 
           {activeTab === "search" && isLanding && (
             <>
-              {/* Native Mobile App Home */}
-              <div className="animate-fade-up space-y-5 py-2 md:hidden">
+              {/* Editorial Mobile Katalog Home */}
+              <div className="animate-fade-up space-y-5 py-1 md:hidden">
                 <div>
-                  <h1 className="text-[22px] font-semibold tracking-tight text-heading">
-                    Mau cari referensi apa?
+                  <h1 className="editorial-serif text-[26px] font-medium leading-[1.15] tracking-[-0.02em] text-heading">
+                    Katalog Jurnal
                   </h1>
                   <p className="mt-1 text-xs text-ink-secondary">
-                    Jurnal internasional Q1–Q4 &amp; nasional SINTA 1–6
+                    Artikel internasional Q1–Q4 &amp; nasional SINTA 1–6
                   </p>
                 </div>
 
@@ -2652,9 +2391,9 @@ export function JournalWorkspace() {
                     e.preventDefault();
                     void runSearch();
                   }}
-                  className="flex min-h-[48px] items-center gap-2 rounded-2xl border border-line-strong bg-surface px-3.5 shadow-sm focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20"
+                  className="flex min-h-[48px] items-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15"
                 >
-                  <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-accent-soft" />
+                  <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type="search"
                     value={query}
@@ -2667,7 +2406,7 @@ export function JournalWorkspace() {
                       type="button"
                       aria-label="Bersihkan kata kunci"
                       onClick={() => setQuery("")}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-muted"
                     >
                       <X aria-hidden="true" className="h-3.5 w-3.5" />
                     </button>
@@ -2676,7 +2415,7 @@ export function JournalWorkspace() {
                     type="submit"
                     disabled={searching}
                     aria-label="Cari jurnal"
-                    className="btn-tactile inline-flex h-9 shrink-0 items-center justify-center rounded-xl bg-accent px-3.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                    className="btn-tactile inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-accent px-3.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
                   >
                     {searching ? (
                       <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
@@ -2686,8 +2425,8 @@ export function JournalWorkspace() {
                   </button>
                 </form>
 
-                {/* Horizontal Quick Filter Strip */}
-                <div className="-mx-4 flex items-center gap-2 overflow-x-auto no-scrollbar px-4">
+                {/* Horizontal Quick Filter Tabs */}
+                <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-y border-line bg-surface px-4 py-1.5">
                   {TIER_PRESETS.map((preset) => {
                     const active = tierPreset === preset.id;
                     return (
@@ -2695,10 +2434,10 @@ export function JournalWorkspace() {
                         key={preset.id}
                         type="button"
                         onClick={() => setTierPreset(preset.id)}
-                        className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-medium transition-colors ${
+                        className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-md px-2.5 text-xs transition-colors ${
                           active
-                            ? "bg-accent text-white"
-                            : "border border-line-strong bg-surface text-ink-secondary"
+                            ? "bg-chip-active font-semibold text-heading"
+                            : "font-medium text-ink-secondary"
                         }`}
                       >
                         {preset.label}
@@ -2708,10 +2447,10 @@ export function JournalWorkspace() {
                   <button
                     type="button"
                     onClick={() => setPdfOnly((v) => !v)}
-                    className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-3 text-xs font-medium transition-colors ${
+                    className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-md px-2.5 text-xs transition-colors ${
                       pdfOnly
-                        ? "border border-ok/40 bg-ok/15 text-ok-soft"
-                        : "border border-line-strong bg-surface text-ink-secondary"
+                        ? "bg-accent/12 font-semibold text-accent"
+                        : "font-medium text-ink-secondary"
                     }`}
                   >
                     PDF Penuh
@@ -2729,7 +2468,7 @@ export function JournalWorkspace() {
                           key={h.id}
                           type="button"
                           onClick={() => void runSearch(h.query)}
-                          className="min-h-[36px] max-w-[200px] shrink-0 truncate rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-body"
+                          className="min-h-[36px] max-w-[200px] shrink-0 truncate rounded-md border border-line-strong bg-surface px-3 text-xs text-ink-body"
                         >
                           {h.query}
                         </button>
@@ -2738,24 +2477,29 @@ export function JournalWorkspace() {
                   </div>
                 )}
 
-                {/* Native Grouped Inset List for Popular Topics */}
+                {/* Hairline Editorial Index for Popular Topics */}
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-ink-secondary">
-                    Topik Populer
+                  <p className="mb-1.5 text-xs font-semibold text-ink-secondary">
+                    Bidang Riset
                   </p>
-                  <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-                    {STARTER_SUGGESTIONS.map((item) => (
+                  <div className="divide-y divide-line border-y border-line bg-surface -mx-4 px-4">
+                    {STARTER_SUGGESTIONS.map((item, idx) => (
                       <button
                         key={item.query}
                         type="button"
                         onClick={() => void runSearch(item.query)}
-                        className="flex min-h-[60px] w-full items-center justify-between gap-3 px-4 py-3 text-left active:bg-elevated"
+                        className="flex min-h-[60px] w-full items-center justify-between gap-3 py-3 text-left active:bg-elevated/60"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-[14px] font-semibold text-heading">
-                            {item.label}
-                          </p>
-                          <p className="mt-0.5 truncate text-xs text-ink-secondary">
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-[11px] tabular-nums text-ink-faint">
+                              0{idx + 1}
+                            </span>
+                            <p className="editorial-serif truncate text-[16px] font-medium text-heading">
+                              {item.label}
+                            </p>
+                          </div>
+                          <p className="mt-0.5 truncate pl-6 text-xs text-ink-secondary">
                             {item.tag}
                           </p>
                         </div>
@@ -2766,70 +2510,215 @@ export function JournalWorkspace() {
                 </div>
               </div>
 
-              {/* Desktop Editorial Landing */}
-              <div className="animate-fade-up mx-auto hidden w-full max-w-4xl py-10 md:block">
-                {/* Editorial Serif Hero */}
-                <div className="max-w-3xl">
-                  <h1 className="editorial-serif text-[36px] font-medium leading-[1.15] tracking-[-0.02em] text-heading">
-                    Mau cari referensi apa hari ini?
-                  </h1>
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
-                    Ketik topik, judul artikel, atau nama penulis untuk menemukan
-                    jurnal Q1–Q4 dan SINTA.
-                  </p>
-                </div>
-
-                {/* 2-Tier Command Console */}
-                <div className="mt-7">{renderPillSearchBar(false)}</div>
-
-                {/* 2x2 Architectural Starter Research Grid */}
-                <div className="mt-6 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
-                  {STARTER_SUGGESTIONS.map((item) => (
-                    <button
-                      key={item.query}
-                      type="button"
-                      onClick={() => void runSearch(item.query)}
-                      className="group flex flex-col justify-between bg-surface p-4 text-left transition-colors hover:bg-elevated/70"
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-ink-muted">
-                          {item.tag}
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden="true"
-                          className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-soft"
-                        />
-                      </div>
-                      <div className="mt-2.5">
-                        <h2 className="text-sm font-semibold leading-snug text-heading">
-                          {item.label}
-                        </h2>
-                        <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Recent Searches Strip */}
-                {history.length > 0 && (
-                  <div className="mt-5 flex flex-wrap items-center gap-1.5">
-                    <span className="mr-1 text-[11px] font-medium text-ink-muted">
-                      Terakhir dicari:
-                    </span>
-                    {history.slice(0, 4).map((h) => (
-                      <button
-                        key={h.id}
-                        type="button"
-                        onClick={() => void runSearch(h.query)}
-                        className="btn-tactile max-w-[190px] truncate rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-[11px] text-ink-body hover:border-line-hover hover:bg-elevated hover:text-heading"
-                      >
-                        {h.query}
-                      </button>
-                    ))}
+              {/* Desktop 2-Column Editorial Press Front Sheet */}
+              <div className="animate-fade-up mx-auto hidden w-full max-w-6xl py-8 md:grid md:grid-cols-[1fr_290px] md:gap-12">
+                <div className="min-w-0">
+                  <div className="max-w-2xl">
+                    <h1 className="editorial-serif text-[40px] font-medium leading-[1.08] tracking-[-0.025em] text-heading">
+                      Katalog Jurnal &amp; Pustaka
+                    </h1>
+                    <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                      Telusuri artikel internasional Q1–Q4 dan nasional SINTA 1–6
+                      berdasarkan topik, judul, atau nama penulis.
+                    </p>
                   </div>
-                )}
+
+                  <div className="mt-6">{renderPillSearchBar(false)}</div>
+
+                  {/* Archival Catalog Index */}
+                  <section className="mt-10">
+                    <div className="flex items-baseline justify-between border-b border-line-strong pb-2">
+                      <h2 className="text-xs font-semibold text-heading">
+                        Bidang Riset
+                      </h2>
+                      <span className="text-xs text-ink-muted">
+                        Pilih topik untuk langsung mencari
+                      </span>
+                    </div>
+                    <div className="divide-y divide-line">
+                      {STARTER_SUGGESTIONS.map((item, idx) => (
+                        <button
+                          key={item.query}
+                          type="button"
+                          onClick={() => void runSearch(item.query)}
+                          className="group -mx-2 flex w-[calc(100%+1rem)] items-baseline justify-between gap-6 rounded-md px-2 py-4 text-left text-heading hover:bg-elevated/60"
+                        >
+                          <div className="flex min-w-0 items-baseline gap-3.5">
+                            <span className="shrink-0 text-xs tabular-nums text-ink-faint">
+                              0{idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <h3 className="editorial-serif text-[19px] font-medium leading-snug text-heading group-hover:text-accent">
+                                {item.label}
+                              </h3>
+                              <p className="mt-0.5 text-xs text-ink-secondary">
+                                {item.desc}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2 text-xs text-ink-muted">
+                            <span>{item.tag}</span>
+                            <ArrowUpRight
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                            />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+
+                {/* Right Companion Rail: Proyek Riset, Pencarian Terakhir, Kuota */}
+                <aside className="space-y-8 border-l border-line pl-8">
+                  <section>
+                    <div className="mb-2.5 flex items-center justify-between border-b border-line pb-2">
+                      <h2 className="text-xs font-semibold text-heading">
+                        Proyek Riset
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => setShowNewProjectInput((v) => !v)}
+                        className="inline-flex items-center gap-0.5 text-xs font-medium text-accent hover:underline"
+                      >
+                        <Plus aria-hidden="true" className="h-3 w-3" />
+                        <span>Baru</span>
+                      </button>
+                    </div>
+
+                    {showNewProjectInput && (
+                      <form
+                        onSubmit={(e) => void handleCreateProject(e)}
+                        className="mb-3 flex items-center gap-1.5"
+                      >
+                        <input
+                          type="text"
+                          value={newProjectName}
+                          onChange={(e) => setNewProjectName(e.target.value)}
+                          placeholder="Nama proyek..."
+                          className="min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs text-heading placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={creatingProject || !newProjectName.trim()}
+                          className="rounded-md bg-heading px-2.5 py-1 text-xs font-semibold text-canvas disabled:opacity-50"
+                        >
+                          Simpan
+                        </button>
+                      </form>
+                    )}
+
+                    {projects.length === 0 ? (
+                      <p className="text-xs text-ink-muted">
+                        Belum ada proyek tersimpan.
+                      </p>
+                    ) : (
+                      <ul className="space-y-1">
+                        {projects.map((proj) => (
+                          <li
+                            key={proj.id}
+                            className="group flex items-center justify-between gap-1 rounded-md px-1.5 py-1 transition-colors hover:bg-elevated"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedProjectId(proj.id);
+                                setActiveTab("bookmarks");
+                              }}
+                              className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-xs text-ink-body group-hover:text-heading"
+                            >
+                              <span className="flex min-w-0 items-center gap-2">
+                                <FolderOpen aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
+                                <span className="truncate">{proj.name}</span>
+                              </span>
+                              <span className="shrink-0 tabular-nums text-[11px] text-ink-muted">
+                                {proj.bookmarkCount}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Hapus proyek ${proj.name}`}
+                              onClick={() => void handleDeleteProject(proj.id)}
+                              className="shrink-0 rounded p-0.5 text-ink-muted opacity-0 transition-opacity hover:text-danger group-hover:opacity-100 focus:opacity-100"
+                            >
+                              <X aria-hidden="true" className="h-3 w-3" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+
+                  <section>
+                    <div className="mb-2.5 flex items-center justify-between border-b border-line pb-2">
+                      <h2 className="text-xs font-semibold text-heading">
+                        Pencarian Terakhir
+                      </h2>
+                      {history.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("history")}
+                          className="text-xs font-medium text-ink-secondary hover:text-heading"
+                        >
+                          Semua
+                        </button>
+                      )}
+                    </div>
+
+                    {loadingSidebar ? (
+                      <div className="animate-pulse space-y-2">
+                        <div className="h-4 rounded bg-elevated" />
+                        <div className="h-4 rounded bg-elevated" />
+                      </div>
+                    ) : history.length === 0 ? (
+                      <p className="text-xs text-ink-muted">
+                        Belum ada pencarian.
+                      </p>
+                    ) : (
+                      <ul className="divide-y divide-line">
+                        {history.slice(0, 7).map((item) => (
+                          <li
+                            key={item.id}
+                            className="group flex items-center justify-between gap-2 py-2"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => void runSearch(item.query)}
+                              className="min-w-0 flex-1 truncate text-left text-xs text-ink-body group-hover:text-accent"
+                            >
+                              {item.query}
+                            </button>
+                            <span className="shrink-0 tabular-nums text-[11px] text-ink-faint">
+                              {formatRelativeTimeId(item.createdAt)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+
+                  {quotaStatus && (
+                    <section className="border-t border-line pt-4">
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-xs font-medium text-ink-secondary">
+                          Kuota AI Harian
+                        </span>
+                        <span className="text-xs font-semibold tabular-nums text-heading">
+                          {quotaStatus.remaining} / {quotaStatus.limit}
+                        </span>
+                      </div>
+                      {quotaStatus.tier === "guest" && !authUser && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAuthModal(true)}
+                          className="mt-1.5 text-xs font-medium text-accent hover:underline"
+                        >
+                          Daftar gratis untuk kuota 100×/hari
+                        </button>
+                      )}
+                    </section>
+                  )}
+                </aside>
               </div>
             </>
           )}
@@ -3354,7 +3243,7 @@ export function JournalWorkspace() {
                               </span>
                             </div>
 
-                            <div className="space-y-3 md:space-y-0 md:divide-y md:divide-line">
+                            <div className="-mx-4 divide-y divide-line border-y border-line bg-surface sm:mx-0 sm:border-y-0 sm:bg-transparent">
                               {group.papers.map((paper) => {
                                 const savedEntry = bookmarkedMap.get(
                                   paper.paperKey
@@ -3455,21 +3344,109 @@ export function JournalWorkspace() {
           )}
 
           {activeTab === "bookmarks" && (
-            <section>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+            <section className="lg:grid lg:grid-cols-[220px_1fr] lg:items-start lg:gap-10">
+              {/* Desktop Left Project Folder Rail */}
+              <aside className="hidden space-y-4 border-r border-line pr-6 lg:block">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <span className="text-xs font-semibold text-heading">
+                    Folder Proyek
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewProjectInput((v) => !v)}
+                    className="inline-flex items-center gap-0.5 text-xs font-medium text-accent hover:underline"
+                  >
+                    <Plus aria-hidden="true" className="h-3 w-3" />
+                    <span>Baru</span>
+                  </button>
+                </div>
+
+                {showNewProjectInput && (
+                  <form
+                    onSubmit={(e) => void handleCreateProject(e)}
+                    className="flex items-center gap-1.5"
+                  >
+                    <input
+                      type="text"
+                      value={newProjectName}
+                      onChange={(e) => setNewProjectName(e.target.value)}
+                      placeholder="Nama proyek baru..."
+                      className="min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-heading placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={creatingProject || !newProjectName.trim()}
+                      className="rounded-md bg-heading px-2.5 py-1.5 text-xs font-semibold text-canvas disabled:opacity-50"
+                    >
+                      Simpan
+                    </button>
+                  </form>
+                )}
+
+                <ul className="space-y-1">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProjectId(null)}
+                      className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs transition-colors ${
+                        !selectedProjectId
+                          ? "bg-elevated font-semibold text-heading"
+                          : "text-ink-secondary hover:bg-elevated/60 hover:text-heading"
+                      }`}
+                    >
+                      <span>Semua Tersimpan</span>
+                      <span className="tabular-nums text-[11px] text-ink-muted">
+                        {bookmarks.length}
+                      </span>
+                    </button>
+                  </li>
+                  {projects.map((proj) => (
+                    <li key={proj.id} className="group flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProjectId(proj.id)}
+                        className={`flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors ${
+                          selectedProjectId === proj.id
+                            ? "bg-elevated font-semibold text-heading"
+                            : "text-ink-secondary hover:bg-elevated/60 hover:text-heading"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <FolderOpen aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
+                          <span className="truncate">{proj.name}</span>
+                        </span>
+                        <span className="shrink-0 tabular-nums text-[11px] text-ink-muted">
+                          {proj.bookmarkCount}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Hapus proyek ${proj.name}`}
+                        onClick={() => void handleDeleteProject(proj.id)}
+                        className="shrink-0 rounded p-1 text-ink-muted opacity-0 transition-opacity hover:text-danger group-hover:opacity-100 focus:opacity-100"
+                      >
+                        <X aria-hidden="true" className="h-3 w-3" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+
+              <div className="min-w-0">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 md:border-b md:border-line md:pb-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="editorial-serif text-xl font-semibold text-heading">
+                  <h2 className="editorial-serif hidden text-xl font-semibold text-heading md:block">
                     {selectedProjectId
                       ? projects.find((p) => p.id === selectedProjectId)
                           ?.name || "Proyek Riset"
-                      : "Jurnal Tersimpan"}{" "}
+                      : "Pustaka Tersimpan"}{" "}
                     ({filteredBookmarks.length})
                   </h2>
                   {selectedProjectId && (
                     <button
                       type="button"
                       onClick={() => setSelectedProjectId(null)}
-                      className="rounded-full border border-line-strong bg-elevated px-2.5 py-0.5 text-[11px] text-ink-secondary hover:text-heading"
+                      className="rounded-md border border-line-strong bg-elevated px-2.5 py-0.5 text-[11px] text-ink-secondary hover:text-heading lg:hidden"
                     >
                       Lihat Semua
                     </button>
@@ -3482,20 +3459,20 @@ export function JournalWorkspace() {
                       type="search"
                       value={bookmarksFilter}
                       onChange={(e) => setBookmarksFilter(e.target.value)}
-                      placeholder="Cari di jurnal tersimpan..."
-                      className="min-h-[38px] w-full rounded-full border border-line-strong bg-surface py-1.5 pl-8 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-xs"
+                      placeholder="Cari di pustaka..."
+                      className="min-h-[40px] w-full rounded-lg border border-line-strong bg-surface py-1.5 pl-8 pr-3 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:min-h-[36px] sm:text-xs"
                     />
                   </div>
                 )}
               </div>
 
-              <div className="mb-3 flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1">
+              <div className="-mx-4 mb-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pb-1 lg:hidden">
                 <button
                   type="button"
                   onClick={() => setSelectedProjectId(null)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                     !selectedProjectId
-                      ? "bg-accent text-white"
+                      ? "bg-heading text-canvas"
                       : "border border-line-strong bg-surface text-ink-secondary hover:text-heading"
                   }`}
                 >
@@ -3506,15 +3483,15 @@ export function JournalWorkspace() {
                     key={proj.id}
                     type="button"
                     onClick={() => setSelectedProjectId(proj.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                       selectedProjectId === proj.id
-                        ? "bg-accent text-white"
+                        ? "bg-heading text-canvas"
                         : "border border-line-strong bg-surface text-ink-secondary hover:text-heading"
                     }`}
                   >
-                    <FolderOpen className="h-3 w-3" />
+                    <FolderOpen aria-hidden="true" className="h-3 w-3" />
                     <span>{proj.name}</span>
-                    <span className="font-mono text-[10px] opacity-80">
+                    <span className="tabular-nums text-[10px] opacity-80">
                       {proj.bookmarkCount}
                     </span>
                   </button>
@@ -3522,9 +3499,9 @@ export function JournalWorkspace() {
                 <button
                   type="button"
                   onClick={() => setShowNewProjectInput((v) => !v)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-line-strong px-2.5 py-1 text-xs font-medium text-accent-soft hover:border-accent-soft"
+                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-dashed border-line-strong px-2.5 py-1 text-xs font-medium text-accent hover:border-accent"
                 >
-                  <Plus className="h-3 w-3" />
+                  <Plus aria-hidden="true" className="h-3 w-3" />
                   <span>Proyek</span>
                 </button>
               </div>
@@ -3532,19 +3509,19 @@ export function JournalWorkspace() {
               {showNewProjectInput && (
                 <form
                   onSubmit={(e) => void handleCreateProject(e)}
-                  className="mb-3 flex max-w-xs items-center gap-1.5"
+                  className="mb-3 flex max-w-xs items-center gap-1.5 lg:hidden"
                 >
                   <input
                     type="text"
                     value={newProjectName}
                     onChange={(e) => setNewProjectName(e.target.value)}
                     placeholder="Nama proyek baru..."
-                    className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-heading placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                    className="min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-base text-heading placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-xs"
                   />
                   <button
                     type="submit"
                     disabled={creatingProject || !newProjectName.trim()}
-                    className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                    className="rounded-md bg-heading px-3 py-1.5 text-xs font-semibold text-canvas disabled:opacity-50"
                   >
                     Simpan
                   </button>
@@ -3558,51 +3535,51 @@ export function JournalWorkspace() {
                     disabled={importingRefs}
                     title="Impor daftar pustaka dari Zotero atau Mendeley (.bib / .ris)"
                     onClick={() => refImportInputRef.current?.click()}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading disabled:opacity-60"
+                    className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-line-hover hover:text-heading disabled:opacity-60"
                   >
                     {importingRefs ? (
                       <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
                     ) : (
                       <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
                     )}
-                    Impor Referensi
+                    <span>Impor Referensi</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowBibChecker(true)}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+                    className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-line-hover hover:text-heading"
                   >
                     <Check aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-                    Cek &amp; Rapikan Pustaka
+                    <span>Cek &amp; Rapikan Pustaka</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleBulkExport("bib")}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+                    className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-line-hover hover:text-heading"
                   >
-                    <FileDown className="h-3.5 w-3.5 text-accent-soft" />
-                    Ekspor .bib
+                    <FileDown aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                    <span>Ekspor .bib</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleBulkExport("ris")}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+                    className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-line-hover hover:text-heading"
                   >
-                    <FileDown className="h-3.5 w-3.5 text-accent-soft" />
-                    Ekspor .ris
+                    <FileDown aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                    <span>Ekspor .ris</span>
                   </button>
                   <button
                     type="button"
                     disabled={exportingBibDocx}
                     onClick={() => void handleBulkExport("docx")}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading disabled:opacity-60"
+                    className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-line-hover hover:text-heading disabled:opacity-60"
                   >
                     {exportingBibDocx ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
                     ) : (
-                      <FileText className="h-3.5 w-3.5 text-accent-soft" />
+                      <FileText aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
                     )}
-                    Daftar Pustaka .docx
+                    <span>Daftar Pustaka .docx</span>
                   </button>
                   <button
                     type="button"
@@ -3634,16 +3611,16 @@ export function JournalWorkspace() {
                         })
                         .catch(() => {});
                     }}
-                    className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+                    className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-line-hover hover:text-heading"
                   >
                     {copiedAllApa ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-ok" />
+                        <Check aria-hidden="true" className="h-3.5 w-3.5 text-ok" />
                         <span className="text-ok">Semua APA tersalin</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-accent-soft" />
+                        <Copy aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
                         <span>Salin Semua (APA)</span>
                       </>
                     )}
@@ -3670,14 +3647,14 @@ export function JournalWorkspace() {
                           }))
                         )
                       }
-                      className="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60 sm:ml-auto"
+                      className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-heading px-3.5 py-1.5 text-xs font-semibold text-canvas hover:opacity-90 disabled:opacity-60 sm:ml-auto"
                     >
                       {buildingMatrix ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Table2 className="h-3.5 w-3.5" />
+                        <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
                       )}
-                      Matriks Literatur AI ({Math.min(5, filteredBookmarks.length)})
+                      <span>Matriks Literatur AI ({Math.min(5, filteredBookmarks.length)})</span>
                     </button>
                   )}
                 </div>
@@ -3711,7 +3688,7 @@ export function JournalWorkspace() {
                   Tidak ada jurnal tersimpan yang cocok dengan filter saat ini.
                 </div>
               ) : (
-                <div className="space-y-3 md:space-y-0 md:divide-y md:divide-line">
+                <div className="-mx-4 divide-y divide-line border-y border-line bg-surface sm:mx-0 sm:border-y-0 sm:bg-transparent">
                   {filteredBookmarks.map((b) => {
                     const normalizedTier = b.tierLabel
                       ? (b.tierLabel
@@ -3781,6 +3758,7 @@ export function JournalWorkspace() {
                   })}
                 </div>
               )}
+              </div>
             </section>
           )}
 
@@ -3798,7 +3776,7 @@ export function JournalWorkspace() {
                       value={conversionsFilter}
                       onChange={(e) => setConversionsFilter(e.target.value)}
                       placeholder="Cari di arsip Word..."
-                      className="min-h-[38px] w-full rounded-full border border-line-strong bg-surface py-1.5 pl-8 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-xs"
+                      className="min-h-[38px] w-full rounded-lg border border-line-strong bg-surface py-1.5 pl-8 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-xs"
                     />
                   </div>
                 )}
@@ -3824,11 +3802,11 @@ export function JournalWorkspace() {
                   {filteredConversions.map((conv) => (
                     <div
                       key={conv.id}
-                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-4"
+                      className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-4"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                          <span className="rounded-md bg-accent/15 px-2 py-0.5 font-medium text-accent-soft">
+                          <span className="rounded bg-accent/12 px-2 py-0.5 font-medium text-accent-soft">
                             {MODE_BADGE[conv.mode] || conv.mode}
                           </span>
                           <span className="text-[11px] font-medium text-ink-secondary">
@@ -3840,15 +3818,15 @@ export function JournalWorkspace() {
                             </span>
                           )}
                         </div>
-                        <h3 className="text-sm font-semibold text-ink sm:text-base">
+                        <h3 className="editorial-serif text-[16px] font-medium leading-snug text-heading sm:text-[17px]">
                           {conv.title}
                         </h3>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 items-center justify-end gap-2">
                         <a
                           href={`/api/conversions/${conv.id}/download`}
-                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-heading px-3.5 py-1.5 text-xs font-semibold text-canvas hover:opacity-90"
                         >
                           <FileDown className="h-3.5 w-3.5" />
                           Unduh .docx
@@ -3857,7 +3835,7 @@ export function JournalWorkspace() {
                           type="button"
                           aria-label="Hapus arsip konversi"
                           onClick={() => void handleDeleteConversion(conv.id)}
-                          className="min-h-[38px] rounded-full border border-line-strong p-2 text-ink-muted hover:border-danger/40 hover:text-danger"
+                          className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-line-strong text-ink-muted hover:border-danger/40 hover:text-danger"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -3900,7 +3878,7 @@ export function JournalWorkspace() {
                     value={historyFilter}
                     onChange={(e) => setHistoryFilter(e.target.value)}
                     placeholder="Cari riwayat pencarian..."
-                    className="min-h-[42px] w-full rounded-full border border-line-strong bg-surface py-2 pl-10 pr-3 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line-strong bg-surface py-2 pl-10 pr-3 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                   />
                 </div>
               )}
@@ -3916,7 +3894,7 @@ export function JournalWorkspace() {
                   &rdquo;.
                 </div>
               ) : (
-                <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface md:rounded-none md:border-0 md:bg-transparent">
+                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface md:rounded-none md:border-0 md:bg-transparent">
                   {filteredHistory.map((item) => (
                     <li
                       key={item.id}
@@ -3939,7 +3917,7 @@ export function JournalWorkspace() {
                         type="button"
                         aria-label={`Hapus riwayat ${item.query}`}
                         onClick={() => void handleDeleteHistoryItem(item.id)}
-                        className="min-h-[38px] min-w-[38px] rounded-full p-2 text-ink-muted hover:text-danger"
+                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-ink-muted hover:text-danger"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -3951,7 +3929,7 @@ export function JournalWorkspace() {
           )}
         </main>
 
-        <footer className="mx-auto mt-auto hidden w-full max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-line/70 px-4 pb-6 pt-4 text-[11px] text-ink-muted sm:px-8 md:flex md:pb-5">
+        <footer className="mx-auto mt-auto hidden w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line px-4 pb-6 pt-4 text-[11px] text-ink-muted sm:px-6 md:flex md:pb-5">
           <span>
             &copy; 2026{" "}
             <strong className="font-semibold text-ink-secondary">
@@ -4105,9 +4083,7 @@ export function JournalWorkspace() {
         (activeTab === "search" || activeTab === "bookmarks") &&
         selectedMatrixList.length > 0 && (
         <div
-          className={`animate-panel-open fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2.5 rounded-xl border border-accent/45 bg-surface/95 px-3.5 py-2 text-xs text-ink shadow-2xl backdrop-blur-md sm:inset-x-auto sm:justify-start sm:gap-3 sm:rounded-full sm:px-4 md:bottom-6 md:-translate-x-1/2 ${
-            sidebarOpen ? "md:left-[calc(50%+132px)]" : "md:left-1/2"
-          }`}
+          className="animate-panel-open fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2.5 rounded-lg border border-accent/45 bg-surface px-3.5 py-2 text-xs text-ink shadow-xl sm:inset-x-auto sm:justify-start sm:gap-3 sm:px-4 md:bottom-6 md:left-1/2 md:-translate-x-1/2"
         >
           <span className="whitespace-nowrap font-medium">
             <strong className="font-mono text-accent-soft">

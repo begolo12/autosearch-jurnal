@@ -126,7 +126,7 @@ export function MobileTopBar({
 
   const sectionMeta =
     activeTab === "bookmarks"
-      ? { title: "Tersimpan", count: bookmarksCount }
+      ? { title: "Pustaka", count: bookmarksCount }
       : activeTab === "conversions"
         ? { title: "Arsip Word", count: conversionsCount }
         : activeTab === "history"
@@ -134,10 +134,10 @@ export function MobileTopBar({
           : null;
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line bg-surface px-3.5 md:hidden">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line bg-surface px-4 md:hidden">
       {sectionMeta ? (
         <div className="flex min-w-0 items-center gap-2">
-          <span className="editorial-serif truncate text-[17px] font-semibold tracking-tight text-heading">
+          <span className="editorial-serif truncate text-[20px] font-semibold tracking-tight text-heading">
             {sectionMeta.title}
           </span>
           <span className="rounded-md border border-line-strong bg-elevated px-2 py-0.5 tabular-nums text-[11px] font-medium text-ink-secondary">
@@ -156,20 +156,20 @@ export function MobileTopBar({
             alt="SmartSari"
             className="h-6 w-6 shrink-0 object-contain"
           />
-          <span className="text-[15px] font-semibold tracking-tight text-heading">
-            Smart<span className="text-accent-soft">Sari</span>
+          <span className="editorial-serif text-[20px] font-semibold tracking-[-0.02em] text-heading">
+            SmartSari
           </span>
         </button>
       )}
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5">
         <PwaRegistrar />
         <button
           type="button"
           disabled={uploadingPdf}
           onClick={onTriggerUploadPdf}
           aria-label="Upload PDF pribadi"
-          className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
+          className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-canvas px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
         >
           {uploadingPdf ? (
             <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
@@ -184,7 +184,7 @@ export function MobileTopBar({
             type="button"
             onClick={onOpenAccount}
             aria-label="Pengaturan akun"
-            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-heading"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-canvas px-3 text-xs font-medium text-heading"
           >
             <User aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
             <span className="max-w-[72px] truncate">{authUser.name}</span>
@@ -193,7 +193,7 @@ export function MobileTopBar({
           <button
             type="button"
             onClick={onOpenAuth}
-            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-canvas px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45"
           >
             <Cloud aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
             <span>Masuk</span>
@@ -231,14 +231,14 @@ export function MobileBottomNav({
   }> = [
     {
       id: "search",
-      label: "Cari",
+      label: "Katalog",
       Icon: Search,
       active: activeTab === "search" && !settingsOpen,
       onClick: () => onSelectTab("search"),
     },
     {
       id: "bookmarks",
-      label: "Simpan",
+      label: "Pustaka",
       Icon: Bookmark,
       badge: bookmarksCount,
       active: activeTab === "bookmarks" && !settingsOpen,
@@ -246,7 +246,7 @@ export function MobileBottomNav({
     },
     {
       id: "conversions",
-      label: "Word",
+      label: "Arsip",
       Icon: FileText,
       badge: conversionsCount,
       active: activeTab === "conversions" && !settingsOpen,
@@ -271,7 +271,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Navigasi utama seluler"
-      className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1.5 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {navItems.map(({ id, label, Icon, badge, active, onClick }) => (
         <button
@@ -279,27 +279,29 @@ export function MobileBottomNav({
           type="button"
           aria-current={active ? "page" : undefined}
           onClick={onClick}
-          className="flex min-h-[58px] flex-col items-center justify-center gap-1"
+          className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 pt-1 transition-colors ${
+            active
+              ? "text-accent"
+              : "text-ink-secondary hover:text-heading"
+          }`}
         >
-          <span
-            className={`relative flex h-8 w-14 items-center justify-center rounded-lg transition-colors ${
-              active
-                ? "bg-accent/18 text-accent-soft"
-                : "text-ink-secondary hover:text-heading"
-            }`}
-          >
-            <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
+          {active && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-4 top-0 h-[2px] bg-accent"
+            />
+          )}
+          <span className="relative flex h-6 w-8 items-center justify-center">
+            <Icon aria-hidden="true" className="h-[19px] w-[19px]" />
             {badge !== undefined && badge > 0 && (
-              <span className="absolute right-2 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[9px] font-bold text-white">
+              <span className="absolute -right-1.5 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[9px] font-bold text-white">
                 {badge > 99 ? "99+" : badge}
               </span>
             )}
           </span>
           <span
             className={`text-[11px] leading-none ${
-              active
-                ? "font-semibold text-heading"
-                : "font-medium text-ink-secondary"
+              active ? "font-semibold" : "font-medium"
             }`}
           >
             {label}

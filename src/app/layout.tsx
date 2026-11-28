@@ -1,25 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeSync } from "@/components/ThemeSync";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/appearance";
 import "./globals.css";
 
-const geist = Geist({
+const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const sourceSerif4 = Source_Serif_4({
+const newsreader = Newsreader({
   variable: "--font-display",
   subsets: ["latin"],
   style: ["normal", "italic"],
   weight: ["400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -66,7 +61,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090C",
+  themeColor: "#F7F4EE",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -80,10 +75,10 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      data-theme="dark"
+      data-theme="light"
       data-palette="rose"
       suppressHydrationWarning
-      className={`${geist.variable} ${sourceSerif4.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${newsreader.variable} h-full antialiased`}
     >
       <head>
         <script
