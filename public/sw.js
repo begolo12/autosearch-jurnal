@@ -1,8 +1,7 @@
-const CACHE_NAME = "smartsari-shell-v5";
+const CACHE_NAME = "smartsari-shell-v6";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",
-  "/logo-mark.png?v=2",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
@@ -13,14 +12,14 @@ const OFFLINE_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SmartSari — Sedang Offline</title>
+  <title>SmartSari - Sedang Offline</title>
   <style>
-    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0E0F12;color:#F4F4F5;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
-    .card{max-width:380px;background:#151619;border:1px solid #2C2E35;border-radius:16px;padding:28px}
-    .badge{display:inline-block;background:#DB2777;color:#fff;font-weight:700;font-size:12px;padding:4px 12px;border-radius:999px;margin-bottom:14px}
-    h1{font-size:18px;margin:0 0 8px}
-    p{font-size:13px;color:#A1A1AA;line-height:1.5;margin:0 0 18px}
-    button{background:#DB2777;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:600;font-size:13px;cursor:pointer}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F9FAFB;color:#1F2937;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
+    .card{max-width:380px;background:#FFFFFF;border:1px solid #D1D5DB;border-radius:16px;padding:28px;box-shadow:0 4px 12px rgba(17,24,39,.06)}
+    .badge{display:inline-block;background:#EFF6FF;color:#1D4ED8;font-weight:700;font-size:12px;padding:4px 12px;border-radius:8px;margin-bottom:14px}
+    h1{font-size:18px;margin:0 0 8px;color:#111827}
+    p{font-size:14px;color:#4B5563;line-height:1.5;margin:0 0 18px}
+    button{background:#1D4ED8;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-weight:600;font-size:13px;cursor:pointer}
   </style>
 </head>
 <body>
@@ -65,9 +64,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return;
   if (url.pathname.startsWith("/api/")) return;
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" || url.pathname.startsWith("/_next/")) {
     event.respondWith(
       fetch(request)
         .then((res) => {
@@ -80,21 +80,22 @@ self.addEventListener("fetch", (event) => {
         .catch(() =>
           caches
             .match(request)
-            .then((r) => r || caches.match("/"))
+            .then((r) => r || (request.mode === "navigate" ? caches.match("/") : undefined))
             .then(
               (r) =>
                 r ||
-                new Response(OFFLINE_HTML, {
-                  status: 503,
-                  headers: { "Content-Type": "text/html; charset=utf-8" },
-                })
+                (request.mode === "navigate"
+                  ? new Response(OFFLINE_HTML, {
+                      status: 503,
+                      headers: { "Content-Type": "text/html; charset=utf-8" },
+                    })
+                  : Response.error())
             )
         )
     );
     return;
   }
 
-  // Stale-while-revalidate for static assets
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

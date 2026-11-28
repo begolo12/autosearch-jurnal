@@ -293,12 +293,12 @@ export function SettingsModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-x-0 top-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 flex items-end justify-center overscroll-contain bg-canvas p-0 md:inset-0 md:z-50 md:items-center md:bg-black/75 md:p-4 md:backdrop-blur-sm"
+      className="fixed inset-x-0 top-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 flex items-end justify-center overscroll-contain bg-canvas p-0 md:inset-0 md:z-50 md:items-center md:bg-black/55 md:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Pengaturan SmartSari"
     >
-      <div className="animate-sheet-up sm:animate-modal-in h-full max-h-full w-full overflow-y-auto overscroll-contain bg-surface p-5 text-ink md:h-auto md:max-h-[92vh] md:max-w-lg md:rounded-2xl md:border md:border-line-strong md:p-6 md:shadow-2xl">
+      <div className="animate-sheet-up sm:animate-modal-in h-full max-h-full w-full overflow-y-auto overscroll-contain bg-surface p-5 text-ink md:h-auto md:max-h-[92vh] md:max-w-lg md:rounded-2xl md:border md:border-line-strong md:p-6 md:shadow-floating">
         <div
           aria-hidden="true"
           className="hidden"
@@ -497,7 +497,11 @@ export function SettingsModal({
                 {PALETTE_OPTIONS.map((pal) => {
                   const active = appearance.palette === pal.id;
                   const shortLabel =
-                    pal.label === "Biru Langit" ? "Langit" : pal.label;
+                    pal.label === "Biru Akademik"
+                      ? "Akademik"
+                      : pal.label === "Biru Langit"
+                        ? "Langit"
+                        : pal.label;
                   return (
                     <button
                       key={pal.id}

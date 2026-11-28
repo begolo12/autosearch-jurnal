@@ -15,12 +15,12 @@ export interface SearchDefaultPrefs {
   defaultTierPreset: DefaultTierPreset;
 }
 
-export const APPEARANCE_STORAGE_KEY = "smartsari:v2:appearance";
+export const APPEARANCE_STORAGE_KEY = "smartsari:v3:appearance";
 export const SEARCH_PREFS_STORAGE_KEY = "smartsari:v1:search_prefs";
 
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
   theme: "light",
-  palette: "rose",
+  palette: "indigo",
 };
 
 export const DEFAULT_SEARCH_PREFS: SearchDefaultPrefs = {
@@ -36,16 +36,10 @@ export const PALETTE_OPTIONS: Array<{
   swatch: string;
 }> = [
   {
-    id: "rose",
-    label: "Mawar",
-    desc: "Aksen bawaan SmartSari",
-    swatch: "#9D174D",
-  },
-  {
     id: "indigo",
-    label: "Indigo",
-    desc: "Nuansa akademik modern",
-    swatch: "#4338CA",
+    label: "Biru Akademik",
+    desc: "Aksen bawaan SmartSari",
+    swatch: "#1D4ED8",
   },
   {
     id: "emerald",
@@ -64,6 +58,12 @@ export const PALETTE_OPTIONS: Array<{
     label: "Amber",
     desc: "Hangat & editorial klasik",
     swatch: "#B45309",
+  },
+  {
+    id: "rose",
+    label: "Mawar",
+    desc: "Sentuhan aksen hangat",
+    swatch: "#BE185D",
   },
 ];
 
@@ -139,7 +139,7 @@ export function applyAppearanceToDom(prefs: AppearancePrefs): void {
     'meta[name="theme-color"]'
   );
   if (metaTheme) {
-    metaTheme.content = resolved === "dark" ? "#131210" : "#F7F4EE";
+    metaTheme.content = resolved === "dark" ? "#0C0E12" : "#F9FAFB";
   }
 }
 
@@ -195,4 +195,4 @@ export function saveSearchPrefs(prefs: SearchDefaultPrefs): void {
 
 export const APPEARANCE_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(
   APPEARANCE_STORAGE_KEY
-)});var p=raw?JSON.parse(raw):{};var t=p.theme==="light"||p.theme==="dark"||p.theme==="system"?p.theme:"light";var r=t==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var c=p.palette==="rose"||p.palette==="indigo"||p.palette==="emerald"||p.palette==="sky"||p.palette==="amber"?p.palette:"rose";document.documentElement.dataset.theme=r;document.documentElement.dataset.palette=c;}catch(e){}})();`;
+)});var p=raw?JSON.parse(raw):{};var t=p.theme==="light"||p.theme==="dark"||p.theme==="system"?p.theme:"light";var r=t==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;var c=p.palette==="rose"||p.palette==="indigo"||p.palette==="emerald"||p.palette==="sky"||p.palette==="amber"?p.palette:"indigo";document.documentElement.dataset.theme=r;document.documentElement.dataset.palette=c;}catch(e){}})();`;

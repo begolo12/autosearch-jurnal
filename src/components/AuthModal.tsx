@@ -15,6 +15,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { BrandMark } from "@/components/BrandMark";
 import { getActiveResolvedTheme } from "@/lib/appearance";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import type { AuthUser } from "@/lib/types";
@@ -498,28 +499,23 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain bg-black/55 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Akun SmartSari"
     >
-      <div className="animate-sheet-up sm:animate-modal-in max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line-strong bg-surface p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-ink shadow-2xl sm:max-h-[92vh] sm:max-w-md sm:rounded-2xl sm:border sm:p-6">
+      <div className="animate-sheet-up sm:animate-modal-in max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line-strong bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-floating sm:max-h-[92vh] sm:max-w-md sm:rounded-2xl sm:border sm:p-6">
         <div
           aria-hidden="true"
           className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-hover sm:hidden"
         />
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-elevated p-1.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/logo-mark.png?v=2"
-                alt="SmartSari"
-                className="h-full w-full object-contain"
-              />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
+              <BrandMark className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-base font-semibold text-heading sm:text-lg">
+              <h2 className="text-[18px] font-semibold text-heading">
                 {mode === "forgot"
                   ? "Atur Ulang Kata Sandi"
                   : mode === "register"
@@ -528,8 +524,8 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
               </h2>
               <p className="text-xs text-ink-secondary">
                 {mode === "forgot"
-                  ? "Verifikasi email Anda dengan kode OTP 6 digit."
-                  : "Simpan jurnal, catatan, dan riwayat riset Anda."}
+                  ? "Verifikasi email dengan kode OTP 6 digit."
+                  : "Simpan jurnal, proyek, dan riwayat riset Anda."}
               </p>
             </div>
           </div>
@@ -753,7 +749,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                   }`}
                 >
                   <Check className="h-3 w-3" />
-                  8–72 karakter
+                  8 sampai 72 karakter
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 ${
@@ -929,25 +925,9 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
               </label>
 
               <label className="block">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-ink-body">
-                    Kata Sandi
-                  </span>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode("forgot");
-                        setForgotStep("email");
-                        setError(null);
-                        setSuccessMsg(null);
-                      }}
-                      className="text-xs font-medium text-accent-soft hover:text-accent-tint"
-                    >
-                      Lupa kata sandi?
-                    </button>
-                  )}
-                </div>
+                <span className="mb-1 block text-xs font-medium text-ink-body">
+                  Kata Sandi
+                </span>
                 <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
                   <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
@@ -987,6 +967,23 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                   </button>
                 </div>
               </label>
+
+              {mode === "login" && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("forgot");
+                      setForgotStep("email");
+                      setError(null);
+                      setSuccessMsg(null);
+                    }}
+                    className="inline-flex min-h-[36px] items-center text-xs font-medium text-accent-soft hover:underline"
+                  >
+                    Lupa kata sandi?
+                  </button>
+                </div>
+              )}
 
               {mode === "register" && (
                 <>
@@ -1036,7 +1033,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                       }`}
                     >
                       <Check className="h-3 w-3" />
-                      8–72 karakter
+                      8 sampai 72 karakter
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 ${
