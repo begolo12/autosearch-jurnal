@@ -130,10 +130,10 @@ export function BibliographyCheckerModal({
             </span>
             <div className="min-w-0">
               <h2 className="editorial-serif truncate text-lg font-semibold text-heading">
-                Pemeriksa &amp; Perapi Daftar Pustaka
+                Periksa &amp; Rapikan Daftar Pustaka
               </h2>
               <p className="text-xs text-ink-secondary">
-                {audited.length} referensi · {completeCount} lengkap ·{" "}
+                {audited.length} daftar pustaka · {completeCount} lengkap ·{" "}
                 {incompleteCount} perlu dilengkapi
               </p>
             </div>

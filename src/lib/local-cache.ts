@@ -295,7 +295,7 @@ export interface UiNetworkSession {
 }
 
 export interface UiSessionState {
-  activeTab: "search" | "bookmarks" | "conversions" | "history";
+  activeTab: "search" | "bookmarks" | "conversions" | "history" | "guide";
   sidebarOpen: boolean;
   selectedProjectId: string | null;
   query: string;

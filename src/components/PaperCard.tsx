@@ -16,6 +16,7 @@ import {
   FileText,
   FolderOpen,
   GitBranch,
+  HelpCircle,
   Languages,
   ListChecks,
   Loader2,
@@ -56,18 +57,18 @@ const MODE_OPTIONS: Array<{
 }> = [
   {
     value: "clean",
-    label: "Naskah Rapi Utuh",
-    desc: "Susun ulang teks PDF asli ke format Word (.docx) terstruktur.",
+    label: "Teks Rapi Utuh",
+    desc: "Susun ulang teks PDF asli ke dokumen Word (.docx) yang rapi.",
   },
   {
     value: "translate_id",
-    label: "Terjemahan Bahasa Indonesia",
-    desc: "Terjemahkan seluruh isi jurnal ke Bahasa Indonesia baku (.docx).",
+    label: "Terjemahan Indonesia",
+    desc: "Terjemahkan seluruh isi jurnal ke bahasa Indonesia (.docx).",
   },
   {
     value: "summary_id",
-    label: "Ringkasan Akademik",
-    desc: "Ekstrak latar belakang, metode, temuan, dan kesimpulan (.docx).",
+    label: "Ringkasan Poin Penting",
+    desc: "Ambil latar belakang, cara penelitian, hasil, dan kesimpulan (.docx).",
   },
 ];
 
@@ -86,6 +87,7 @@ interface PaperCardProps {
   selectedForMatrix?: boolean;
   onToggleSelectMatrix?: (paper: JournalPaper) => void;
   onOpenNetwork?: (paper: JournalPaper) => void;
+  onOpenGuide?: (term?: string) => void;
   bookmarkId?: string;
   projectId?: string | null;
   note?: string | null;
@@ -111,6 +113,7 @@ export function PaperCard({
   selectedForMatrix = false,
   onToggleSelectMatrix,
   onOpenNetwork,
+  onOpenGuide,
   bookmarkId,
   projectId,
   note,
@@ -206,14 +209,14 @@ export function PaperCard({
         error?: string;
       };
       if (!res.ok || !data.takeaways) {
-        setTakeawaysErr(data.error || "Gagal mengekstrak intisari AI.");
+        setTakeawaysErr(data.error || "Gagal meringkas poin penting AI.");
         return;
       }
       setTakeaways(data.takeaways);
       setCachedTakeaways(paper.paperKey, data.takeaways);
       setShowTakeaways(true);
     } catch {
-      setTakeawaysErr("Gagal menghubungi server AI.");
+      setTakeawaysErr("Gagal menghubungi asisten AI.");
     } finally {
       setLoadingTakeaways(false);
       notifyQuotaUpdated();
@@ -362,48 +365,75 @@ export function PaperCard({
       {/* Layer 1: Top Signal Row */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
         {tierLabel && (
-          <span
+          <button
+            type="button"
+            onClick={() => onOpenGuide?.(tier?.startsWith("SINTA") ? "SINTA" : "Q1")}
             title={
               tier?.startsWith("SINTA")
-                ? paper.journalMetrics?.sintaVerified
-                  ? "Terverifikasi daftar ISSN SINTA resmi"
-                  : "Estimasi SINTA berdasarkan metrik indeks OpenAlex"
-                : undefined
+                ? `${paper.journalMetrics?.sintaVerified ? "Terverifikasi SINTA resmi" : "Perkiraan peringkat SINTA"}. Klik untuk membaca arti SINTA 1-6.`
+                : `${tierLabel}: peringkat mutu jurnal internasional (Q1 tertinggi). Klik untuk penjelasan.`
             }
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold ${tierBadgeClass}`}
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold transition-opacity hover:opacity-85 ${tierBadgeClass}`}
           >
-            {tierLabel}
+            <span>{tierLabel}</span>
             {tier?.startsWith("SINTA") && paper.journalMetrics?.sintaVerified && (
               <Check className="h-3 w-3 shrink-0" />
             )}
-          </span>
+            <HelpCircle aria-hidden="true" className="h-3 w-3 shrink-0 opacity-65" />
+          </button>
         )}
 
         {paper.pdfUrl ? (
-          <span className="font-medium text-ok-soft">PDF Terbuka</span>
+          <span
+            title="File PDF lengkap tersedia gratis untuk dibaca dan diunduh"
+            className="font-medium text-ok-soft"
+          >
+            PDF Gratis
+          </span>
         ) : (
-          <span className="text-ink-muted">Abstrak</span>
+          <span
+            title="File PDF penuh berbayar di penerbit, namun ringkasannya bisa dibaca dan diterjemahkan"
+            className="text-ink-muted"
+          >
+            Hanya Ringkasan
+          </span>
         )}
 
         {hasImpactMetrics && paper.journalMetrics && (
           <span className="inline-flex items-center gap-2.5 tabular-nums text-[12px] text-ink-secondary">
             {paper.journalMetrics.impactFactor > 0 && (
-              <span>IF {paper.journalMetrics.impactFactor}</span>
+              <button
+                type="button"
+                onClick={() => onOpenGuide?.("Impact Factor")}
+                title="Impact Factor (IF): skor pengaruh jurnal (makin besar makin sering dikutip). Klik untuk penjelasan."
+                className="underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-soft"
+              >
+                Skor IF {paper.journalMetrics.impactFactor}
+              </button>
             )}
             {paper.journalMetrics.hIndex > 0 && (
-              <span>H-index {paper.journalMetrics.hIndex}</span>
+              <button
+                type="button"
+                onClick={() => onOpenGuide?.("H-index")}
+                title="H-index: ukuran konsistensi pengaruh jurnal. Klik untuk penjelasan."
+                className="underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-soft"
+              >
+                H-index {paper.journalMetrics.hIndex}
+              </button>
             )}
           </span>
         )}
 
         {safety.status === "caution" && (
-          <span
-            title={safety.detail}
-            className="inline-flex items-center gap-1 rounded-md border border-warn/40 bg-warn/10 px-2 py-0.5 text-[11px] font-medium text-warn-soft"
+          <button
+            type="button"
+            onClick={() => onOpenGuide?.("Peringatan")}
+            title={`${safety.detail} Klik untuk penjelasan.`}
+            className="inline-flex items-center gap-1 rounded-md border border-warn/40 bg-warn/10 px-2 py-0.5 text-[11px] font-medium text-warn-soft hover:bg-warn/15"
           >
             <AlertTriangle aria-hidden="true" className="h-3 w-3 shrink-0" />
             <span>{safety.label}</span>
-          </span>
+          </button>
         )}
       </div>
 
@@ -427,7 +457,7 @@ export function PaperCard({
           {paper.year && <span className="tabular-nums">{paper.year}</span>}
           {paper.citations !== null && paper.citations >= 0 && (
             <span className="tabular-nums text-ink-muted">
-              {paper.citations.toLocaleString("id-ID")} sitasi
+              Dikutip {paper.citations.toLocaleString("id-ID")} kali
             </span>
           )}
           <span className="text-ink-muted">
@@ -438,7 +468,7 @@ export function PaperCard({
 
       {/* Layer 3: Readable Abstract + Inline Comprehension Controls */}
       {abstractText ? (
-        <div className="mt-2.5 max-w-[68ch] text-[15px] leading-[1.65] text-ink-body">
+        <div className="mt-2.5 max-w-[78ch] text-[15px] leading-[1.65] text-ink-body">
           <p>
             {translatedAbstract ? translatedAbstract.abstract : displayedAbstract}
           </p>
@@ -480,7 +510,7 @@ export function PaperCard({
                 ? "Menerjemahkan..."
                 : translatedAbstract
                   ? "Lihat bahasa asli"
-                  : "Terjemahkan abstrak"}
+                  : "Terjemahkan ke Indonesia"}
             </button>
 
             {translatedAbstract && (
@@ -528,8 +558,8 @@ export function PaperCard({
                 {loadingTakeaways
                   ? "Meringkas..."
                   : showTakeaways
-                    ? "Tutup Intisari"
-                    : "Intisari AI"}
+                    ? "Tutup Poin Penting"
+                    : "Poin Penting AI"}
               </button>
             )}
           </div>
@@ -545,16 +575,16 @@ export function PaperCard({
             <div className="animate-panel-open mt-3 rounded-xl border border-line-strong bg-surface p-3.5 text-[13px]">
               <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-line pb-2">
                 <span className="font-semibold text-heading">
-                  Intisari Terstruktur
+                  Poin Penting Artikel (AI)
                 </span>
                 <button
                   type="button"
                   onClick={() => {
                     const text = [
                       `Masalah: ${takeaways.problem}`,
-                      `Metode: ${takeaways.method}`,
-                      `Temuan: ${takeaways.finding}`,
-                      `Implikasi: ${takeaways.implication}`,
+                      `Cara Penelitian: ${takeaways.method}`,
+                      `Hasil Utama: ${takeaways.finding}`,
+                      `Manfaat: ${takeaways.implication}`,
                     ].join("\n");
                     void navigator.clipboard
                       .writeText(text)
@@ -574,7 +604,7 @@ export function PaperCard({
                   ) : (
                     <>
                       <Copy className="h-3 w-3" />
-                      <span>Salin intisari</span>
+                      <span>Salin poin</span>
                     </>
                   )}
                 </button>
@@ -582,9 +612,9 @@ export function PaperCard({
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {[
                   { label: "Masalah", value: takeaways.problem },
-                  { label: "Metode", value: takeaways.method },
-                  { label: "Temuan", value: takeaways.finding },
-                  { label: "Implikasi", value: takeaways.implication },
+                  { label: "Cara Penelitian", value: takeaways.method },
+                  { label: "Hasil Utama", value: takeaways.finding },
+                  { label: "Manfaat", value: takeaways.implication },
                 ].map((item) => (
                   <div
                     key={item.label}
@@ -604,7 +634,7 @@ export function PaperCard({
         </div>
       ) : (
         <p className="mt-2 text-[13.5px] italic text-ink-muted">
-          Abstrak tidak tersedia di indeks sumber.
+          Ringkasan isi belum tersedia dari penerbit.
         </p>
       )}
 
@@ -678,7 +708,7 @@ export function PaperCard({
           }`}
         >
           <Quote className="h-3.5 w-3.5" />
-          <span>Sitasi</span>
+          <span>Kutipan</span>
         </button>
 
         <button
@@ -707,7 +737,7 @@ export function PaperCard({
               ? "Memproses..."
               : isPdfLoading
                 ? "Mengunduh..."
-                : "Unduh / Ekspor"}
+                : "Unduh / Word"}
           </span>
         </button>
 
@@ -740,7 +770,7 @@ export function PaperCard({
               className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 font-medium text-ink-strong hover:border-line-hover hover:text-heading"
             >
               <GitBranch className="h-3.5 w-3.5 text-accent-soft" />
-              <span>Jejaring Sitasi</span>
+              <span>Artikel Terkait</span>
             </button>
           )}
 
@@ -759,7 +789,7 @@ export function PaperCard({
               ) : (
                 <Square className="h-3.5 w-3.5" />
               )}
-              <span>{selectedForMatrix ? "Dipilih untuk Matriks" : "Bandingkan"}</span>
+              <span>{selectedForMatrix ? "Masuk Daftar Banding" : "Bandingkan"}</span>
             </button>
           )}
 
@@ -776,7 +806,7 @@ export function PaperCard({
               className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 font-medium text-ink-strong hover:border-line-hover hover:text-heading"
             >
               <StickyNote className="h-3.5 w-3.5 text-accent-soft" />
-              <span>{note ? "Edit Catatan & Proyek" : "Proyek & Catatan"}</span>
+              <span>{note ? "Edit Folder & Catatan" : "Folder & Catatan"}</span>
             </button>
           )}
 
@@ -829,7 +859,7 @@ export function PaperCard({
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Salin DOI</span>
+                  <span>Salin Kode DOI</span>
                 </>
               )}
             </button>
@@ -856,12 +886,12 @@ export function PaperCard({
               {copiedLink ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-ok" />
-                  <span className="text-ok">Tautan tersalin</span>
+                  <span className="text-ok">Link tersalin</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Salin Tautan</span>
+                  <span>Salin Link</span>
                 </>
               )}
             </button>
@@ -874,7 +904,7 @@ export function PaperCard({
         <div className="animate-panel-open mt-3 space-y-3 rounded-xl border border-line-strong bg-elevated/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-heading">
-              Simpan ke Pustaka
+              Simpan ke Koleksi
             </span>
             {isBookmarked && (
               <button
@@ -942,7 +972,7 @@ export function PaperCard({
                 type="text"
                 value={quickProjectName}
                 onChange={(e) => setQuickProjectName(e.target.value)}
-                placeholder="Nama proyek riset baru..."
+                placeholder="Buat folder baru (mis. Skripsi Bab 2)..."
                 maxLength={80}
                 className="min-h-[36px] min-w-[180px] flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
               />
@@ -970,6 +1000,18 @@ export function PaperCard({
       {/* Inline 1-Click Citation Panel */}
       {showCitePanel && (
         <div className="animate-panel-open mt-3 rounded-xl border border-line-strong bg-elevated/60 p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
+            <span>Salin format daftar pustaka siap tempel untuk tugas atau skripsi.</span>
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={() => onOpenGuide("APA")}
+                className="font-medium text-accent-soft hover:underline"
+              >
+                Apa bedanya APA, IEEE, BibTeX?
+              </button>
+            )}
+          </div>
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               {(
@@ -1018,7 +1060,7 @@ export function PaperCard({
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Salin Sitasi</span>
+                  <span>Salin Kutipan</span>
                 </>
               )}
             </button>
@@ -1056,7 +1098,7 @@ export function PaperCard({
               className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent/35 bg-accent/10 px-3 py-1 text-xs font-medium text-accent-soft hover:border-accent hover:bg-accent/15"
             >
               <Languages className="h-3.5 w-3.5" />
-              <span>Baca Terjemahan Full ID</span>
+              <span>Baca Terjemahan Lengkap</span>
             </button>
 
             {getSafeHttpUrl(paper.landingUrl) && (
@@ -1066,7 +1108,7 @@ export function PaperCard({
                 rel="noopener noreferrer"
                 className="btn-tactile inline-flex min-h-[34px] items-center gap-1 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 py-1 text-xs font-medium text-ink-secondary hover:text-heading sm:ml-auto"
               >
-                <span>Buka Sumber Asli</span>
+                <span>Buka Web Penerbit</span>
                 <ExternalLink className="h-3 w-3" />
               </a>
             )}
@@ -1074,7 +1116,7 @@ export function PaperCard({
 
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-ink">
-              Ekspor ke Dokumen Word (.docx)
+              Ubah ke Dokumen Word (.docx)
             </span>
           </div>
 
@@ -1106,8 +1148,8 @@ export function PaperCard({
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] text-ink-secondary">
               {paper.pdfUrl
-                ? "Teks PDF diekstrak otomatis lalu disusun menjadi berkas .docx."
-                : "PDF langsung tidak tersedia; menggunakan metadata & abstrak."}
+                ? "Isi PDF dibaca otomatis lalu disusun menjadi file Microsoft Word (.docx)."
+                : "File PDF lengkap tidak tersedia gratis; Word dibuat dari judul dan ringkasannya."}
             </p>
             <button
               type="button"
@@ -1120,7 +1162,7 @@ export function PaperCard({
               ) : (
                 <FileText className="h-3.5 w-3.5" />
               )}
-              {isConverting ? "Memproses..." : "Unduh .docx"}
+              {isConverting ? "Memproses..." : "Unduh Word (.docx)"}
             </button>
           </div>
         </div>
@@ -1133,7 +1175,7 @@ export function PaperCard({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary">
                 <FolderOpen className="h-3.5 w-3.5 text-accent-soft" />
-                Proyek:
+                Folder:
               </span>
               <select
                 value={projectId || ""}
@@ -1145,7 +1187,7 @@ export function PaperCard({
                 }}
                 className="rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink focus:border-accent-soft focus:outline-none"
               >
-                <option value="">Tanpa Proyek</option>
+                <option value="">Tanpa Folder</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -1169,7 +1211,7 @@ export function PaperCard({
                   }).finally(() => setSavingMeta(false));
                 }
               }}
-              placeholder="Tulis catatan riset pribadi untuk jurnal ini (metode, kutipan penting, dll)..."
+              placeholder="Tulis catatan pribadi untuk artikel ini (poin penting, bagian kutipan, dll)..."
               className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
             />
             <div className="mt-2 flex items-center justify-between gap-2">

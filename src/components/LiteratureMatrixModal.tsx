@@ -302,7 +302,7 @@ export function LiteratureMatrixModal({
       className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:p-2.5"
       role="dialog"
       aria-modal="true"
-      aria-label="Matriks Literatur & Sintesis"
+      aria-label="Tabel Perbandingan Jurnal dan Sintesis AI"
     >
       <div className="animate-modal-in flex h-[100dvh] w-full max-w-none flex-col overflow-hidden border-line-strong bg-surface text-ink shadow-2xl sm:h-[94vh] sm:rounded-2xl sm:border">
         {/* Streamlined Header */}
@@ -314,10 +314,10 @@ export function LiteratureMatrixModal({
               </span>
               <div className="min-w-0">
                 <h2 className="editorial-serif truncate text-lg font-semibold tracking-tight text-heading sm:text-xl">
-                  Matriks Literatur &amp; Sintesis
+                  Tabel Perbandingan Jurnal (AI)
                 </h2>
                 <p className="text-xs text-ink-secondary">
-                  {matrix.rows.length} jurnal dibandingkan · SmartSari by AirEvo
+                  {matrix.rows.length} artikel dibandingkan · SmartSari by AirEvo
                 </p>
               </div>
             </div>
@@ -325,7 +325,7 @@ export function LiteratureMatrixModal({
             <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
               <div
                 role="tablist"
-                aria-label="Bagian Matriks Literatur"
+                aria-label="Bagian Tabel Perbandingan"
                 className="grid w-full grid-cols-3 rounded-lg border border-line-strong bg-canvas p-1 sm:inline-flex sm:w-auto"
               >
                 <button
@@ -340,7 +340,7 @@ export function LiteratureMatrixModal({
                   }`}
                 >
                   <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Matriks &amp; Sintesis</span>
+                  <span>Tabel &amp; Ringkasan</span>
                 </button>
                 <button
                   type="button"

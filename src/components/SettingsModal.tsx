@@ -54,6 +54,7 @@ interface SettingsModalProps {
   onSearchPrefsChange: (prefs: SearchDefaultPrefs) => void;
   onOpenAuth: () => void;
   onOpenShortcuts: () => void;
+  onOpenGuide?: () => void;
   onClearLocalCache: () => void;
   onClose: () => void;
   onProfileUpdated: (user: AuthUser) => void;
@@ -71,6 +72,7 @@ export function SettingsModal({
   onSearchPrefsChange,
   onOpenAuth,
   onOpenShortcuts,
+  onOpenGuide,
   onClearLocalCache,
   onClose,
   onProfileUpdated,
@@ -179,7 +181,7 @@ export function SettingsModal({
       !/[0-9]/.test(newPassword)
     ) {
       setError(
-        "Kata sandi baru wajib 8–72 karakter dengan kombinasi huruf dan angka."
+        "Kata sandi baru wajib 8-72 karakter dengan kombinasi huruf dan angka."
       );
       return;
     }
@@ -408,7 +410,7 @@ export function SettingsModal({
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
                     <div
-                      className={`h-full rounded-full transition-[width] duration-300 ${
+                      className={`h-full rounded-full ${
                         quotaStatus.remaining === 0
                           ? "bg-danger"
                           : quotaStatus.remaining <= 2
@@ -420,13 +422,13 @@ export function SettingsModal({
                   </div>
                 </>
               ) : (
-                <p className="text-xs text-ink-muted">Memuat status kuota AI...</p>
+                <p className="text-xs text-ink-muted">Memuat status kuota AI…</p>
               )}
 
               <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
-                Berlaku untuk terjemahan jurnal, tanya jawab PDF, intisari AI,
-                analisis hasil, dan matriks literatur. Kuota direset otomatis setiap
-                hari (00:00 UTC).
+                Berlaku untuk terjemahan jurnal, tanya jawab PDF, poin penting
+                AI, ringkasan hasil, dan tabel perbandingan. Kuota terisi
+                kembali otomatis setiap hari.
               </p>
 
               {!user && (
@@ -563,16 +565,16 @@ export function SettingsModal({
                     }
                     className="min-h-[38px] w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent-soft"
                   >
-                    <option value="relevance">Relevansi</option>
-                    <option value="impact">Impact Factor</option>
-                    <option value="newest">Terbaru</option>
-                    <option value="citations">Sitasi</option>
+                    <option value="relevance">Paling Cocok</option>
+                    <option value="impact">Paling Berpengaruh (IF)</option>
+                    <option value="newest">Paling Baru</option>
+                    <option value="citations">Banyak Dikutip</option>
                   </select>
                 </label>
 
                 <label className="block">
                   <span className="mb-1 block text-[11px] text-ink-secondary">
-                    Cakupan Akses
+                    Pilihan PDF
                   </span>
                   <select
                     value={localSearchPrefs.defaultPdfOnly ? "pdf" : "all"}
@@ -583,14 +585,14 @@ export function SettingsModal({
                     }
                     className="min-h-[38px] w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent-soft"
                   >
-                    <option value="all">Semua Referensi</option>
-                    <option value="pdf">Akses PDF Penuh</option>
+                    <option value="all">Semua Artikel</option>
+                    <option value="pdf">Hanya PDF Gratis</option>
                   </select>
                 </label>
 
                 <label className="block">
                   <span className="mb-1 block text-[11px] text-ink-secondary">
-                    Filter Peringkat
+                    Kualitas Jurnal
                   </span>
                   <select
                     value={localSearchPrefs.defaultTierPreset}
@@ -601,15 +603,29 @@ export function SettingsModal({
                     }
                     className="min-h-[38px] w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent-soft"
                   >
-                    <option value="all">Semua Tier</option>
-                    <option value="q1">Khusus Q1</option>
-                    <option value="q1_q2">Q1–Q2</option>
-                    <option value="q1_q4">Q1–Q4</option>
-                    <option value="sinta">SINTA 1–6</option>
+                    <option value="all">Semua Jurnal</option>
+                    <option value="q1">Terbaik (Q1)</option>
+                    <option value="q1_q2">Sangat Baik (Q1-Q2)</option>
+                    <option value="q1_q4">Internasional (Q1-Q4)</option>
+                    <option value="sinta">Nasional (SINTA 1-6)</option>
                   </select>
                 </label>
               </div>
             </section>
+
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenGuide();
+                }}
+                className="btn-tactile flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-canvas px-4 py-2 text-xs font-semibold text-heading hover:border-accent"
+              >
+                <HelpCircle className="h-4 w-4 text-accent-soft" />
+                <span>Buka Panduan &amp; Kamus Istilah</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -662,7 +678,7 @@ export function SettingsModal({
               </form>
 
               <div className="border-t border-line pt-4">
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                <h3 className="mb-3 text-xs font-semibold text-heading">
                   Ubah Kata Sandi
                 </h3>
                 <form
@@ -815,11 +831,11 @@ export function SettingsModal({
                 <div>
                   <h3 className="flex items-center gap-1.5 text-xs font-semibold text-heading">
                     <Database className="h-3.5 w-3.5 text-accent-soft" />
-                    Cache Riset di Browser
+                    Data Sementara di Browser
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                    Menghapus cache pencarian, terjemahan, dan PDF lokal tanpa
-                    mengubah tema maupun palet warna Anda.
+                    Menghapus riwayat hasil pencarian sementara, terjemahan, dan
+                    PDF di browser tanpa mengubah tema maupun palet warna Anda.
                   </p>
                 </div>
               </div>
@@ -829,13 +845,13 @@ export function SettingsModal({
                   onClearLocalCache();
                   setError(null);
                   setSuccess(
-                    "Cache riset lokal dibersihkan. Pencarian berikutnya mengambil data terbaru."
+                    "Data sementara browser dibersihkan. Pencarian berikutnya mengambil data terbaru."
                   );
                 }}
                 className="btn-tactile mt-3 inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
               >
                 <Trash2 className="h-3.5 w-3.5 text-accent-soft" />
-                Bersihkan Cache Lokal
+                Bersihkan Data Sementara
               </button>
             </section>
 
@@ -844,6 +860,19 @@ export function SettingsModal({
                 Bantuan, Kontak &amp; Dokumen Legal
               </h3>
               <div className="grid grid-cols-2 gap-2 text-xs">
+                {onOpenGuide && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenGuide();
+                    }}
+                    className="btn-tactile col-span-2 flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-accent/35 bg-accent/10 px-3 py-2 font-semibold text-accent-soft hover:border-accent hover:bg-accent/15"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>Panduan &amp; Kamus Istilah</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -922,7 +951,7 @@ export function SettingsModal({
 
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-ink-body">
-                    Ketik <span className="font-mono text-danger">HAPUS</span>{" "}
+                    Ketik <span className="font-semibold text-danger">HAPUS</span>{" "}
                     untuk Konfirmasi
                   </span>
                   <input
@@ -931,14 +960,14 @@ export function SettingsModal({
                     value={deleteConfirm}
                     onChange={(e) => setDeleteConfirm(e.target.value)}
                     placeholder="HAPUS"
-                    className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 font-mono text-sm text-heading placeholder:text-ink-muted focus:border-danger focus:outline-none"
+                    className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 text-sm font-semibold text-heading placeholder:text-ink-muted focus:border-danger focus:outline-none"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-tactile flex w-full items-center justify-center gap-2 rounded-xl bg-[#DC2626] py-2.5 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
+                  className="btn-tactile flex w-full items-center justify-center gap-2 rounded-xl bg-danger py-2.5 text-sm font-semibold text-white hover:bg-danger/90 disabled:opacity-60"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

@@ -220,7 +220,7 @@ export function CitationNetworkModal({
       className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Jejaring Literatur & Snowballing"
+      aria-label="Artikel Terkait dan Peta Kutipan"
     >
       <div className="animate-modal-in flex h-[100dvh] max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-surface text-ink shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-line-strong">
         {/* Header */}
@@ -231,13 +231,13 @@ export function CitationNetworkModal({
             </span>
             <div className="min-w-0">
               <h2 className="truncate text-sm font-semibold text-heading sm:text-base">
-                Jejaring Literatur: {activeSeed.title}
+                Artikel Terkait: {activeSeed.title}
               </h2>
               <p className="text-[11px] text-ink-secondary">
                 {activeSeed.year || "t.t."} ·{" "}
                 {network?.citedByCount !== null && network?.citedByCount !== undefined
-                  ? `${network.citedByCount.toLocaleString("id-ID")} sitasi OpenAlex`
-                  : "Eksplorasi Sitasi & Referensi"}
+                  ? `Dikutip ${network.citedByCount.toLocaleString("id-ID")} kali`
+                  : "Telusuri artikel pengutip & daftar pustakanya"}
               </p>
             </div>
           </div>
@@ -248,7 +248,7 @@ export function CitationNetworkModal({
               onClick={() => setShowGraph((v) => !v)}
               className="btn-tactile rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
             >
-              {showGraph ? "Sembunyikan Graf" : "Tampilkan Graf"}
+              {showGraph ? "Sembunyikan Peta Koneksi" : "Tampilkan Peta Koneksi"}
             </button>
             {tabPapers.length > 0 && (
               <>
