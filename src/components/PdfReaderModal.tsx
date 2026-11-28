@@ -1271,7 +1271,7 @@ export function PdfReaderModal({
                 value={highlightText}
                 onChange={(e) => setHighlightText(e.target.value)}
                 placeholder="Tempel atau tangkap kalimat penting dari jurnal di sini..."
-                className="w-full rounded-lg border border-line-strong bg-canvas p-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                className="w-full rounded-lg border border-line-strong bg-canvas p-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:text-xs"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -1311,7 +1311,7 @@ export function PdfReaderModal({
                 value={highlightNote}
                 onChange={(e) => setHighlightNote(e.target.value)}
                 placeholder="Catatan singkat (opsional, mis. untuk Bab 2 bagian metode)"
-                className="w-full rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                className="w-full rounded-lg border border-line bg-canvas px-3 py-1.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:text-xs"
               />
             </form>
 

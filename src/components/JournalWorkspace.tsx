@@ -2080,7 +2080,7 @@ export function JournalWorkspace() {
   };
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink pb-24 md:pb-0">
+    <div className="flex min-h-screen bg-canvas text-ink pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
       {/* Collapsible Left Sidebar */}
       <aside
         className={`hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen ${
@@ -2634,10 +2634,10 @@ export function JournalWorkspace() {
           )}
 
           {activeTab === "search" && isLanding && (
-            <div className="animate-fade-up mx-auto w-full max-w-4xl py-4 sm:py-10">
+            <div className="animate-fade-up mx-auto w-full max-w-4xl py-3 sm:py-10">
               {/* Editorial Serif Hero */}
               <div className="max-w-3xl">
-                <h1 className="editorial-serif text-[26px] font-medium leading-[1.15] tracking-[-0.02em] text-heading sm:text-[36px]">
+                <h1 className="editorial-serif text-[24px] font-medium leading-[1.2] tracking-[-0.02em] text-heading sm:text-[36px]">
                   Mau cari referensi apa hari ini?
                 </h1>
                 <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-secondary sm:text-sm">
@@ -3966,7 +3966,7 @@ export function JournalWorkspace() {
         (activeTab === "search" || activeTab === "bookmarks") &&
         selectedMatrixList.length > 0 && (
         <div
-          className={`animate-panel-open fixed inset-x-3 bottom-[72px] z-30 flex items-center justify-between gap-2.5 rounded-2xl border border-accent/45 bg-surface/95 px-3.5 py-2 text-xs text-ink shadow-2xl backdrop-blur-md sm:inset-x-auto sm:justify-start sm:gap-3 sm:rounded-full sm:px-4 md:bottom-6 md:-translate-x-1/2 ${
+          className={`animate-panel-open fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-2.5 rounded-xl border border-accent/45 bg-surface/95 px-3.5 py-2 text-xs text-ink shadow-2xl backdrop-blur-md sm:inset-x-auto sm:justify-start sm:gap-3 sm:rounded-full sm:px-4 md:bottom-6 md:-translate-x-1/2 ${
             sidebarOpen ? "md:left-[calc(50%+132px)]" : "md:left-1/2"
           }`}
         >

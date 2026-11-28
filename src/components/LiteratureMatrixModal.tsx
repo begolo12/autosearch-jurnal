@@ -326,7 +326,7 @@ export function LiteratureMatrixModal({
               <div
                 role="tablist"
                 aria-label="Bagian Matriks Literatur"
-                className="inline-flex items-center rounded-lg border border-line-strong bg-canvas p-1"
+                className="grid w-full grid-cols-3 rounded-lg border border-line-strong bg-canvas p-1 sm:inline-flex sm:w-auto"
               >
                 <button
                   type="button"
@@ -421,7 +421,7 @@ export function LiteratureMatrixModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup Matriks Literatur"
-                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading sm:min-h-[36px] sm:min-w-[36px]"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>

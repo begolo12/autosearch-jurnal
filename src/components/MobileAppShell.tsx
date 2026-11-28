@@ -89,14 +89,14 @@ export function MobileTopBar({
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Cari topik atau judul artikel..."
-            className="search-pill-input min-w-0 flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-muted"
+            className="search-pill-input min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-muted"
           />
           {query.trim().length > 0 && (
             <button
               type="button"
               aria-label="Bersihkan pencarian"
               onClick={() => onQueryChange("")}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:text-heading"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:text-heading"
             >
               <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>

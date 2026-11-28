@@ -365,7 +365,7 @@ export function PaperCard({
   if (paper.language) secondaryMeta.push(paper.language);
 
   return (
-    <article className="-mx-3 rounded-2xl border border-transparent px-4 py-5 transition-[background-color,border-color] duration-150 hover:border-line-strong/80 hover:bg-surface/90 sm:grid sm:grid-cols-[104px_1fr] sm:gap-6">
+    <article className="rounded-2xl border border-transparent px-3 py-4 transition-[background-color,border-color] duration-150 hover:border-line-strong/80 hover:bg-surface/90 sm:-mx-3 sm:grid sm:grid-cols-[104px_1fr] sm:gap-6 sm:px-4 sm:py-5">
       {/* Left Rank Indicator & Unboxed Bibliometrics */}
       <div className="mb-2.5 flex items-baseline gap-3 sm:mb-0 sm:block sm:pt-1">
         {tierLabel ? (

@@ -321,9 +321,9 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup pengaturan"
-            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-ink-secondary hover:bg-elevated hover:text-heading"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink-secondary hover:bg-elevated hover:text-heading"
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
 
@@ -343,7 +343,7 @@ export function SettingsModal({
                 setError(null);
                 setSuccess(null);
               }}
-              className={`min-h-[36px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[42px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                 tab === item.id
                   ? "bg-accent text-white"
                   : "text-ink-secondary hover:text-heading"

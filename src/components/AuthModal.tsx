@@ -483,6 +483,17 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
 
   useBodyScrollLock(true);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   return (
     <div
       onClick={(e) => {
@@ -493,7 +504,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       aria-modal="true"
       aria-label="Akun SmartSari"
     >
-      <div className="animate-sheet-up sm:animate-modal-in max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line-strong bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-2xl sm:max-h-[92vh] sm:max-w-md sm:rounded-2xl sm:border sm:p-6">
+      <div className="animate-sheet-up sm:animate-modal-in max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line-strong bg-surface p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-ink shadow-2xl sm:max-h-[92vh] sm:max-w-md sm:rounded-2xl sm:border sm:p-6">
         <div
           aria-hidden="true"
           className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-hover sm:hidden"
@@ -520,9 +531,9 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog akun"
-            className="rounded-lg p-1.5 text-ink-secondary hover:bg-elevated hover:text-heading"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-elevated hover:text-heading"
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
 
@@ -536,7 +547,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 setError(null);
                 setSuccessMsg(null);
               }}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                 mode === "login"
                   ? "bg-accent text-white"
                   : "text-ink-secondary hover:text-heading"
@@ -552,7 +563,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 setError(null);
                 setSuccessMsg(null);
               }}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                 mode === "register"
                   ? "bg-accent text-white"
                   : "text-ink-secondary hover:text-heading"
