@@ -2474,7 +2474,7 @@ export function JournalWorkspace() {
               <h1 className="mb-2.5 text-center text-[26px] font-bold tracking-[-0.025em] text-heading sm:text-[38px]">
                 Mau cari jurnal apa hari ini?
               </h1>
-              <p className="mb-7 max-w-lg text-center text-[13px] leading-relaxed text-ink-secondary">
+              <p className="mb-7 max-w-2xl text-center text-[13px] leading-relaxed text-ink-secondary">
                 Indeks Q1–Q4 Internasional &amp; SINTA 1–6. Akses PDF terbuka, ringkasan, dan ekspor Word.
               </p>
 
@@ -2794,7 +2794,7 @@ export function JournalWorkspace() {
                             );
                           }
                         }}
-                        className="h-9 shrink-0 self-center cursor-pointer rounded-lg border border-line-strong bg-surface px-3 py-1 text-xs font-medium text-ink-strong focus:border-accent-soft sm:hidden"
+                        className="shrink-0 cursor-pointer rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs font-medium leading-none text-ink-strong focus:border-accent-soft sm:hidden"
                       >
                         <option value="relevance">Relevansi</option>
                         <option value="impact">Impact</option>
