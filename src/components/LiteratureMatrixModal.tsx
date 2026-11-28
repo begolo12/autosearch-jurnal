@@ -201,7 +201,7 @@ export function LiteratureMatrixModal({
                 <button
                   type="button"
                   onClick={handleCopyMarkdown}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
                 >
                   {copiedSection === "markdown" ? (
                     <>
@@ -219,7 +219,7 @@ export function LiteratureMatrixModal({
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5 text-accent-soft" />
                   <span>Unduh CSV</span>
@@ -229,7 +229,7 @@ export function LiteratureMatrixModal({
                   type="button"
                   onClick={() => void handleDownloadDocx()}
                   disabled={downloadingDocx}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
                 >
                   {downloadingDocx ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -256,7 +256,7 @@ export function LiteratureMatrixModal({
         <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
           {/* Editorial Synthesis & Research Gaps */}
           <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-xl border border-line-strong border-l-[3px] border-l-accent bg-canvas p-5">
+            <section className="rounded-xl border border-accent/30 bg-canvas p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent/15 text-accent-soft">
@@ -289,7 +289,7 @@ export function LiteratureMatrixModal({
               {renderParagraphs(matrix.synthesis, rowTitles)}
             </section>
 
-            <section className="rounded-xl border border-line-strong border-l-[3px] border-l-line-hover bg-canvas p-5">
+            <section className="rounded-xl border border-line-strong bg-canvas p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-elevated text-accent-soft">

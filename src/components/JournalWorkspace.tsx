@@ -13,6 +13,7 @@ import {
   FileDown,
   FileText,
   FolderOpen,
+  Gauge,
   HelpCircle,
   History,
   Loader2,
@@ -32,7 +33,6 @@ import {
   User,
   WifiOff,
   X,
-  Zap,
 } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
 import { CitationNetworkModal } from "@/components/CitationNetworkModal";
@@ -150,6 +150,11 @@ const STARTER_SUGGESTIONS = [
     query: "renewable energy policy",
     label: "Temukan PDF Energi Terbarukan & terjemahkan ke Indonesia",
     icon: FileText,
+  },
+  {
+    query: "psikologi pendidikan mahasiswa",
+    label: "Cari studi Psikologi Pendidikan (SINTA & Q1)",
+    icon: BookOpen,
   },
 ];
 
@@ -295,15 +300,15 @@ export function JournalWorkspace() {
 
   useEffect(() => {
     if (activeTab === "search" && searchResult?.query) {
-      document.title = `"${searchResult.query}" — SmartSari`;
+      document.title = `"${searchResult.query}" | SmartSari`;
     } else if (activeTab === "bookmarks") {
-      document.title = `Tersimpan (${bookmarks.length}) — SmartSari`;
+      document.title = `Tersimpan (${bookmarks.length}) | SmartSari`;
     } else if (activeTab === "conversions") {
-      document.title = `Arsip Word (${conversions.length}) — SmartSari`;
+      document.title = `Arsip Word (${conversions.length}) | SmartSari`;
     } else if (activeTab === "history") {
-      document.title = "Riwayat — SmartSari";
+      document.title = "Riwayat | SmartSari";
     } else {
-      document.title = "SmartSari by AirEvo — Pencarian Jurnal Terfilter & Akurat";
+      document.title = "SmartSari by AirEvo | Pencarian Jurnal Terfilter & Akurat";
     }
   }, [activeTab, searchResult?.query, bookmarks.length, conversions.length]);
 
@@ -703,6 +708,7 @@ export function JournalWorkspace() {
         setShowFilterMenu(false);
         setShowAuthModal(false);
         setShowShortcutsModal(false);
+        setSettingsTab(null);
         setMatrixResult(null);
         setActiveMatrixKey(null);
         setNetworkState(null);
@@ -1213,7 +1219,7 @@ export function JournalWorkspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: activeProject
-            ? `Daftar Pustaka — ${activeProject.name}`
+            ? `Daftar Pustaka - ${activeProject.name}`
             : "Daftar Pustaka SmartSari",
           format: "apa",
           items: filteredBookmarks.map((b, i) => ({
@@ -1656,8 +1662,8 @@ export function JournalWorkspace() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari jurnal Q1–Q4, SINTA, atau DOI..."
-          className="min-w-0 flex-1 bg-transparent text-base text-ink caret-accent-soft placeholder:text-ink-muted focus:outline-none sm:text-sm"
+          placeholder="Cari topik, judul, atau DOI..."
+          className="search-pill-input min-w-0 flex-1 bg-transparent text-base text-ink caret-accent-soft placeholder:text-ink-muted sm:text-sm"
         />
 
         {/^((https?:\/\/)?(dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+/i.test(
@@ -1855,7 +1861,7 @@ export function JournalWorkspace() {
   );
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink pb-16 md:pb-0">
+    <div className="flex min-h-screen bg-canvas text-ink pb-24 md:pb-0">
       {/* Collapsible Left Sidebar */}
       <aside
         className={`hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen ${
@@ -2102,7 +2108,7 @@ export function JournalWorkspace() {
             )}
 
             {loadingSidebar ? (
-              <div className="space-y-1.5 px-1">
+              <div className="animate-pulse space-y-1.5 px-1">
                 <div className="h-5 rounded bg-elevated" />
                 <div className="h-5 rounded bg-elevated" />
               </div>
@@ -2152,7 +2158,7 @@ export function JournalWorkspace() {
             <div className="rounded-xl border border-line bg-canvas px-3 py-2">
               <div className="mb-1.5 flex items-center justify-between text-[11px]">
                 <span className="inline-flex items-center gap-1 font-medium text-ink-body">
-                  <Zap className="h-3 w-3 text-accent-soft" />
+                  <Gauge className="h-3 w-3 text-accent-soft" />
                   Kuota AI Harian
                 </span>
                 <span
@@ -2345,7 +2351,7 @@ export function JournalWorkspace() {
                       : "text-ok"
                 }`}
               >
-                <Zap className="h-3 w-3 text-accent-soft" />
+                <Gauge className="h-3 w-3 text-accent-soft" />
                 {quotaStatus.remaining}/{quotaStatus.limit}
               </button>
             )}
@@ -2402,8 +2408,7 @@ export function JournalWorkspace() {
             <div className="mb-4 flex items-center gap-2 rounded-xl border border-warn/35 bg-warn/10 px-4 py-2 text-xs text-warn-soft">
               <WifiOff className="h-3.5 w-3.5 shrink-0" />
               <span>
-                Anda sedang offline — menampilkan data tersimpan dari cache
-                lokal.
+                Anda sedang offline, menampilkan data tersimpan dari cache lokal.
               </span>
             </div>
           )}
@@ -2447,28 +2452,30 @@ export function JournalWorkspace() {
           )}
 
           {activeTab === "search" && isLanding && (
-            <div className="animate-fade-up flex min-h-[74vh] flex-col items-center justify-center py-6">
-              <div className="mb-4 flex items-center gap-3 rounded-full border border-line-strong bg-surface/90 px-3.5 py-1.5">
+            <div className="animate-fade-up flex min-h-[70vh] flex-col items-center justify-center py-4 sm:min-h-[74vh] sm:py-6">
+              <div className="mb-3 flex items-center gap-2.5 text-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo-mark.png?v=2"
                   alt="SmartSari"
-                  className="h-6 w-6 object-contain"
+                  className="h-7 w-7 object-contain"
                 />
-                <span className="text-xs font-semibold tracking-tight text-heading">
+                <span className="font-semibold tracking-tight text-heading">
                   Smart<span className="text-accent-soft">Sari</span>
                 </span>
-                <span className="h-3 w-px bg-line-strong" aria-hidden="true" />
-                <span className="text-[11px] font-medium text-ink-secondary">
+                <span className="text-ink-muted" aria-hidden="true">
+                  /
+                </span>
+                <span className="text-xs font-medium text-ink-secondary">
                   by <strong className="font-semibold text-ink-strong">AirEvo</strong>
                 </span>
               </div>
 
-              <h1 className="mb-2 text-center text-[28px] font-bold tracking-[-0.025em] text-heading sm:text-[38px]">
+              <h1 className="mb-2.5 text-center text-[26px] font-bold tracking-[-0.025em] text-heading sm:text-[38px]">
                 Mau cari jurnal apa hari ini?
               </h1>
-              <p className="mb-7 max-w-xl text-center text-xs leading-relaxed text-ink-secondary sm:text-[13px]">
-                Indeks Q1–Q4 Internasional &amp; SINTA 1–6 · Akses PDF Terbuka · Ringkasan &amp; Ekspor Word
+              <p className="mb-7 max-w-lg text-center text-[13px] leading-relaxed text-ink-secondary">
+                Indeks Q1–Q4 Internasional &amp; SINTA 1–6. Akses PDF terbuka, ringkasan, dan ekspor Word.
               </p>
 
               {renderPillSearchBar(false)}
@@ -2685,7 +2692,7 @@ export function JournalWorkspace() {
 
                       <span
                         aria-hidden="true"
-                        className="mx-0.5 hidden h-4 w-px bg-line-strong sm:inline-block"
+                        className="mx-0.5 hidden h-4 w-px bg-line-strong lg:inline-block"
                       />
 
                       <button
@@ -2787,7 +2794,7 @@ export function JournalWorkspace() {
                             );
                           }
                         }}
-                        className="min-h-[36px] shrink-0 cursor-pointer rounded-full border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong focus:border-accent-soft focus:outline-none sm:hidden"
+                        className="h-9 shrink-0 self-center cursor-pointer rounded-lg border border-line-strong bg-surface px-3 py-1 text-xs font-medium text-ink-strong focus:border-accent-soft sm:hidden"
                       >
                         <option value="relevance">Relevansi</option>
                         <option value="impact">Impact</option>
@@ -2944,7 +2951,7 @@ export function JournalWorkspace() {
                       {groupedResults.length > 1 && (
                         <nav
                           aria-label="Lompat ke peringkat"
-                          className="sticky top-[71px] z-10 -mx-1 mb-5 flex items-center gap-1.5 overflow-x-auto border-b border-line bg-canvas/95 px-1 py-2 backdrop-blur-sm"
+                          className="sticky top-[68px] z-10 -mx-1 mb-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-line bg-canvas/95 px-1 py-2 backdrop-blur-sm"
                         >
                           <span className="shrink-0 text-[11px] font-medium text-ink-muted">
                             Lompat:
@@ -3564,7 +3571,7 @@ export function JournalWorkspace() {
           )}
         </main>
 
-        <footer className="mx-auto mt-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 border-t border-line/70 px-4 py-4 text-[11px] text-ink-muted sm:px-8">
+        <footer className="mx-auto mt-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-line/70 px-4 pb-6 pt-4 text-[11px] text-ink-muted sm:px-8 md:pb-5">
           <span>
             &copy; 2026{" "}
             <strong className="font-semibold text-ink-secondary">
@@ -3699,38 +3706,51 @@ export function JournalWorkspace() {
 
       {/* Floating Literature Matrix Selection Bar */}
       {selectedMatrixList.length > 0 && (
-        <div className="animate-panel-open fixed bottom-16 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-accent/45 bg-surface/95 px-4 py-2 text-xs text-ink shadow-2xl backdrop-blur-md md:bottom-6">
-          <span className="font-medium">
+        <div
+          className={`animate-panel-open fixed inset-x-3 bottom-[72px] z-30 flex items-center justify-between gap-2.5 rounded-2xl border border-accent/45 bg-surface/95 px-3.5 py-2 text-xs text-ink shadow-2xl backdrop-blur-md sm:inset-x-auto sm:justify-start sm:gap-3 sm:rounded-full sm:px-4 md:bottom-6 md:-translate-x-1/2 ${
+            sidebarOpen ? "md:left-[calc(50%+132px)]" : "md:left-1/2"
+          }`}
+        >
+          <span className="whitespace-nowrap font-medium">
             <strong className="font-mono text-accent-soft">
               {selectedMatrixList.length}
             </strong>{" "}
             jurnal dipilih
           </span>
-          <button
-            type="button"
-            disabled={selectedMatrixList.length < 2 || buildingMatrix}
-            onClick={() => void handleBuildMatrix()}
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
-          >
-            {buildingMatrix ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Table2 className="h-3.5 w-3.5" />
-            )}
-            {buildingMatrix
-              ? "Menyusun..."
-              : selectedMatrixList.length < 2
-                ? "Pilih min. 2"
-                : "Buat Matriks Literatur"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedPapersMap({})}
-            aria-label="Bersihkan pilihan matriks"
-            className="rounded-full p-1 text-ink-secondary hover:bg-elevated hover:text-heading"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={selectedMatrixList.length < 2 || buildingMatrix}
+              onClick={() => void handleBuildMatrix()}
+              className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3.5 py-1.5 font-semibold text-white hover:bg-accent-hover disabled:opacity-50 sm:rounded-full"
+            >
+              {buildingMatrix ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Table2 className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {buildingMatrix ? (
+                  "Menyusun..."
+                ) : selectedMatrixList.length < 2 ? (
+                  "Pilih min. 2"
+                ) : (
+                  <>
+                    <span className="sm:hidden">Buat Matriks</span>
+                    <span className="hidden sm:inline">Buat Matriks Literatur</span>
+                  </>
+                )}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedPapersMap({})}
+              aria-label="Bersihkan pilihan matriks"
+              className="rounded-full p-1.5 text-ink-secondary hover:bg-elevated hover:text-heading"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       )}
 

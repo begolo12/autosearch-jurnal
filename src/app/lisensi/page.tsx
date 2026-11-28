@@ -3,7 +3,7 @@ import { Scale } from "lucide-react";
 import { LegalPageShell } from "@/components/LegalPageShell";
 
 export const metadata: Metadata = {
-  title: "Lisensi, Hak Cipta & Atribusi — SmartSari by AirEvo",
+  title: "Lisensi, Hak Cipta & Atribusi | SmartSari by AirEvo",
   description:
     "Informasi kepemilikan SmartSari by AirEvo, lisensi karya ilmiah pihak ketiga, serta atribusi basis data akademik dan perangkat lunak sumber terbuka.",
 };

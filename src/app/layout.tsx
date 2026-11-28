@@ -24,14 +24,14 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://smartsari.my.id"),
-  title: "SmartSari by AirEvo — Pencarian Jurnal Terfilter & Akurat",
+  title: "SmartSari by AirEvo | Pencarian Jurnal Terfilter & Akurat",
   description:
     "SmartSari by AirEvo: platform pencarian jurnal ilmiah Q1–Q4 & SINTA 1–6, matriks literatur AI, pembacaan PDF, terjemahan Indonesia, dan ekspor Word (.docx).",
   creator: "AirEvo",
   publisher: "AirEvo",
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "SmartSari — Pencarian Jurnal Terfilter & Akurat",
+    title: "SmartSari | Pencarian Jurnal Terfilter & Akurat",
     description:
       "Cari jurnal Q1–Q4 & SINTA 1–6, susun matriks literatur AI, tanya isi PDF, terjemahkan ke Bahasa Indonesia, dan ekspor ke Word/BibTeX/RIS.",
     url: "https://smartsari.my.id",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "SmartSari — Pencarian Jurnal Terfilter & Akurat",
+    title: "SmartSari | Pencarian Jurnal Terfilter & Akurat",
     description:
       "Pencarian jurnal ilmiah Q1–Q4 & SINTA 1–6 dengan asisten riset AI & ekspor Word.",
     images: ["/icons/icon-512.png"],

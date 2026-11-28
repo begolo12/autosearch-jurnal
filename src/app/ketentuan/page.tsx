@@ -4,7 +4,7 @@ import { FileCheck2 } from "lucide-react";
 import { LegalPageShell } from "@/components/LegalPageShell";
 
 export const metadata: Metadata = {
-  title: "Syarat & Ketentuan Layanan — SmartSari by AirEvo",
+  title: "Syarat & Ketentuan Layanan | SmartSari by AirEvo",
   description:
     "Syarat dan ketentuan penggunaan platform pencarian dan pengelolaan literatur ilmiah SmartSari by AirEvo.",
 };

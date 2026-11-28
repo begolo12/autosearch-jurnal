@@ -50,12 +50,12 @@ const nextConfig: NextConfig = {
             value: [
               "default-src 'self'",
               isDev
-                ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
-                : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+                ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com"
+                : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob:",
               "font-src 'self' data:",
-              "connect-src 'self' https://challenges.cloudflare.com",
+              "connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com",
               "frame-src 'self' blob: https://challenges.cloudflare.com",
               "object-src 'self' blob:",
               "base-uri 'self'",

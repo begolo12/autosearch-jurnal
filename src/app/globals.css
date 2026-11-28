@@ -17,8 +17,8 @@
   --ink-strong: #E4E4E7;
   --ink-body: #D4D4D8;
   --ink-secondary: #A1A1AA;
-  --ink-muted: #71717A;
-  --ink-faint: #52525B;
+  --ink-muted: #9696A1;
+  --ink-faint: #6B6B76;
   --status-success: #4ADE80;
   --status-success-soft: #86EFAC;
   --status-danger: #F87171;
@@ -96,8 +96,8 @@
   --ink-strong: #1E293B;
   --ink-body: #334155;
   --ink-secondary: #475569;
-  --ink-muted: #64748B;
-  --ink-faint: #94A3B8;
+  --ink-muted: #526074;
+  --ink-faint: #64748B;
   --status-success: #15803D;
   --status-success-soft: #166534;
   --status-danger: #DC2626;
@@ -221,19 +221,48 @@
   color: var(--accent-pale);
 }
 
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid rgba(var(--accent-soft-rgb), 0.7);
+  outline: 2px solid rgba(var(--accent-soft-rgb), 0.72);
   outline-offset: 2px;
 }
 
-input:focus,
-input:focus-visible,
-textarea:focus,
+input:focus-visible:not(.search-pill-input),
 textarea:focus-visible,
-select:focus,
 select:focus-visible {
+  outline: 2px solid rgba(var(--accent-soft-rgb), 0.72);
+  outline-offset: 1px;
+}
+
+.search-pill-input:focus,
+.search-pill-input:focus-visible {
   outline: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 input[type="search"]::-webkit-search-cancel-button {

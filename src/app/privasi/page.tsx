@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react";
 import { LegalPageShell } from "@/components/LegalPageShell";
 
 export const metadata: Metadata = {
-  title: "Kebijakan Privasi — SmartSari by AirEvo",
+  title: "Kebijakan Privasi | SmartSari by AirEvo",
   description:
     "Kebijakan privasi dan pelindungan data pribadi pengguna SmartSari by AirEvo selaras dengan UU PDP No. 27 Tahun 2022.",
 };

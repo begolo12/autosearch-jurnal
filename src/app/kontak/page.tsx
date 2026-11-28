@@ -4,7 +4,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { LegalPageShell } from "@/components/LegalPageShell";
 
 export const metadata: Metadata = {
-  title: "Kontak & Bantuan — SmartSari by AirEvo",
+  title: "Kontak & Bantuan | SmartSari by AirEvo",
   description:
     "Hubungi tim SmartSari by AirEvo untuk bantuan teknis, masukan fitur, atau permintaan pelindungan data pribadi sesuai UU PDP.",
 };

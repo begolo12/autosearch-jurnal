@@ -93,15 +93,30 @@ function extractJsonObject<T>(raw: string): T {
     .replace(/^```\s*/i, "")
     .replace(/```$/i, "")
     .trim();
+  const tryParse = (str: string) => {
+    try {
+      return JSON.parse(str) as T;
+    } catch {
+      const noTrailingCommas = str.replace(/,\s*([}\]])/g, "$1");
+      return JSON.parse(noTrailingCommas) as T;
+    }
+  };
   try {
-    return JSON.parse(cleaned) as T;
+    return tryParse(cleaned);
   } catch {
     const start = cleaned.indexOf("{");
     const end = cleaned.lastIndexOf("}");
     if (start !== -1 && end > start) {
-      return JSON.parse(cleaned.slice(start, end + 1)) as T;
+      try {
+        return tryParse(cleaned.slice(start, end + 1));
+      } catch {
+        // Fall through to InferHubError
+      }
     }
-    throw new Error("Format respons pemrosesan tidak valid.");
+    throw new InferHubError(
+      "API_ERROR",
+      "Format respons pemrosesan AI tidak valid. Silakan coba lagi."
+    );
   }
 }
 
@@ -295,13 +310,13 @@ export async function generateLiteratureMatrix(
     "Anda adalah asisten riset akademik senior yang menyusun Matriks Literatur (Literature Review Matrix) dalam Bahasa Indonesia akademik baku.",
     "Analisislah setiap jurnal yang diberikan lalu kembalikan HANYA JSON valid (tanpa markdown code fence) dengan struktur persis:",
     "{",
-    '  "synthesis": "paragraf sintesis lintas jurnal (persamaan, tren metode, dan temuan utama bersama)",',
-    '  "researchGaps": "paragraf celah penelitian (research gaps) dan peluang riset lanjutan",',
+    '  "synthesis": "1-2 paragraf sintesis lintas jurnal menggunakan rujukan [1], [2], dst.",',
+    '  "researchGaps": "1-2 paragraf celah penelitian dan peluang riset lanjutan dengan rujukan [1], [2], dst.",',
     '  "rows": [',
     '    { "title": "...", "authorsYear": "...", "tier": "...", "objective": "...", "method": "...", "sample": "...", "findings": "...", "limitations": "..." }',
     "  ]",
     "}",
-    "Jika informasi tertentu (mis. ukuran sampel) tidak tertulis eksplisit di abstrak, tuliskan singkat berdasarkan konteks atau 'Tidak disebutkan eksplisit di abstrak'.",
+    "Buat setiap sel ringkas dan padat (1-2 kalimat). Jika informasi (mis. ukuran sampel) tidak tertulis di abstrak, tulis 'Tidak disebutkan di abstrak'.",
     SCOPE_GUARD_RULE,
     ANTI_DISCLOSURE_RULE,
   ].join("\n");
@@ -310,12 +325,15 @@ export async function generateLiteratureMatrix(
     .map((p, idx) => {
       const authorsShort =
         p.authors.length > 0 ? p.authors.slice(0, 3).join(", ") : "Anonim";
+      const abstractShort = p.abstract
+        ? p.abstract.slice(0, 1000)
+        : "Abstrak tidak tersedia.";
       return [
         `[Jurnal ${idx + 1}]`,
         `Judul: ${p.title}`,
         `Penulis & Tahun: ${authorsShort} (${p.year ?? "t.t."})`,
         `Jurnal & Tier: ${p.venue || "-"} (${p.tierLabel || "-"})`,
-        `Abstrak: ${p.abstract || "Abstrak tidak tersedia."}`,
+        `Abstrak: ${abstractShort}`,
       ].join("\n");
     })
     .join("\n\n");
@@ -324,7 +342,7 @@ export async function generateLiteratureMatrix(
     system,
     user: `Susun matriks literatur dari ${papers.length} jurnal berikut:\n\n${paperBlocks}`,
     temperature: 0.2,
-    maxTokens: 2800,
+    maxTokens: 3800,
   });
 
   const parsed = extractJsonObject<{

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import {
   AlertTriangle,
@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
+  Gauge,
   HelpCircle,
   Loader2,
   Lock,
@@ -29,7 +30,6 @@ import {
   Trash2,
   User,
   X,
-  Zap,
 } from "lucide-react";
 import {
   PALETTE_OPTIONS,
@@ -100,6 +100,17 @@ export function SettingsModal({
   const [loggingOutAll, setLoggingOutAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   const handleAppearanceChange = (patch: Partial<AppearancePrefs>) => {
     const next = { ...appearance, ...patch };
@@ -345,7 +356,7 @@ export function SettingsModal({
             <section className="rounded-xl border border-line-strong bg-canvas p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-accent-soft" />
+                  <Gauge className="h-4 w-4 text-accent-soft" />
                   <span className="text-xs font-semibold text-heading">
                     Kuota AI Harian
                   </span>
@@ -468,7 +479,7 @@ export function SettingsModal({
             </section>
 
             {/* Accent Color Palette */}
-            <section className="space-y-2">
+            <section className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-heading">
                   <Palette className="h-3.5 w-3.5 text-accent-soft" />
@@ -478,38 +489,50 @@ export function SettingsModal({
                   Berubah seketika
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
                 {PALETTE_OPTIONS.map((pal) => {
                   const active = appearance.palette === pal.id;
+                  const shortLabel =
+                    pal.label === "Biru Langit" ? "Langit" : pal.label;
                   return (
                     <button
                       key={pal.id}
                       type="button"
+                      title={`${pal.label}: ${pal.desc}`}
                       onClick={() => handleAppearanceChange({ palette: pal.id })}
-                      className={`btn-tactile flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors ${
+                      className={`btn-tactile flex flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-center transition-colors ${
                         active
                           ? "border-accent bg-accent/12 text-heading"
                           : "border-line-strong bg-canvas text-ink-body hover:border-line-hover hover:text-heading"
                       }`}
                     >
                       <span
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/25 shadow-sm"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/25 shadow-sm"
                         style={{ backgroundColor: pal.swatch }}
                       >
                         {active && <Check className="h-3 w-3 text-white" />}
                       </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-heading">
-                          {pal.label}
-                        </p>
-                        <p className="truncate text-[10px] text-ink-muted">
-                          {pal.desc}
-                        </p>
-                      </div>
+                      <span className="w-full truncate text-[11px] font-semibold">
+                        {shortLabel}
+                      </span>
                     </button>
                   );
                 })}
               </div>
+              {(() => {
+                const currentPal = PALETTE_OPTIONS.find(
+                  (p) => p.id === appearance.palette
+                );
+                return currentPal ? (
+                  <p className="text-[11px] text-ink-secondary">
+                    Aktif:{" "}
+                    <strong className="font-semibold text-heading">
+                      {currentPal.label}
+                    </strong>{" "}
+                    ({currentPal.desc})
+                  </p>
+                ) : null;
+              })()}
             </section>
 
             {/* Default Search Preferences */}
