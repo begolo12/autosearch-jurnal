@@ -148,7 +148,7 @@ export function MobileTopBar({
         <button
           type="button"
           onClick={onResetHome}
-          className="flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap"
+          className="-ml-1.5 flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-1.5"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

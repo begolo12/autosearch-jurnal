@@ -1693,7 +1693,7 @@ export function JournalWorkspace() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari topik riset, judul jurnal, penulis, atau tempel DOI..."
+              placeholder="Cari topik, judul, atau DOI..."
               className={`search-pill-input min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-muted ${
                 compact ? "text-sm" : "text-base sm:text-[15px]"
               }`}
@@ -1785,8 +1785,8 @@ export function JournalWorkspace() {
           </div>
 
           {!compact && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-elevated/45 px-3 py-2 sm:px-4">
-              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex flex-col items-stretch gap-2 border-t border-line bg-elevated/45 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+              <div className="flex items-center justify-between gap-2 sm:contents">
                 <div
                   role="group"
                   aria-label="Cakupan akses jurnal"
@@ -1818,33 +1818,50 @@ export function JournalWorkspace() {
                   </button>
                 </div>
 
-                <span
-                  aria-hidden="true"
-                  className="hidden h-4 w-px shrink-0 bg-line-strong sm:inline-block"
-                />
-
-                <div className="flex shrink-0 items-center gap-1">
-                  {TIER_PRESETS.map((preset) => {
-                    const active = tierPreset === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => setTierPreset(preset.id)}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
-                          active
-                            ? "border border-line-hover bg-chip-active font-semibold text-heading"
-                            : "border border-transparent text-ink-secondary hover:bg-surface hover:text-heading"
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <button
+                  type="button"
+                  aria-label="Filter indeks dan tahun"
+                  onClick={() => setShowFilterMenu((v) => !v)}
+                  className={`btn-tactile relative inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors sm:hidden ${
+                    showFilterMenu || hasCustomFilters
+                      ? "border-accent/45 bg-accent/15 text-accent-soft"
+                      : "border-line-strong bg-canvas text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>Filter</span>
+                  {hasCustomFilters && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-soft" />
+                  )}
+                </button>
               </div>
 
-              <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="hidden h-4 w-px shrink-0 bg-line-strong sm:inline-block"
+              />
+
+              <div className="mask-fade-x flex min-w-0 flex-1 items-center gap-1 overflow-x-auto no-scrollbar pr-4 sm:pr-0">
+                {TIER_PRESETS.map((preset) => {
+                  const active = tierPreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setTierPreset(preset.id)}
+                      className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                        active
+                          ? "border border-line-hover bg-chip-active font-semibold text-heading"
+                          : "border border-transparent text-ink-secondary hover:bg-surface hover:text-heading"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
                 <button
                   type="button"
                   aria-label="Filter indeks dan tahun"
@@ -1862,7 +1879,7 @@ export function JournalWorkspace() {
                   )}
                 </button>
 
-                <div className="hidden items-center rounded-lg border border-line-strong bg-canvas sm:flex">
+                <div className="flex items-center rounded-lg border border-line-strong bg-canvas">
                   <select
                     aria-label="Urutkan hasil"
                     value={sort}
@@ -3193,7 +3210,7 @@ export function JournalWorkspace() {
                       {groupedResults.length > 1 && (
                         <nav
                           aria-label="Lompat ke peringkat"
-                          className="sticky top-14 z-10 -mx-1 mb-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-line bg-canvas/95 px-1 py-2 backdrop-blur-sm md:top-[68px]"
+                          className="sticky top-14 z-10 -mx-1 mb-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar mask-fade-x border-b border-line bg-canvas/95 pl-1 pr-5 py-2 backdrop-blur-sm sm:pr-1 md:top-[68px]"
                         >
                           <span className="shrink-0 text-[11px] font-medium text-ink-muted">
                             Lompat:
@@ -3859,7 +3876,7 @@ export function JournalWorkspace() {
           type="button"
           aria-label="Kembali ke atas"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className={`btn-tactile fixed bottom-[82px] right-3.5 z-20 h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface/92 text-accent-soft shadow-lg backdrop-blur-md hover:border-accent md:bottom-6 md:right-6 ${
+          className={`btn-tactile fixed bottom-[82px] right-3.5 z-20 h-10 w-10 items-center justify-center rounded-full border border-line-hover bg-elevated text-heading shadow-[0_10px_24px_rgba(0,0,0,0.45)] hover:border-accent hover:text-accent-soft md:bottom-6 md:right-6 ${
             selectedMatrixList.length > 0 ? "hidden md:inline-flex" : "inline-flex"
           }`}
         >
@@ -3960,7 +3977,9 @@ export function JournalWorkspace() {
       )}
 
       {/* Floating Literature Matrix Selection Bar */}
-      {selectedMatrixList.length > 0 && (
+      {!isLanding &&
+        (activeTab === "search" || activeTab === "bookmarks") &&
+        selectedMatrixList.length > 0 && (
         <div
           className={`animate-panel-open fixed inset-x-3 bottom-[72px] z-30 flex items-center justify-between gap-2.5 rounded-2xl border border-accent/45 bg-surface/95 px-3.5 py-2 text-xs text-ink shadow-2xl backdrop-blur-md sm:inset-x-auto sm:justify-start sm:gap-3 sm:rounded-full sm:px-4 md:bottom-6 md:-translate-x-1/2 ${
             sidebarOpen ? "md:left-[calc(50%+132px)]" : "md:left-1/2"

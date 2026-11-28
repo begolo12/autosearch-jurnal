@@ -557,12 +557,12 @@ export function PaperCard({
                 ? translatedAbstract.abstract
                 : displayedAbstract}
             </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
               {!translatedAbstract && isLongAbstract && (
                 <button
                   type="button"
                   onClick={() => setExpandedAbstract((v) => !v)}
-                  className="inline-flex min-h-[36px] items-center gap-0.5 rounded-md px-1 font-medium text-accent-soft hover:text-accent-tint sm:min-h-0 sm:px-0"
+                  className="inline-flex min-h-[34px] items-center gap-0.5 rounded-md px-1 font-medium text-accent-soft hover:text-accent-tint sm:min-h-0 sm:px-0"
                 >
                   {expandedAbstract ? (
                     <>
@@ -584,18 +584,23 @@ export function PaperCard({
                     ? setTranslatedAbstract(null)
                     : void handleTranslateAbstract()
                 }
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-1 font-medium text-ink-secondary transition-colors hover:text-accent-soft disabled:opacity-60 sm:min-h-0 sm:px-0"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-md px-1 font-medium text-ink-secondary transition-colors hover:text-accent-soft disabled:opacity-60 sm:min-h-0 sm:px-0"
               >
                 {translatingAbstract ? (
                   <Loader2 className="h-3 w-3 animate-spin text-accent-soft" />
                 ) : (
                   <Languages className="h-3.5 w-3.5" />
                 )}
-                {translatingAbstract
-                  ? "Menerjemahkan..."
-                  : translatedAbstract
-                    ? "Lihat bahasa asli"
-                    : "Terjemahkan abstrak"}
+                {translatingAbstract ? (
+                  "Menerjemahkan..."
+                ) : translatedAbstract ? (
+                  "Lihat bahasa asli"
+                ) : (
+                  <>
+                    Terjemahkan
+                    <span className="hidden sm:inline"> abstrak</span>
+                  </>
+                )}
               </button>
 
               {translatedAbstract && (

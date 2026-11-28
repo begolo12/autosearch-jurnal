@@ -290,6 +290,13 @@ select:focus-visible {
   display: none;
 }
 
+@media (max-width: 639px) {
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  }
+}
+
 input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
