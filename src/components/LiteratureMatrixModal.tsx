@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import {
+  AlertCircle,
+  BookOpenText,
   Check,
   Copy,
   Download,
@@ -14,11 +16,17 @@ import {
   X,
 } from "lucide-react";
 import { FootnoteLinkedText, jumpToAnchor } from "@/lib/footnote-links";
+import { notifyQuotaUpdated } from "@/lib/local-cache";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
-import type { LiteratureMatrixResult } from "@/lib/types";
+import type {
+  CitationStyleOption,
+  LiteratureMatrixResult,
+  LiteratureReviewDraft,
+} from "@/lib/types";
 
 interface LiteratureMatrixModalProps {
   matrix: LiteratureMatrixResult;
+  defaultTopic?: string;
   onClose: () => void;
 }
 
@@ -61,19 +69,33 @@ function renderParagraphs(text: string, rowTitles: string[]) {
 
 export function LiteratureMatrixModal({
   matrix,
+  defaultTopic,
   onClose,
 }: LiteratureMatrixModalProps) {
   useBodyScrollLock(true);
+  const [activeSection, setActiveSection] = useState<"matrix" | "draft">(
+    "matrix"
+  );
   const [downloadingDocx, setDownloadingDocx] = useState(false);
   const [copiedSection, setCopiedSection] = useState<
-    "synthesis" | "gaps" | "markdown" | null
+    "synthesis" | "gaps" | "markdown" | "draft" | null
   >(null);
   const [viewMode, setViewMode] = useState<"table" | "cards">(() =>
     typeof window !== "undefined" && window.innerWidth < 768 ? "cards" : "table"
   );
 
+  const [citationStyle, setCitationStyle] =
+    useState<CitationStyleOption>("apa");
+  const [draftTopic, setDraftTopic] = useState(defaultTopic || "");
+  const [generatingDraft, setGeneratingDraft] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const [draftResult, setDraftResult] = useState<LiteratureReviewDraft | null>(
+    null
+  );
+  const [downloadingDraftDocx, setDownloadingDraftDocx] = useState(false);
+
   const handleCopyText = async (
-    section: "synthesis" | "gaps" | "markdown",
+    section: "synthesis" | "gaps" | "markdown" | "draft",
     text: string
   ) => {
     try {
@@ -166,6 +188,72 @@ export function LiteratureMatrixModal({
     }
   };
 
+  const handleGenerateDraft = async () => {
+    setGeneratingDraft(true);
+    setDraftError(null);
+    try {
+      const res = await fetch("/api/ai/review-draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          matrix,
+          topic: draftTopic.trim() || undefined,
+          citationStyle,
+        }),
+      });
+      const data = (await res.json()) as {
+        draft?: LiteratureReviewDraft;
+        error?: string;
+      };
+      if (!res.ok || !data.draft) {
+        setDraftError(data.error || "Gagal menyusun Draft Bab 2.");
+        return;
+      }
+      setDraftResult(data.draft);
+      notifyQuotaUpdated();
+    } catch {
+      setDraftError("Gagal menghubungi server. Periksa koneksi Anda.");
+    } finally {
+      setGeneratingDraft(false);
+    }
+  };
+
+  const handleDownloadDraftDocx = async () => {
+    if (!draftResult) return;
+    setDownloadingDraftDocx(true);
+    try {
+      const res = await fetch("/api/ai/review-draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ exportDocx: true, draft: draftResult }),
+      });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "draft-tinjauan-pustaka-smartsari.docx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } finally {
+      setDownloadingDraftDocx(false);
+    }
+  };
+
+  const handleCopyDraft = () => {
+    if (!draftResult) return;
+    const refsBlock =
+      draftResult.references.length > 0
+        ? `\n\n## Daftar Pustaka\n${draftResult.references.join("\n")}`
+        : "";
+    void handleCopyText(
+      "draft",
+      `# ${draftResult.title}\n\n${draftResult.markdownContent}${refsBlock}`
+    );
+  };
+
   const rowTitles = matrix.rows.map((r) => r.title);
 
   return (
@@ -197,56 +285,93 @@ export function LiteratureMatrixModal({
             </div>
 
             <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
-              <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="tablist"
+                aria-label="Bagian Matriks Literatur"
+                className="inline-flex items-center rounded-lg border border-line-strong bg-canvas p-1"
+              >
                 <button
                   type="button"
-                  onClick={handleCopyMarkdown}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                  role="tab"
+                  aria-selected={activeSection === "matrix"}
+                  onClick={() => setActiveSection("matrix")}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    activeSection === "matrix"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:text-heading"
+                  }`}
                 >
-                  {copiedSection === "markdown" ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-ok" />
-                      <span className="text-ok">Markdown tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5 text-accent-soft" />
-                      <span>Salin Markdown</span>
-                    </>
-                  )}
+                  <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Matriks &amp; Sintesis</span>
                 </button>
-
                 <button
                   type="button"
-                  onClick={handleDownloadCsv}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                  role="tab"
+                  aria-selected={activeSection === "draft"}
+                  onClick={() => setActiveSection("draft")}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    activeSection === "draft"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:text-heading"
+                  }`}
                 >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-accent-soft" />
-                  <span>Unduh CSV</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => void handleDownloadDocx()}
-                  disabled={downloadingDocx}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
-                >
-                  {downloadingDocx ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Download className="h-3.5 w-3.5" />
-                  )}
-                  <span>Unduh Word (.docx)</span>
+                  <BookOpenText aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Draft Bab 2</span>
                 </button>
               </div>
+
+              {activeSection === "matrix" && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyMarkdown}
+                    className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                  >
+                    {copiedSection === "markdown" ? (
+                      <>
+                        <Check aria-hidden="true" className="h-3.5 w-3.5 text-ok" />
+                        <span className="text-ok">Markdown tersalin</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                        <span>Salin Markdown</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadCsv}
+                    className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                  >
+                    <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                    <span>Unduh CSV</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleDownloadDocx()}
+                    disabled={downloadingDocx}
+                    className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                  >
+                    {downloadingDocx ? (
+                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    <span>Unduh Word (.docx)</span>
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup Matriks Literatur"
-                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-full border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading"
+                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading"
               >
-                <X className="h-4 w-4" />
+                <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -254,6 +379,238 @@ export function LiteratureMatrixModal({
 
         {/* Scrollable Body */}
         <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
+          {activeSection === "draft" ? (
+            <div className="mx-auto max-w-3xl space-y-5">
+              <section className="rounded-xl border border-line-strong bg-canvas p-4 sm:p-5">
+                <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <div>
+                    <label
+                      htmlFor="draft-topic-input"
+                      className="mb-1.5 block text-xs font-semibold text-heading"
+                    >
+                      Topik Fokus Bab 2 (Opsional)
+                    </label>
+                    <input
+                      id="draft-topic-input"
+                      type="text"
+                      value={draftTopic}
+                      onChange={(e) => setDraftTopic(e.target.value)}
+                      placeholder="Contoh: penerapan machine learning pada diagnosis klinis"
+                      className="min-h-[40px] w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <span className="mb-1.5 block text-xs font-semibold text-heading">
+                      Gaya Sitasi
+                    </span>
+                    <div
+                      role="group"
+                      aria-label="Pilih gaya sitasi"
+                      className="inline-flex rounded-lg border border-line-strong bg-surface p-1"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setCitationStyle("apa")}
+                        className={`min-h-[32px] rounded-md px-3 text-xs font-medium transition-colors ${
+                          citationStyle === "apa"
+                            ? "bg-accent text-white"
+                            : "text-ink-secondary hover:text-heading"
+                        }`}
+                      >
+                        APA (Penulis, Tahun)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCitationStyle("ieee")}
+                        className={`min-h-[32px] rounded-md px-3 text-xs font-medium transition-colors ${
+                          citationStyle === "ieee"
+                            ? "bg-accent text-white"
+                            : "text-ink-secondary hover:text-heading"
+                        }`}
+                      >
+                        IEEE [1]
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3.5">
+                  <span className="text-xs text-ink-secondary">
+                    Disusun dari {matrix.rows.length} jurnal terpilih tanpa mengarang data.
+                  </span>
+                  <button
+                    type="button"
+                    disabled={generatingDraft}
+                    onClick={() => void handleGenerateDraft()}
+                    className="btn-tactile inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                  >
+                    {generatingDraft ? (
+                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <BookOpenText aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {generatingDraft
+                        ? "Menyusun Draft..."
+                        : draftResult
+                          ? "Susun Ulang Draft"
+                          : "Buat Draft Bab 2"}
+                    </span>
+                  </button>
+                </div>
+              </section>
+
+              {draftError && (
+                <div className="flex items-start justify-between gap-3 rounded-xl border border-danger/35 bg-danger/10 p-4 text-xs text-danger-soft">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{draftError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleGenerateDraft()}
+                    className="shrink-0 rounded-lg border border-danger/40 px-2.5 py-1 font-semibold hover:bg-danger/15"
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
+              )}
+
+              {generatingDraft && (
+                <div className="flex flex-col items-center justify-center rounded-xl border border-line bg-canvas px-6 py-12 text-center">
+                  <Loader2 aria-hidden="true" className="h-7 w-7 animate-spin text-accent-soft" />
+                  <p className="mt-3 text-sm font-semibold text-heading">
+                    Menyusun paragraf Tinjauan Pustaka dari {matrix.rows.length} jurnal...
+                  </p>
+                  <p className="mt-1 text-xs text-ink-secondary">
+                    Merangkai perbandingan metode, temuan utama, dan celah penelitian.
+                  </p>
+                </div>
+              )}
+
+              {!generatingDraft && !draftResult && !draftError && (
+                <div className="rounded-xl border border-line bg-canvas p-6 text-center">
+                  <BookOpenText aria-hidden="true" className="mx-auto h-7 w-7 text-accent-soft" />
+                  <h3 className="mt-3 text-sm font-semibold text-heading">
+                    Siap Mengubah Matriks Menjadi Draft Bab 2
+                  </h3>
+                  <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-ink-secondary">
+                    Fitur ini menyusun 4 subbab naratif Tinjauan Pustaka (ruang lingkup, perbandingan metodologi, sintesis temuan, dan celah penelitian) beserta Daftar Pustaka siap unduh ke Word (.docx).
+                  </p>
+                </div>
+              )}
+
+              {!generatingDraft && draftResult && (
+                <article className="space-y-4 rounded-xl border border-line-strong bg-canvas p-5 sm:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                    <div>
+                      <span className="text-[11px] font-medium text-accent-soft">
+                        Draft Tinjauan Pustaka ({draftResult.citationStyle.toUpperCase()})
+                      </span>
+                      <h3 className="editorial-serif mt-0.5 text-lg font-semibold text-heading sm:text-xl">
+                        {draftResult.title}
+                      </h3>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyDraft}
+                        className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                      >
+                        {copiedSection === "draft" ? (
+                          <>
+                            <Check aria-hidden="true" className="h-3.5 w-3.5 text-ok" />
+                            <span className="text-ok">Tersalin</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                            <span>Salin Teks</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={downloadingDraftDocx}
+                        onClick={() => void handleDownloadDraftDocx()}
+                        className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                      >
+                        {downloadingDraftDocx ? (
+                          <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                        )}
+                        <span>Unduh Word (.docx)</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {draftResult.markdownContent
+                      .split(/\n+/)
+                      .map((line) => line.trim())
+                      .filter(Boolean)
+                      .map((line, idx) => {
+                        if (line.startsWith("## ")) {
+                          return (
+                            <h4
+                              key={idx}
+                              className="editorial-serif pt-2 text-base font-semibold text-heading"
+                            >
+                              {line.slice(3).trim()}
+                            </h4>
+                          );
+                        }
+                        if (line.startsWith("### ")) {
+                          return (
+                            <h5
+                              key={idx}
+                              className="pt-1 text-sm font-semibold text-heading"
+                            >
+                              {line.slice(4).trim()}
+                            </h5>
+                          );
+                        }
+                        return (
+                          <p
+                            key={idx}
+                            className="text-[13.5px] leading-[1.8] text-ink-strong"
+                          >
+                            {draftResult.citationStyle === "ieee" ? (
+                              <FootnoteLinkedText
+                                text={line}
+                                idPrefix="matrix-paper-"
+                                maxIndex={rowTitles.length}
+                                titles={rowTitles}
+                              />
+                            ) : (
+                              line
+                            )}
+                          </p>
+                        );
+                      })}
+                  </div>
+
+                  {draftResult.references.length > 0 && (
+                    <div className="border-t border-line pt-4">
+                      <h4 className="editorial-serif mb-2.5 text-base font-semibold text-heading">
+                        Daftar Pustaka
+                      </h4>
+                      <ul className="space-y-2 text-xs leading-relaxed text-ink-body">
+                        {draftResult.references.map((ref, idx) => (
+                          <li key={idx} className="pl-4 -indent-4">
+                            {ref}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </article>
+              )}
+            </div>
+          ) : (
+            <>
           {/* Editorial Synthesis & Research Gaps */}
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="rounded-xl border border-accent/30 bg-canvas p-5">
@@ -525,6 +882,8 @@ export function LiteratureMatrixModal({
               </div>
             )}
           </section>
+            </>
+          )}
         </div>
       </div>
     </div>

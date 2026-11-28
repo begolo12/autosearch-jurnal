@@ -13,7 +13,11 @@ import {
   TextRun,
   WidthType,
 } from "docx";
-import type { ConversionMode, LiteratureMatrixResult } from "@/lib/types";
+import type {
+  ConversionMode,
+  LiteratureMatrixResult,
+  LiteratureReviewDraft,
+} from "@/lib/types";
 
 const MODE_LABEL: Record<ConversionMode, string> = {
   clean: "Konversi Rapi Utuh",
@@ -563,6 +567,217 @@ export async function buildLiteratureMatrixDocxBuffer(
           }),
           table,
         ],
+      },
+    ],
+  });
+
+  return Packer.toBuffer(doc);
+}
+
+export async function buildLiteratureReviewDocxBuffer(
+  draft: LiteratureReviewDraft
+): Promise<Buffer> {
+  const children: Paragraph[] = [
+    new Paragraph({
+      spacing: { after: 80 },
+      children: [
+        new TextRun({
+          text: `SMARTSARI · DRAFT TINJAUAN PUSTAKA (${draft.citationStyle.toUpperCase()})`,
+          bold: true,
+          size: 18,
+          color: "BE185D",
+          font: "Calibri",
+        }),
+      ],
+    }),
+    new Paragraph({
+      heading: HeadingLevel.TITLE,
+      spacing: { after: 200 },
+      children: [
+        new TextRun({
+          text: draft.title,
+          bold: true,
+          size: 30,
+          color: "1C1917",
+          font: "Georgia",
+        }),
+      ],
+    }),
+  ];
+
+  const lines = draft.markdownContent.replace(/\r\n/g, "\n").split("\n");
+  let paragraphBuffer: string[] = [];
+
+  const flushParagraph = () => {
+    if (paragraphBuffer.length === 0) return;
+    const text = paragraphBuffer.join(" ").trim();
+    paragraphBuffer = [];
+    if (!text) return;
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { after: 140, line: 276 },
+        children: parseInlineRuns(text),
+      })
+    );
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      continue;
+    }
+    if (line.startsWith("### ")) {
+      flushParagraph();
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_3,
+          spacing: { before: 180, after: 80 },
+          children: [
+            new TextRun({
+              text: line.slice(4).trim(),
+              bold: true,
+              size: 24,
+              color: "1C1917",
+              font: "Georgia",
+            }),
+          ],
+        })
+      );
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      flushParagraph();
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_2,
+          spacing: { before: 240, after: 100 },
+          children: [
+            new TextRun({
+              text: line.slice(3).trim(),
+              bold: true,
+              size: 26,
+              color: "9D174D",
+              font: "Georgia",
+            }),
+          ],
+        })
+      );
+      continue;
+    }
+    if (line.startsWith("# ")) {
+      flushParagraph();
+      children.push(
+        new Paragraph({
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 260, after: 120 },
+          children: [
+            new TextRun({
+              text: line.slice(2).trim(),
+              bold: true,
+              size: 28,
+              color: "1C1917",
+              font: "Georgia",
+            }),
+          ],
+        })
+      );
+      continue;
+    }
+    if (/^[-*•]\s+/.test(line)) {
+      flushParagraph();
+      children.push(
+        new Paragraph({
+          bullet: { level: 0 },
+          spacing: { after: 80, line: 260 },
+          children: parseInlineRuns(line.replace(/^[-*•]\s+/, "")),
+        })
+      );
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      flushParagraph();
+      children.push(
+        new Paragraph({
+          spacing: { after: 80, line: 260 },
+          indent: { left: 360 },
+          children: parseInlineRuns(line),
+        })
+      );
+      continue;
+    }
+    paragraphBuffer.push(line);
+  }
+  flushParagraph();
+
+  if (draft.references.length > 0) {
+    children.push(
+      new Paragraph({
+        heading: HeadingLevel.HEADING_2,
+        spacing: { before: 280, after: 120 },
+        children: [
+          new TextRun({
+            text: "Daftar Pustaka",
+            bold: true,
+            size: 26,
+            color: "9D174D",
+            font: "Georgia",
+          }),
+        ],
+      })
+    );
+    for (const ref of draft.references) {
+      children.push(
+        new Paragraph({
+          spacing: { after: 120, line: 260 },
+          indent: { left: 480, hanging: 480 },
+          children: [
+            new TextRun({
+              text: ref,
+              size: 22,
+              font: "Georgia",
+            }),
+          ],
+        })
+      );
+    }
+  }
+
+  const doc = new Document({
+    creator: "SmartSari",
+    title: draft.title,
+    sections: [
+      {
+        properties: {
+          page: {
+            margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
+          },
+        },
+        footers: {
+          default: new Footer({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.RIGHT,
+                children: [
+                  new TextRun({
+                    text: "SmartSari  |  Halaman ",
+                    size: 16,
+                    color: "78716C",
+                    font: "Calibri",
+                  }),
+                  new TextRun({
+                    children: [PageNumber.CURRENT],
+                    size: 16,
+                    color: "78716C",
+                    font: "Calibri",
+                  }),
+                ],
+              }),
+            ],
+          }),
+        },
+        children,
       },
     ],
   });

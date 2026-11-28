@@ -66,14 +66,14 @@ export function MobileTopBar({
 }: MobileTopBarProps) {
   if (activeTab === "search" && !isLanding) {
     return (
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-line bg-surface/92 px-2 backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-line bg-surface px-2 md:hidden">
         <button
           type="button"
           onClick={onResetHome}
           aria-label="Kembali ke beranda"
-          className="btn-tactile inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-elevated hover:text-heading"
+          className="btn-tactile inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-elevated hover:text-heading"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft aria-hidden="true" className="h-5 w-5" />
         </button>
 
         <form
@@ -81,14 +81,14 @@ export function MobileTopBar({
             e.preventDefault();
             onSubmitSearch();
           }}
-          className="flex h-10 min-w-0 flex-1 items-center gap-1 rounded-full border border-line-strong bg-elevated/90 px-2.5"
+          className="flex h-10 min-w-0 flex-1 items-center gap-1 rounded-lg border border-line-strong bg-elevated/90 px-2.5"
         >
-          <Search className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+          <Search aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
           <input
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Cari topik atau DOI..."
+            placeholder="Cari topik atau judul artikel..."
             className="search-pill-input min-w-0 flex-1 bg-transparent text-[13.5px] text-ink placeholder:text-ink-muted"
           />
           {query.trim().length > 0 && (
@@ -96,9 +96,9 @@ export function MobileTopBar({
               type="button"
               aria-label="Bersihkan pencarian"
               onClick={() => onQueryChange("")}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-muted hover:text-heading"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:text-heading"
             >
-              <X className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           )}
         </form>
@@ -107,15 +107,15 @@ export function MobileTopBar({
           type="button"
           onClick={onOpenFilterSheet}
           aria-label="Buka filter dan urutan"
-          className={`btn-tactile relative inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+          className={`btn-tactile relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors ${
             activeFilterCount > 0
               ? "bg-accent/15 text-accent-soft"
               : "text-ink-secondary hover:bg-elevated hover:text-heading"
           }`}
         >
-          <SlidersHorizontal className="h-4.5 w-4.5" />
+          <SlidersHorizontal aria-hidden="true" className="h-4.5 w-4.5" />
           {activeFilterCount > 0 && (
-            <span className="absolute right-1 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] font-bold text-white">
+            <span className="absolute right-1 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[9px] font-bold text-white">
               {activeFilterCount}
             </span>
           )}
@@ -134,13 +134,13 @@ export function MobileTopBar({
           : null;
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line/70 bg-surface/92 px-3.5 backdrop-blur-xl md:hidden">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-line bg-surface px-3.5 md:hidden">
       {sectionMeta ? (
         <div className="flex min-w-0 items-center gap-2">
           <span className="editorial-serif truncate text-[17px] font-semibold tracking-tight text-heading">
             {sectionMeta.title}
           </span>
-          <span className="rounded-full border border-line-strong bg-elevated px-2 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
+          <span className="rounded-md border border-line-strong bg-elevated px-2 py-0.5 tabular-nums text-[11px] font-medium text-ink-secondary">
             {sectionMeta.count}
           </span>
         </div>
@@ -148,7 +148,7 @@ export function MobileTopBar({
         <button
           type="button"
           onClick={onResetHome}
-          className="-ml-1.5 flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-1.5"
+          className="-ml-1.5 flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-1.5"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -169,12 +169,12 @@ export function MobileTopBar({
           disabled={uploadingPdf}
           onClick={onTriggerUploadPdf}
           aria-label="Upload PDF pribadi"
-          className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
+          className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
         >
           {uploadingPdf ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+            <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
           ) : (
-            <Upload className="h-3.5 w-3.5 text-accent-soft" />
+            <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
           )}
           <span>PDF</span>
         </button>
@@ -184,18 +184,18 @@ export function MobileTopBar({
             type="button"
             onClick={onOpenAccount}
             aria-label="Pengaturan akun"
-            className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 text-xs font-medium text-heading"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-heading"
           >
-            <User className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
+            <User aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
             <span className="max-w-[72px] truncate">{authUser.name}</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={onOpenAuth}
-            className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45"
           >
-            <Cloud className="h-3.5 w-3.5 text-accent-soft" />
+            <Cloud aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
             <span>Masuk</span>
           </button>
         )}
@@ -271,25 +271,26 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Navigasi utama seluler"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/92 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1.5 md:hidden"
     >
       {navItems.map(({ id, label, Icon, badge, active, onClick }) => (
         <button
           key={id}
           type="button"
+          aria-current={active ? "page" : undefined}
           onClick={onClick}
           className="flex min-h-[58px] flex-col items-center justify-center gap-1"
         >
           <span
-            className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
+            className={`relative flex h-8 w-14 items-center justify-center rounded-lg transition-colors ${
               active
                 ? "bg-accent/18 text-accent-soft"
                 : "text-ink-secondary hover:text-heading"
             }`}
           >
-            <Icon className="h-[18px] w-[18px]" />
+            <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
             {badge !== undefined && badge > 0 && (
-              <span className="absolute right-2 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] font-bold text-white">
+              <span className="absolute right-2 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[9px] font-bold text-white">
                 {badge > 99 ? "99+" : badge}
               </span>
             )}

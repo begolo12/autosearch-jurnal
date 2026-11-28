@@ -137,6 +137,15 @@ export interface LiteratureMatrixResult {
   rows: LiteratureMatrixRow[];
 }
 
+export type CitationStyleOption = "apa" | "ieee";
+
+export interface LiteratureReviewDraft {
+  title: string;
+  citationStyle: CitationStyleOption;
+  markdownContent: string;
+  references: string[];
+}
+
 export interface PaperChatMessage {
   role: "user" | "assistant";
   content: string;

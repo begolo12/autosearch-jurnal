@@ -1,7 +1,9 @@
 import type {
+  CitationStyleOption,
   ConversionMode,
   LiteratureMatrixResult,
   LiteratureMatrixRow,
+  LiteratureReviewDraft,
   PaperChatMessage,
   PaperTakeaways,
   SearchResearchBrief,
@@ -509,5 +511,83 @@ export async function extractPaperTakeaways(params: {
     method: parsed.method?.trim() || "-",
     finding: parsed.finding?.trim() || "-",
     implication: parsed.implication?.trim() || "-",
+  };
+}
+
+export async function generateLiteratureReviewDraft(params: {
+  matrix: LiteratureMatrixResult;
+  topic?: string;
+  citationStyle: CitationStyleOption;
+}): Promise<LiteratureReviewDraft> {
+  const citationInstruction =
+    params.citationStyle === "ieee"
+      ? "Gunakan gaya sitasi IEEE: rujuk artikel di dalam paragraf dengan angka kurung siku [1], [2], dst. sesuai urutan jurnal yang diberikan, dan susun daftar pustaka bernomor [1], [2], dst. pada array references."
+      : "Gunakan gaya sitasi APA edisi ke-7: rujuk artikel di dalam paragraf dengan format (Nama Belakang, Tahun) atau Nama Belakang (Tahun), dan susun daftar pustaka format APA pada array references.";
+
+  const system = [
+    "Anda adalah penulis akademik senior yang menyusun Draft Bab 2 (Tinjauan Pustaka) dalam Bahasa Indonesia akademik baku, mengalir, dan siap masuk naskah skripsi/tesis/jurnal.",
+    "Dasarkan seluruh isi HANYA pada data matriks literatur yang diberikan. Jangan mengarang angka, ukuran sampel, metode, atau temuan di luar data.",
+    citationInstruction,
+    "Kembalikan HANYA JSON valid (tanpa markdown code fence) dengan struktur persis:",
+    "{",
+    '  "title": "Bab 2: Tinjauan Pustaka ...",',
+    '  "markdownContent": "Teks Markdown lengkap dengan 4 subbab wajib:\\n## 2.1 Perkembangan dan Ruang Lingkup Penelitian\\n...\\n## 2.2 Perbandingan Metodologi dan Pendekatan\\n...\\n## 2.3 Sintesis Temuan Utama\\n...\\n## 2.4 Celah Penelitian dan Arah Riset Lanjutan\\n...",',
+    '  "references": ["Referensi 1...", "Referensi 2..."]',
+    "}",
+    "Tulis dalam bentuk paragraf naratif akademik yang padu (bukan sekadar daftar poin). Hindari pengulangan kata-kata klise.",
+    SCOPE_GUARD_RULE,
+    ANTI_DISCLOSURE_RULE,
+  ].join("\n");
+
+  const rowsBlock = params.matrix.rows
+    .map(
+      (r, idx) =>
+        `[Jurnal ${idx + 1}]\nJudul: ${r.title}\nPenulis & Tahun: ${r.authorsYear}\nTier: ${r.tier}\nTujuan: ${r.objective}\nMetode: ${r.method}\nSampel/Data: ${r.sample}\nTemuan: ${r.findings}\nKeterbatasan: ${r.limitations}`
+    )
+    .join("\n\n");
+
+  const user = [
+    params.topic?.trim() ? `Topik Fokus: ${params.topic.trim()}` : null,
+    `Sintesis Awal:\n${params.matrix.synthesis}`,
+    `Celah Penelitian:\n${params.matrix.researchGaps}`,
+    `Data Matriks (${params.matrix.rows.length} Jurnal):\n${rowsBlock}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  const { content } = await callInferHub({
+    system,
+    user,
+    temperature: 0.25,
+    maxTokens: 4200,
+  });
+
+  const parsed = extractJsonObject<{
+    title?: string;
+    markdownContent?: string;
+    references?: string[];
+  }>(content);
+
+  const fallbackRefs = params.matrix.rows.map(
+    (r, idx) =>
+      params.citationStyle === "ieee"
+        ? `[${idx + 1}] ${r.authorsYear}, "${r.title}."`
+        : `${r.authorsYear}. ${r.title}.`
+  );
+
+  return {
+    title:
+      parsed.title?.trim() ||
+      (params.topic?.trim()
+        ? `Bab 2: Tinjauan Pustaka — ${params.topic.trim()}`
+        : "Bab 2: Tinjauan Pustaka"),
+    citationStyle: params.citationStyle,
+    markdownContent:
+      parsed.markdownContent?.trim() ||
+      `## 2.1 Perkembangan dan Ruang Lingkup Penelitian\n\n${params.matrix.synthesis}\n\n## 2.4 Celah Penelitian dan Arah Riset Lanjutan\n\n${params.matrix.researchGaps}`,
+    references:
+      Array.isArray(parsed.references) && parsed.references.length > 0
+        ? parsed.references.filter((r): r is string => typeof r === "string" && r.trim().length > 0)
+        : fallbackRefs,
   };
 }

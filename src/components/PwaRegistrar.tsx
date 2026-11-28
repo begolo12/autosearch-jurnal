@@ -72,12 +72,12 @@ export function PwaRegistrar() {
       <button
         type="button"
         onClick={() => void handleInstall()}
-        className="btn-tactile inline-flex min-h-[38px] sm:min-h-[34px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent/60 hover:text-heading"
+        className="btn-tactile inline-flex min-h-[38px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent/60 hover:text-heading"
       >
         {installPrompt ? (
-          <Download className="h-3.5 w-3.5 text-accent-soft" />
+          <Download aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
         ) : (
-          <Share className="h-3.5 w-3.5 text-accent-soft" />
+          <Share aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
         )}
         <span className="hidden sm:inline">Pasang App</span>
       </button>

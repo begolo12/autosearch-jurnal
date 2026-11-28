@@ -9,7 +9,6 @@ import {
   BookOpen,
   Bookmark,
   Check,
-  ChevronRight,
   Cloud,
   Copy,
   FileDown,
@@ -144,28 +143,28 @@ const RANK_SECTION_META: Record<
 const STARTER_SUGGESTIONS = [
   {
     query: "machine learning healthcare",
-    tag: "KESEHATAN & AI · Q1–Q4",
+    tag: "Kesehatan & AI · Q1–Q4",
     label: "Machine Learning untuk Diagnostik Klinis",
     desc: "Telusuri artikel Q1–Q4 terbaru beserta metrik dampak dan PDF terbuka.",
     featured: true,
   },
   {
     query: "ekonomi digital UMKM",
-    tag: "SINTA & Q1",
+    tag: "Ekonomi · SINTA & Q1",
     label: "Ekonomi Digital & Pemberdayaan UMKM",
     desc: "Jurnal nasional SINTA & internasional terkini",
     featured: false,
   },
   {
     query: "renewable energy policy",
-    tag: "PDF & TERJEMAHAN ID",
+    tag: "Energi · PDF & Terjemahan ID",
     label: "Kebijakan Energi Terbarukan & Transisi",
     desc: "Artikel akses terbuka siap baca & terjemahkan",
     featured: false,
   },
   {
     query: "psikologi pendidikan mahasiswa",
-    tag: "SINTA & Q1",
+    tag: "Pendidikan · SINTA & Q1",
     label: "Psikologi Pendidikan & Motivasi Akademik",
     desc: "Studi empiris & tinjauan literatur terakreditasi",
     featured: false,
@@ -201,7 +200,6 @@ function parseFilenameFromHeader(
 export function JournalWorkspace() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("search");
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [showSidebarSearch, setShowSidebarSearch] = useState(false);
 
   const [query, setQuery] = useState("");
   const [selectedSources, setSelectedSources] = useState<SearchSource[]>([
@@ -271,7 +269,6 @@ export function JournalWorkspace() {
   const [conversionsFilter, setConversionsFilter] = useState("");
   const [showScrollTop, setShowScrollTop] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const sidebarSearchRef = useRef<HTMLInputElement>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
   const sessionHydratedRef = useRef(false);
   const pendingRestoreSearchRef = useRef<{
@@ -1658,7 +1655,7 @@ export function JournalWorkspace() {
           className={
             compact
               ? "command-console flex min-h-[46px] items-center gap-2 rounded-xl border border-line-strong bg-surface/95 px-2.5 py-1"
-              : "command-console overflow-hidden rounded-2xl border border-line-strong bg-surface"
+              : "command-console overflow-hidden rounded-xl border border-line-strong bg-surface"
           }
         >
           <div
@@ -1693,7 +1690,7 @@ export function JournalWorkspace() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari topik, judul, atau DOI..."
+              placeholder="Cari topik, judul artikel, atau nama penulis..."
               className={`search-pill-input min-w-0 flex-1 bg-transparent text-ink placeholder:text-ink-muted ${
                 compact ? "text-sm" : "text-base sm:text-[15px]"
               }`}
@@ -2046,27 +2043,14 @@ export function JournalWorkspace() {
             </span>
           </button>
 
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              aria-label="Cari riwayat"
-              onClick={() => {
-                setShowSidebarSearch((v) => !v);
-                setTimeout(() => sidebarSearchRef.current?.focus(), 20);
-              }}
-              className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-chip-active hover:text-heading"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Tutup sidebar"
-              onClick={() => setSidebarOpen(false)}
-              className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-chip-active hover:text-heading"
-            >
-              <PanelLeftClose className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label="Tutup sidebar"
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-chip-active hover:text-heading"
+          >
+            <PanelLeftClose aria-hidden="true" className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Editorial Sidebar Navigation */}
@@ -2074,35 +2058,32 @@ export function JournalWorkspace() {
           <button
             type="button"
             onClick={resetToHome}
-            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
-              activeTab === "search" && !searchResult
+            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+              activeTab === "search"
                 ? "border border-line-strong bg-elevated font-semibold text-heading"
                 : "border border-transparent text-ink-secondary hover:bg-elevated/70 hover:text-heading"
             }`}
           >
             <span className="flex items-center gap-2.5">
-              <SquarePen className="h-4 w-4 text-accent-soft" />
-              <span>Pencarian Baru</span>
+              <SquarePen aria-hidden="true" className="h-4 w-4 text-accent-soft" />
+              <span>Pencarian</span>
             </span>
-            {activeTab === "search" && !searchResult && (
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-soft" />
-            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("bookmarks")}
-            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
+            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
               activeTab === "bookmarks"
                 ? "border border-line-strong bg-elevated font-semibold text-heading"
                 : "border border-transparent text-ink-secondary hover:bg-elevated/70 hover:text-heading"
             }`}
           >
             <span className="flex items-center gap-2.5">
-              <Bookmark className="h-4 w-4" />
-              Tersimpan
+              <Bookmark aria-hidden="true" className="h-4 w-4" />
+              <span>Tersimpan</span>
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+            <span className="text-[11px] tabular-nums text-ink-muted">
               {bookmarks.length}
             </span>
           </button>
@@ -2110,39 +2091,19 @@ export function JournalWorkspace() {
           <button
             type="button"
             onClick={() => setActiveTab("conversions")}
-            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
+            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
               activeTab === "conversions"
                 ? "border border-line-strong bg-elevated font-semibold text-heading"
                 : "border border-transparent text-ink-secondary hover:bg-elevated/70 hover:text-heading"
             }`}
           >
             <span className="flex items-center gap-2.5">
-              <FileText className="h-4 w-4" />
-              Arsip Word
+              <FileText aria-hidden="true" className="h-4 w-4" />
+              <span>Arsip Word</span>
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+            <span className="text-[11px] tabular-nums text-ink-muted">
               {conversions.length}
             </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSettingsTab("general")}
-            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
-              settingsTab !== null
-                ? "border border-line-strong bg-elevated font-semibold text-heading"
-                : "border border-transparent text-ink-secondary hover:bg-elevated/70 hover:text-heading"
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Settings className="h-4 w-4 text-accent-soft" />
-              Pengaturan
-            </span>
-            {quotaStatus && (
-              <span className="font-mono text-[10px] tabular-nums text-ink-muted">
-                {quotaStatus.remaining}/{quotaStatus.limit}
-              </span>
-            )}
           </button>
         </nav>
 
@@ -2258,11 +2219,10 @@ export function JournalWorkspace() {
               )}
             </div>
 
-            {(showSidebarSearch || history.length > 3) && (
+            {history.length > 3 && (
               <div className="relative mb-2">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-ink-muted" />
+                <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-ink-muted" />
                 <input
-                  ref={sidebarSearchRef}
                   type="search"
                   value={historyFilter}
                   onChange={(e) => setHistoryFilter(e.target.value)}
@@ -2317,17 +2277,21 @@ export function JournalWorkspace() {
           </section>
         </div>
 
-        {/* Account & Cross-Device Sync Footer */}
+        {/* Account & Quota Footer */}
         <div className="space-y-2 border-t border-line p-3">
           {quotaStatus && (
-            <div className="rounded-xl border border-line bg-canvas px-3 py-2">
+            <button
+              type="button"
+              onClick={() => setSettingsTab("general")}
+              className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-left transition-colors hover:border-line-hover"
+            >
               <div className="mb-1.5 flex items-center justify-between text-[11px]">
                 <span className="inline-flex items-center gap-1 font-medium text-ink-body">
-                  <Gauge className="h-3 w-3 text-accent-soft" />
+                  <Gauge aria-hidden="true" className="h-3 w-3 text-accent-soft" />
                   Kuota AI Harian
                 </span>
                 <span
-                  className={`font-mono font-semibold ${
+                  className={`tabular-nums font-semibold ${
                     quotaStatus.remaining === 0
                       ? "text-danger"
                       : quotaStatus.remaining <= 2
@@ -2356,22 +2320,22 @@ export function JournalWorkspace() {
                 />
               </div>
               {quotaStatus.tier === "guest" && !authUser && (
-                <button
-                  type="button"
-                  onClick={() => setShowAuthModal(true)}
-                  className="mt-1.5 text-[10px] font-medium text-accent-soft hover:underline"
-                >
-                  Daftar gratis untuk kuota 100×/hari →
-                </button>
+                <span className="mt-1.5 block text-[10px] font-medium text-accent-soft">
+                  Daftar gratis untuk kuota 100×/hari
+                </span>
               )}
-            </div>
+            </button>
           )}
 
           {authUser ? (
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-elevated px-3 py-2">
-              <div className="flex min-w-0 items-center gap-2">
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-elevated px-2.5 py-2">
+              <button
+                type="button"
+                onClick={() => setSettingsTab("account")}
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left transition-colors hover:opacity-90"
+              >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent-soft">
-                  <User className="h-3.5 w-3.5" />
+                  <User aria-hidden="true" className="h-3.5 w-3.5" />
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-heading">
@@ -2381,55 +2345,27 @@ export function JournalWorkspace() {
                     Tersinkronisasi
                   </p>
                 </div>
-              </div>
-              <div className="flex items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => setSettingsTab("account")}
-                  aria-label="Pengaturan akun dan sandi"
-                  title="Pengaturan akun & sandi"
-                  className="rounded-lg p-1.5 text-ink-secondary hover:bg-chip-active hover:text-heading"
-                >
-                  <Settings className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleLogout()}
-                  aria-label="Keluar dari akun"
-                  title="Keluar"
-                  className="rounded-lg p-1.5 text-ink-secondary hover:bg-chip-active hover:text-danger"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                aria-label="Keluar dari akun"
+                title="Keluar"
+                className="rounded-lg p-1.5 text-ink-secondary hover:bg-chip-active hover:text-danger"
+              >
+                <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setShowAuthModal(true)}
-              className="btn-tactile flex w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-elevated px-3 py-2 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+              className="btn-tactile flex w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-elevated px-3 py-2 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
             >
-              <Cloud className="h-3.5 w-3.5 text-accent-soft" />
+              <Cloud aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
               <span>Masuk &amp; Sinkronkan</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={() => {
-              clearAllLocalCache();
-              setSearchSyncBadge(null);
-              setNotice({
-                type: "info",
-                message:
-                  "Cache lokal dibersihkan. Pencarian berikutnya akan mengambil data segar.",
-              });
-            }}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[11px] text-ink-muted transition-colors hover:bg-elevated hover:text-ink-body"
-          >
-            <Trash2 className="h-3 w-3" />
-            <span>Bersihkan Cache Lokal</span>
-          </button>
         </div>
       </aside>
 
@@ -2479,46 +2415,57 @@ export function JournalWorkspace() {
 
         {/* Desktop Web Top Utility Bar */}
         <header
-          className={`hidden items-center justify-between gap-2 px-6 py-3 md:flex ${
+          className={`hidden h-14 items-center justify-between gap-2 px-6 md:flex ${
             !isLanding ? "border-b border-line/60" : ""
           }`}
         >
-          <div className="flex min-w-0 items-center gap-2">
-            {!sidebarOpen && (
-              <button
-                type="button"
-                aria-label="Buka sidebar"
-                onClick={() => setSidebarOpen(true)}
-                className="rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-elevated hover:text-heading inline-flex"
-              >
-                <PanelLeftOpen className="h-4 w-4" />
-              </button>
-            )}
+          <div className="flex min-w-0 items-center gap-2.5">
+            {!sidebarOpen ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Buka sidebar"
+                  onClick={() => setSidebarOpen(true)}
+                  className="inline-flex rounded-lg p-1.5 text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
+                >
+                  <PanelLeftOpen aria-hidden="true" className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={resetToHome}
+                  className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-elevated"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/logo-mark.png?v=2"
+                    alt="SmartSari"
+                    className="h-5 w-5 object-contain"
+                  />
+                  <span className="text-sm font-semibold tracking-[-0.01em] text-ink">
+                    Smart<span className="text-accent-soft">Sari</span>
+                  </span>
+                </button>
+              </>
+            ) : !isLanding ? (
+              <span className="text-sm font-semibold text-heading">
+                {activeTab === "bookmarks"
+                  ? "Tersimpan"
+                  : activeTab === "conversions"
+                    ? "Arsip Word"
+                    : activeTab === "history"
+                      ? "Riwayat"
+                      : "Hasil Pencarian"}
+              </span>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              disabled={uploadingPdf}
-              onClick={() => pdfUploadInputRef.current?.click()}
-              title="Unggah PDF pribadi (maks. 4 MB) untuk baca, terjemahan ID, tanya AI, dan ekspor Word"
-              className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
-            >
-              {uploadingPdf ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
-              ) : (
-                <Upload className="h-3.5 w-3.5 text-accent-soft" />
-              )}
-              <span>Upload PDF</span>
-            </button>
-            {quotaStatus && (
+            {!sidebarOpen && quotaStatus && (
               <button
                 type="button"
                 onClick={() => setSettingsTab("general")}
                 title={`Sisa kuota AI harian: ${quotaStatus.remaining} dari ${quotaStatus.limit} (klik untuk detail)`}
-                className={`h-8 items-center gap-1 rounded-full border border-line-strong bg-surface px-2.5 font-mono text-[11px] font-semibold transition-colors hover:border-accent-soft/45 ${
-                  !sidebarOpen ? "inline-flex" : "hidden"
-                } ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 tabular-nums text-xs font-semibold transition-colors hover:border-accent-soft/45 ${
                   quotaStatus.remaining === 0
                     ? "text-danger"
                     : quotaStatus.remaining <= 2
@@ -2526,27 +2473,33 @@ export function JournalWorkspace() {
                       : "text-ok"
                 }`}
               >
-                <Gauge className="h-3 w-3 text-accent-soft" />
+                <Gauge aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
                 {quotaStatus.remaining}/{quotaStatus.limit}
               </button>
             )}
             <button
               type="button"
-              onClick={() => setShowShortcutsModal(true)}
-              aria-label="Pintasan keyboard dan tips"
-              title="Pintasan & Tips (?)"
-              className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
+              disabled={uploadingPdf}
+              onClick={() => pdfUploadInputRef.current?.click()}
+              title="Unggah PDF pribadi (maks. 4 MB) untuk baca, terjemahan ID, tanya AI, dan ekspor Word"
+              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading disabled:opacity-60"
             >
-              <HelpCircle className="h-4 w-4" />
+              {uploadingPdf ? (
+                <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+              ) : (
+                <Upload aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+              )}
+              <span>Upload PDF</span>
             </button>
             <button
               type="button"
               onClick={() => setSettingsTab("general")}
-              aria-label="Pengaturan tema, kuota, dan akun"
-              title="Pengaturan & Tema"
-              className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
+              aria-label="Pengaturan"
+              title="Pengaturan"
+              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
             >
-              <Settings className="h-4 w-4" />
+              <Settings aria-hidden="true" className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Pengaturan</span>
             </button>
             <PwaRegistrar />
           </div>
@@ -2608,141 +2561,67 @@ export function JournalWorkspace() {
           )}
 
           {activeTab === "search" && isLanding && (
-            <div className="animate-fade-up mx-auto w-full max-w-4xl py-3 sm:py-8">
-              {/* Desktop Editorial Masthead Strip */}
-              <div className="mb-7 hidden items-center justify-between border-b border-line pb-4 md:flex">
-                <div className="flex items-center gap-2.5 text-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/logo-mark.png?v=2"
-                    alt="SmartSari"
-                    className="h-6 w-6 object-contain"
-                  />
-                  <span className="font-semibold tracking-tight text-heading">
-                    Smart<span className="text-accent-soft">Sari</span>
-                  </span>
-                  <span className="text-xs text-ink-muted">
-                    by <strong className="font-semibold text-ink-strong">AirEvo</strong>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 font-mono text-[11px] text-ink-muted">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      isOffline ? "bg-warn" : "bg-ok"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>OpenAlex · Europe PMC · Crossref</span>
-                </div>
-              </div>
-
+            <div className="animate-fade-up mx-auto w-full max-w-4xl py-4 sm:py-10">
               {/* Editorial Serif Hero */}
               <div className="max-w-3xl">
-                <h1 className="editorial-serif text-[32px] font-medium leading-[1.08] tracking-[-0.025em] text-heading sm:text-[48px]">
-                  Telusuri jurnal{" "}
-                  <em className="font-normal italic text-accent-soft">
-                    terverifikasi
-                  </em>{" "}
-                  lebih cepat.
+                <h1 className="editorial-serif text-[26px] font-medium leading-[1.15] tracking-[-0.02em] text-heading sm:text-[36px]">
+                  Mau cari referensi apa hari ini?
                 </h1>
-                <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-ink-secondary sm:text-[15px]">
-                  Pencarian lintas indeks Q1–Q4 internasional dan SINTA 1–6
-                  nasional, lengkap dengan pratinjau PDF, terjemahan Indonesia,
-                  matriks literatur, dan ekspor Word.
+                <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-secondary sm:text-sm">
+                  Ketik topik, judul artikel, atau nama penulis untuk menemukan
+                  jurnal Q1–Q4 dan SINTA.
                 </p>
               </div>
 
               {/* 2-Tier Command Console */}
               <div className="mt-6 sm:mt-7">{renderPillSearchBar(false)}</div>
 
-              {/* Asymmetric 2026 Editorial Bento: Featured Track + Grouped Index Rows */}
-              <div className="mt-6 grid gap-3.5 md:grid-cols-12">
-                {(() => {
-                  const featured = STARTER_SUGGESTIONS[0];
-                  const secondary = STARTER_SUGGESTIONS.slice(1);
-                  return (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => void runSearch(featured.query)}
-                        className="group btn-tactile flex min-h-[164px] flex-col justify-between rounded-2xl border border-line-strong bg-surface p-5 text-left transition-colors hover:border-line-hover hover:bg-elevated/70 md:col-span-6"
-                      >
-                        <div className="flex w-full items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-accent-soft">
-                            {featured.tag}
-                          </span>
-                          <ArrowUpRight className="h-4 w-4 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-heading" />
-                        </div>
-                        <div className="mt-4">
-                          <h2 className="editorial-serif text-[21px] font-medium leading-snug text-heading sm:text-[23px]">
-                            {featured.label}
-                          </h2>
-                          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                            {featured.desc}
-                          </p>
-                        </div>
-                      </button>
-
-                      <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface divide-y divide-line md:col-span-6">
-                        {secondary.map((item) => (
-                          <button
-                            key={item.query}
-                            type="button"
-                            onClick={() => void runSearch(item.query)}
-                            className="group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-elevated/70"
-                          >
-                            <div className="min-w-0">
-                              <span className="block font-mono text-[10px] font-semibold tracking-[0.05em] text-ink-muted">
-                                {item.tag}
-                              </span>
-                              <span className="mt-0.5 block truncate text-[13.5px] font-medium text-heading">
-                                {item.label}
-                              </span>
-                            </div>
-                            <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-accent-soft" />
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  );
-                })()}
+              {/* 2x2 Architectural Starter Research Grid */}
+              <div className="mt-6 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
+                {STARTER_SUGGESTIONS.map((item) => (
+                  <button
+                    key={item.query}
+                    type="button"
+                    onClick={() => void runSearch(item.query)}
+                    className="group flex flex-col justify-between bg-surface p-4 text-left transition-colors hover:bg-elevated/70"
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-ink-muted">
+                        {item.tag}
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-soft"
+                      />
+                    </div>
+                    <div className="mt-2.5">
+                      <h2 className="text-sm font-semibold leading-snug text-heading">
+                        {item.label}
+                      </h2>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </button>
+                ))}
               </div>
 
-              {/* Recent Searches & Direct Utility Strip */}
-              {(history.length > 0 || !uploadingPdf) && (
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  {history.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="mr-1 text-[11px] font-medium text-ink-muted">
-                        Terakhir dicari:
-                      </span>
-                      {history.slice(0, 4).map((h) => (
-                        <button
-                          key={h.id}
-                          type="button"
-                          onClick={() => void runSearch(h.query)}
-                          className="btn-tactile max-w-[190px] truncate rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-[11px] text-ink-body hover:border-line-hover hover:bg-elevated hover:text-heading"
-                        >
-                          {h.query}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-[11px] text-ink-muted">
-                      Mendukung pencarian topik Indonesia/Inggris, nomor DOI, &amp; nama penulis.
-                    </span>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={uploadingPdf}
-                    onClick={() => pdfUploadInputRef.current?.click()}
-                    className="btn-tactile hidden items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1 text-[11px] font-medium text-ink-secondary hover:border-line-hover hover:text-heading md:inline-flex"
-                  >
-                    <Upload className="h-3 w-3 text-accent-soft" />
-                    <span>Buka PDF Pribadi</span>
-                  </button>
+              {/* Recent Searches Strip */}
+              {history.length > 0 && (
+                <div className="mt-5 flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[11px] font-medium text-ink-muted">
+                    Terakhir dicari:
+                  </span>
+                  {history.slice(0, 4).map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => void runSearch(h.query)}
+                      className="btn-tactile max-w-[190px] truncate rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-[11px] text-ink-body hover:border-line-hover hover:bg-elevated hover:text-heading"
+                    >
+                      {h.query}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
@@ -2972,7 +2851,7 @@ export function JournalWorkspace() {
                                 false
                               );
                             }}
-                            className={`btn-tactile rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                            className={`btn-tactile rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                               active
                                 ? "bg-accent text-white"
                                 : "border border-line-strong bg-surface text-ink-secondary hover:border-accent-soft/40 hover:text-heading"
@@ -3001,7 +2880,7 @@ export function JournalWorkspace() {
                             false
                           );
                         }}
-                        className={`btn-tactile inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                        className={`btn-tactile inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                           pdfOnly
                             ? "border border-ok/40 bg-ok/15 text-ok-soft"
                             : "border border-line-strong bg-surface text-ink-secondary hover:border-ok/40 hover:text-heading"
@@ -3034,7 +2913,7 @@ export function JournalWorkspace() {
                               allSrc
                             );
                           }}
-                          className="btn-tactile inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
+                          className="btn-tactile inline-flex items-center gap-1 rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary hover:border-accent-soft/45 hover:text-heading"
                         >
                           <X className="h-3 w-3" />
                           <span>Reset</span>
@@ -3054,7 +2933,7 @@ export function JournalWorkspace() {
                             }
                             setSelectedPapersMap(nextMap);
                           }}
-                          className="btn-tactile inline-flex items-center gap-1 rounded-full border border-accent/35 bg-accent/12 px-2.5 py-1 text-xs font-medium text-accent-tint hover:border-accent-soft hover:bg-accent/20"
+                          className="btn-tactile inline-flex items-center gap-1 rounded-lg border border-accent/35 bg-accent/12 px-2.5 py-1 text-xs font-medium text-accent-tint hover:border-accent-soft hover:bg-accent/20"
                         >
                           <Table2 className="h-3 w-3" />
                           <span>Pilih Top 5</span>
@@ -3070,7 +2949,7 @@ export function JournalWorkspace() {
                           value={resultFilter}
                           onChange={(e) => setResultFilter(e.target.value)}
                           placeholder="Saring hasil..."
-                          className="min-h-[30px] w-full rounded-full border border-line-strong bg-surface py-1 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
+                          className="min-h-[30px] w-full rounded-lg border border-line-strong bg-surface py-1 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
                         />
                       </div>
                     )}
@@ -4069,6 +3948,7 @@ export function JournalWorkspace() {
       {matrixResult && (
         <LiteratureMatrixModal
           matrix={matrixResult}
+          defaultTopic={searchResult?.query}
           onClose={() => {
             setMatrixResult(null);
             setActiveMatrixKey(null);
