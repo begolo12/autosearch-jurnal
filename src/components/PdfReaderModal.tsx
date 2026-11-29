@@ -759,7 +759,7 @@ export function PdfReaderModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Pembaca Jurnal: ${paper.title}`}
-      className="animate-modal-in fixed inset-0 z-50 flex flex-col overscroll-contain bg-canvas"
+      className="animate-modal-in fixed inset-0 z-[60] flex flex-col overscroll-contain bg-canvas"
     >
       {/* Top Reader Toolbar */}
       <header className="shrink-0 border-b border-line bg-surface px-3 py-2.5 sm:px-5">

@@ -4415,23 +4415,6 @@ export function JournalWorkspace() {
         </div>
       )}
 
-      {/* In-App PDF Reader & Universal Auto-Translate + Tanya AI Modal */}
-      {readerState && (
-        <PdfReaderModal
-          key={readerState.paper.paperKey}
-          paper={readerState.paper}
-          initialTranslate={readerState.autoTranslate}
-          initialDesktopView={readerState.desktopView}
-          initialMobileTab={readerState.mobileTab}
-          onViewChange={handleReaderViewChange}
-          onClose={() => setReaderState(null)}
-          onDownloadPdf={handleDownloadPdf}
-          onDownloadTranslatedDocx={(p) =>
-            handleConvertWord(p, "translate_id")
-          }
-        />
-      )}
-
       {/* Citation Network & Snowballing Modal */}
       {networkState && (
         <CitationNetworkModal
@@ -4449,6 +4432,23 @@ export function JournalWorkspace() {
           onBuildMatrix={async (papers) => {
             await handleBuildMatrix(papers);
           }}
+        />
+      )}
+
+      {/* In-App PDF Reader & Universal Auto-Translate + Tanya Modal (stacked above CitationNetworkModal) */}
+      {readerState && (
+        <PdfReaderModal
+          key={readerState.paper.paperKey}
+          paper={readerState.paper}
+          initialTranslate={readerState.autoTranslate}
+          initialDesktopView={readerState.desktopView}
+          initialMobileTab={readerState.mobileTab}
+          onViewChange={handleReaderViewChange}
+          onClose={() => setReaderState(null)}
+          onDownloadPdf={handleDownloadPdf}
+          onDownloadTranslatedDocx={(p) =>
+            handleConvertWord(p, "translate_id")
+          }
         />
       )}
 

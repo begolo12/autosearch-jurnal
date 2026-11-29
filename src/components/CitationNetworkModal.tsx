@@ -9,7 +9,6 @@ import {
   ExternalLink,
   FileDown,
   GitBranch,
-  Languages,
   Loader2,
   Search,
   Table2,
@@ -580,20 +579,11 @@ export function CitationNetworkModal({
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => onOpenReader(p, !p.pdfUrl)}
+                            onClick={() => onOpenReader(p, false)}
                             className="btn-tactile inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent-hover"
                           >
-                            {p.pdfUrl ? (
-                              <>
-                                <BookOpenText className="h-3 w-3" />
-                                Baca PDF
-                              </>
-                            ) : (
-                              <>
-                                <Languages className="h-3 w-3" />
-                                Terjemahkan ID
-                              </>
-                            )}
+                            <BookOpenText className="h-3 w-3" />
+                            {p.pdfUrl ? "Baca Artikel" : "Baca Abstrak"}
                           </button>
 
                           <button
