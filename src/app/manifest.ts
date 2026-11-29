@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "SmartSari — Pencarian Jurnal Terfilter & Akurat",
+    name: "SmartSari: Cari Jurnal, Buku & Novel Terbuka",
     short_name: "SmartSari",
     description:
       "Pencarian jurnal ilmiah terfilter (Q1–Q4 & SINTA 1–6), unggah & baca PDF langsung, terjemahan otomatis ke Bahasa Indonesia, dan ekspor Word (.docx).",

@@ -281,7 +281,7 @@ export function ContactForm() {
               Pesan <span className="text-accent-soft">*</span>
             </span>
           </span>
-          <span className="font-mono text-[11px] text-ink-muted">
+          <span className="tabular-nums text-xs text-ink-muted">
             {message.length}/2000
           </span>
         </div>

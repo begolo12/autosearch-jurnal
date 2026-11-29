@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const TOC = [
   { id: "ruang-lingkup", label: "01 Ruang Lingkup" },
-  { id: "kuota-unggah", label: "02 Kuota AI & Unggah PDF" },
+  { id: "kuota-unggah", label: "02 Kuota Analisis & Unggah PDF" },
   { id: "penggunaan-wajar", label: "03 Penggunaan Wajar" },
   { id: "integritas", label: "04 Integritas Akademik" },
   { id: "hak-cipta", label: "05 Kekayaan Intelektual" },
@@ -39,7 +39,7 @@ export default function KetentuanPage() {
 
         <section id="ruang-lingkup" className="scroll-mt-8 space-y-2.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               01
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -51,8 +51,8 @@ export default function KetentuanPage() {
               SmartSari by AirEvo
             </strong>{" "}
             menyediakan platform pencarian literatur ilmiah terfilter (mencakup
-            indeks internasional Q1–Q4 serta jurnal nasional terakreditasi SINTA
-            1–6), pratinjau dokumen akses terbuka, terjemahan akademik ke Bahasa
+            indeks internasional Q1 sampai Q4 serta jurnal nasional terakreditasi SINTA
+            1 sampai 6), pratinjau dokumen akses terbuka, terjemahan akademik ke Bahasa
             Indonesia, penyusunan matriks literatur berbantuan AI, pengelolaan
             proyek riset, serta ekspor sitasi dan dokumen Word (
             <code className="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-accent-soft">
@@ -66,7 +66,7 @@ export default function KetentuanPage() {
 
         <section id="kuota-unggah" className="scroll-mt-8 space-y-2.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               02
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -92,7 +92,7 @@ export default function KetentuanPage() {
 
         <section id="penggunaan-wajar" className="scroll-mt-8 space-y-3">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               03
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -126,7 +126,7 @@ export default function KetentuanPage() {
 
         <section id="integritas" className="scroll-mt-8 space-y-2.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               04
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -148,7 +148,7 @@ export default function KetentuanPage() {
 
         <section id="hak-cipta" className="scroll-mt-8 space-y-2.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               05
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -178,7 +178,7 @@ export default function KetentuanPage() {
 
         <section id="tanggung-jawab" className="scroll-mt-8 space-y-2.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               06
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">

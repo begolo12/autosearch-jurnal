@@ -2348,7 +2348,7 @@ export function JournalWorkspace() {
           {activeTab === "search" && isLanding && (
             <div className="animate-fade-up mx-auto w-full max-w-[780px] pb-10 pt-4 sm:pt-12">
               <div>
-                <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.025em] text-heading sm:text-[32px]">
+                <h1 className="editorial-serif text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-heading sm:text-[36px]">
                   {contentType === "book"
                     ? "Cari buku dan novel gratis lebih mudah"
                     : "Cari jurnal ilmiah lebih cepat & mudah"}
@@ -3685,7 +3685,7 @@ export function JournalWorkspace() {
                   >
                     <FolderOpen aria-hidden="true" className="h-3 w-3 text-accent-soft" />
                     <span>{proj.name}</span>
-                    <span className="tabular-nums text-[10px] text-ink-muted">
+                    <span className="tabular-nums text-[11px] text-ink-muted">
                       {proj.bookmarkCount}
                     </span>
                   </button>

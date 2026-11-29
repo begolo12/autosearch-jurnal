@@ -368,7 +368,7 @@ export function SettingsModal({
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded-full border border-line-strong bg-surface px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
+                  <span className="rounded-full border border-line-strong bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
                     {user ? "Akun Terdaftar · 100×/hari" : "Mode Tamu · 3×/hari"}
                   </span>
                   <button

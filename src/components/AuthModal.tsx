@@ -307,7 +307,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       }
       if (!hasMinLen || !hasLetterAndDigit) {
         setError(
-          "Kata sandi baru wajib 8–72 karakter dengan kombinasi huruf dan angka."
+          "Kata sandi baru wajib 8 sampai 72 karakter dengan kombinasi huruf dan angka."
         );
         return;
       }
@@ -351,7 +351,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
     if (registerStep === "form") {
       if (!hasMinLen || !hasLetterAndDigit) {
         setError(
-          "Kata sandi wajib 8–72 karakter dengan kombinasi huruf dan angka."
+          "Kata sandi wajib 8 sampai 72 karakter dengan kombinasi huruf dan angka."
         );
         return;
       }

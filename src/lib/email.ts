@@ -156,7 +156,7 @@ export async function sendRegistrationOtpEmail(params: {
     to: params.to,
     name: params.name,
     otp: params.otp,
-    subject: `${params.otp} — Kode Verifikasi Akun SmartSari`,
+    subject: `${params.otp}: Kode Verifikasi Akun SmartSari`,
     introText:
       "Gunakan kode OTP berikut untuk menyelesaikan pendaftaran akun SmartSari Anda.",
     ignoreText: "Jika Anda tidak merasa mendaftar di SmartSari, abaikan email ini.",
@@ -172,11 +172,11 @@ export async function sendPasswordResetOtpEmail(params: {
     to: params.to,
     name: params.name,
     otp: params.otp,
-    subject: `${params.otp} — Kode Reset Kata Sandi SmartSari`,
+    subject: `${params.otp}: Kode Reset Kata Sandi SmartSari`,
     introText:
       "Kami menerima permintaan untuk mengatur ulang kata sandi akun SmartSari Anda. Masukkan kode OTP berikut:",
     ignoreText:
-      "Jika Anda tidak meminta reset kata sandi, abaikan email ini — akun Anda tetap aman.",
+      "Jika Anda tidak meminta reset kata sandi, abaikan email ini karena akun Anda tetap aman.",
   });
 }
 
@@ -204,7 +204,7 @@ export async function sendAlreadyRegisteredNoticeEmail(params: {
         Halo <strong>${safeName}</strong>,
       </p>
       <p style="font-size:14px;line-height:1.6;color:#A1A1AA;margin:0 0 16px;">
-        Seseorang mencoba mendaftar akun baru menggunakan alamat email ini. Email Anda sudah terdaftar di SmartSari — silakan langsung <strong>Masuk</strong> atau gunakan fitur <strong>Lupa Kata Sandi</strong> jika diperlukan.
+        Seseorang mencoba mendaftar akun baru menggunakan alamat email ini. Email Anda sudah terdaftar di SmartSari, silakan langsung <strong>Masuk</strong> atau gunakan fitur <strong>Lupa Kata Sandi</strong> jika diperlukan.
       </p>
       <p style="font-size:12px;line-height:1.5;color:#71717A;margin:0;">
         Jika ini bukan permintaan Anda, Anda dapat mengabaikan email ini dengan aman.
@@ -212,7 +212,7 @@ export async function sendAlreadyRegisteredNoticeEmail(params: {
     </div>
   </div>`;
 
-  const text = `Halo ${params.name},\n\nSeseorang mencoba mendaftar akun baru menggunakan email ini. Email Anda sudah terdaftar di SmartSari — silakan Masuk atau gunakan fitur Lupa Kata Sandi.\n\nJika ini bukan Anda, abaikan email ini.`;
+  const text = `Halo ${params.name},\n\nSeseorang mencoba mendaftar akun baru menggunakan email ini. Email Anda sudah terdaftar di SmartSari, silakan Masuk atau gunakan fitur Lupa Kata Sandi.\n\nJika ini bukan Anda, abaikan email ini.`;
 
   const firstTry = await postResendEmail({
     apiKey,

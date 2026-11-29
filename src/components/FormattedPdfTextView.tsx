@@ -58,7 +58,7 @@ export function FormattedPdfTextView({
       <article className="mx-auto w-full max-w-[66ch] px-4 py-6 sm:px-7 sm:py-7">
         {/* Editorial Masthead */}
         <header className="mb-5 border-b border-line pb-4">
-          <h3 className="text-xl font-bold leading-[1.3] tracking-[-0.015em] text-heading sm:text-[22px]">
+          <h3 className="editorial-serif text-[22px] font-medium leading-[1.25] tracking-[-0.02em] text-heading sm:text-[26px]">
             {paper.title}
           </h3>
           {(paper.authors.length > 0 || paper.venue || paper.year) && (
@@ -174,7 +174,7 @@ export function FormattedPdfTextView({
                   <h4
                     key={`${block.id}-${idx}`}
                     id={block.id}
-                    className="scroll-mt-4 border-b border-line pb-1.5 pt-5 text-[17px] font-semibold leading-snug text-heading sm:text-[18px]"
+                    className="editorial-serif scroll-mt-4 border-b border-line pb-1.5 pt-5 text-[19px] font-medium leading-snug text-heading sm:text-[20px]"
                   >
                     {block.text}
                   </h4>

@@ -118,7 +118,7 @@ function extractJsonObject<T>(raw: string): T {
     }
     throw new InferHubError(
       "API_ERROR",
-      "Format respons pemrosesan AI tidak valid. Silakan coba lagi."
+      "Format respons layanan tidak valid. Silakan coba lagi."
     );
   }
 }
@@ -580,7 +580,7 @@ export async function generateLiteratureReviewDraft(params: {
     title:
       parsed.title?.trim() ||
       (params.topic?.trim()
-        ? `Bab 2: Tinjauan Pustaka — ${params.topic.trim()}`
+        ? `Bab 2: Tinjauan Pustaka (${params.topic.trim()})`
         : "Bab 2: Tinjauan Pustaka"),
     citationStyle: params.citationStyle,
     markdownContent:

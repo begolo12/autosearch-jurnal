@@ -346,7 +346,7 @@ async function fetchOpenLibraryBooks(
     }
     if (!isPublic) {
       metaParts.push(
-        "Buku berhak cipta resmi — lihat info lengkap di Open Library atau muat berkas pribadi Anda di pembaca SmartSari."
+        "Buku berhak cipta resmi, lihat info lengkap di Open Library atau muat berkas pribadi Anda di pembaca SmartSari."
       );
     }
 

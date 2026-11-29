@@ -535,7 +535,7 @@ export function LiteratureMatrixModal({
                             <li key={idx} className="rounded-lg border border-line bg-surface p-3">
                               <div className="flex items-center justify-between gap-2">
                                 <strong className="text-heading">{item.point}</strong>
-                                <span className="shrink-0 font-mono text-[10px] text-accent-soft">
+                                <span className="shrink-0 tabular-nums text-[11px] font-medium text-accent-soft">
                                   {item.papers}
                                 </span>
                               </div>
@@ -560,7 +560,7 @@ export function LiteratureMatrixModal({
                             <li key={idx} className="rounded-lg border border-line bg-surface p-3">
                               <div className="flex items-center justify-between gap-2">
                                 <strong className="text-heading">{item.point}</strong>
-                                <span className="shrink-0 font-mono text-[10px] text-accent-soft">
+                                <span className="shrink-0 tabular-nums text-[11px] font-medium text-accent-soft">
                                   {item.papers}
                                 </span>
                               </div>
@@ -923,7 +923,7 @@ export function LiteratureMatrixModal({
                   title={row.title}
                   className="inline-flex max-w-[280px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-2.5 py-1 text-[11px] text-ink-strong transition-colors hover:border-accent-soft hover:text-heading"
                 >
-                  <span className="font-mono font-semibold text-accent-soft">
+                  <span className="tabular-nums font-semibold text-accent-soft">
                     [{idx + 1}]
                   </span>
                   <span className="truncate">{row.title}</span>
@@ -939,7 +939,7 @@ export function LiteratureMatrixModal({
                 <h3 className="editorial-serif text-base font-semibold text-heading">
                   Perbandingan Detail Jurnal
                 </h3>
-                <span className="rounded-full border border-line-strong bg-elevated px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink-secondary">
+                <span className="rounded-full border border-line-strong bg-elevated px-2.5 py-0.5 tabular-nums text-xs font-medium text-ink-secondary">
                   {matrix.rows.length} artikel
                 </span>
               </div>
@@ -984,7 +984,7 @@ export function LiteratureMatrixModal({
               <div className="-mx-4 overflow-x-auto border-y border-line-strong bg-canvas sm:-mx-6">
                 <table className="w-full min-w-[1120px] table-fixed border-collapse text-left text-[13px]">
                   <thead className="sticky top-0 z-10 bg-elevated/95 backdrop-blur-sm">
-                    <tr className="divide-x divide-line/60 border-b border-line-strong text-[11px] uppercase tracking-wider text-ink-secondary">
+                    <tr className="divide-x divide-line/60 border-b border-line-strong text-xs font-semibold text-ink-secondary">
                       <th className="sticky left-0 z-20 w-[22%] min-w-[230px] bg-elevated/95 px-4 py-3 font-semibold text-heading">
                         Jurnal
                       </th>
@@ -1014,10 +1014,10 @@ export function LiteratureMatrixModal({
                       >
                         <td className="sticky left-0 z-[5] bg-canvas px-4 py-4 transition-colors group-even:bg-surface group-hover:bg-elevated/95">
                           <div className="mb-1.5 flex items-center gap-1.5">
-                            <span className="inline-flex h-5 min-w-[24px] items-center justify-center rounded bg-elevated px-1.5 font-mono text-[10px] font-semibold text-ink-secondary">
+                            <span className="inline-flex h-5 min-w-[24px] items-center justify-center rounded bg-elevated px-1.5 tabular-nums text-[11px] font-semibold text-ink-secondary">
                               {String(idx + 1).padStart(2, "0")}
                             </span>
-                            <span className="rounded-md bg-accent/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-soft">
+                            <span className="rounded-md bg-accent/15 px-2 py-0.5 tabular-nums text-[11px] font-semibold text-accent-soft">
                               {row.tier}
                             </span>
                           </div>
@@ -1058,10 +1058,10 @@ export function LiteratureMatrixModal({
                   >
                     <div className="border-b border-line pb-3 xl:border-b-0 xl:border-r xl:pb-0 xl:pr-5">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span className="inline-flex h-5 min-w-[26px] items-center justify-center rounded bg-elevated px-1.5 font-mono text-[11px] font-semibold text-ink-secondary">
+                        <span className="inline-flex h-5 min-w-[26px] items-center justify-center rounded bg-elevated px-1.5 tabular-nums text-[11px] font-semibold text-ink-secondary">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
-                        <span className="rounded-md bg-accent/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-soft">
+                        <span className="rounded-md bg-accent/15 px-2 py-0.5 tabular-nums text-[11px] font-semibold text-accent-soft">
                           {row.tier}
                         </span>
                       </div>
@@ -1084,7 +1084,7 @@ export function LiteratureMatrixModal({
                           key={item.label}
                           className="rounded-lg border border-line bg-surface/75 p-3"
                         >
-                          <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-ink-secondary">
+                          <span className="mb-1 block text-xs font-semibold text-ink-secondary">
                             {item.label}
                           </span>
                           <p className="text-xs leading-relaxed text-ink-body">
@@ -1094,7 +1094,7 @@ export function LiteratureMatrixModal({
                       ))}
 
                       <div className="rounded-lg border border-accent/30 bg-accent/[0.06] p-3.5 md:col-span-2">
-                        <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-accent-soft">
+                        <span className="mb-1 block text-xs font-semibold text-accent-soft">
                           Temuan Utama
                         </span>
                         <p className="text-[13px] leading-relaxed text-ink-strong">

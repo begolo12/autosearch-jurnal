@@ -64,7 +64,7 @@ export default function LisensiPage() {
       <div className="space-y-8 rounded-2xl border border-line bg-surface p-6 text-[15px] leading-[1.8] text-ink-body sm:p-10">
         <section id="hak-cipta-karya" className="scroll-mt-8 space-y-3">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               01
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -95,7 +95,7 @@ export default function LisensiPage() {
 
         <section id="atribusi-data" className="scroll-mt-8 space-y-3.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               02
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -104,7 +104,7 @@ export default function LisensiPage() {
           </div>
           <p className="text-ink-secondary">
             SmartSari mengagregasi metadata ilmiah terbuka dan registri ISSN
-            jurnal nasional SINTA 1–6 terkurasi dengan dukungan penyedia data
+            jurnal nasional SINTA 1 sampai 6 terkurasi dengan dukungan penyedia data
             berikut:
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -117,7 +117,7 @@ export default function LisensiPage() {
                   <span className="text-sm font-semibold text-heading">
                     {src.name}
                   </span>
-                  <span className="rounded-md bg-accent/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-accent-soft">
+                  <span className="rounded-md bg-accent/12 px-2 py-0.5 text-[11px] font-semibold text-accent-soft">
                     {src.badge}
                   </span>
                 </div>
@@ -133,7 +133,7 @@ export default function LisensiPage() {
 
         <section id="atribusi-oss" className="scroll-mt-8 space-y-3.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               03
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">

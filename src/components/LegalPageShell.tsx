@@ -65,7 +65,7 @@ export function LegalPageShell({
           <p className="mt-3 max-w-2xl text-[15px] leading-7 text-ink-body">
             {subtitle}
           </p>
-          <p className="mt-4 font-mono text-[11px] font-medium text-ink-muted">
+          <p className="mt-4 text-xs font-medium text-ink-muted">
             {metaText}
           </p>
 

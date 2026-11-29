@@ -414,7 +414,7 @@ export function PaperCard({
           <span
             title={
               isBook
-                ? "Buku berhak cipta resmi — lihat info atau muat berkas pribadi Anda di pembaca"
+                ? "Buku berhak cipta resmi, lihat info atau muat berkas pribadi Anda di pembaca"
                 : "File PDF penuh berbayar di penerbit, namun ringkasannya bisa dibaca dan diterjemahkan"
             }
             className="text-ink-muted"

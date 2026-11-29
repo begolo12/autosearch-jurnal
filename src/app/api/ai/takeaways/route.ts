@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   if (!rl.allowed) {
     return NextResponse.json(
       {
-        error: `Batas intisari AI tercapai. Tunggu ${rl.retryAfterSeconds} detik.`,
+        error: `Batas poin penting tercapai. Tunggu ${rl.retryAfterSeconds} detik.`,
       },
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
     );

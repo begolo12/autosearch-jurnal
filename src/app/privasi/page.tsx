@@ -36,7 +36,7 @@ export default function PrivasiPage() {
 
         <section id="data-terkumpul" className="scroll-mt-8 space-y-3">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               01
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -92,7 +92,7 @@ export default function PrivasiPage() {
 
         <section id="tujuan-keamanan" className="scroll-mt-8 space-y-2.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               02
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">
@@ -115,7 +115,7 @@ export default function PrivasiPage() {
 
         <section id="hak-pengguna" className="scroll-mt-8 space-y-2.5">
           <div className="flex items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold text-accent-soft">
+            <span className="tabular-nums text-xs font-semibold text-accent-soft">
               03
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-heading">

@@ -1,13 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Source_Sans_3 } from "next/font/google";
+import { Newsreader, Source_Sans_3 } from "next/font/google";
 import { ThemeSync } from "@/components/ThemeSync";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/appearance";
 import "./globals.css";
 
 const sourceSans3 = Source_Sans_3({
-  variable: "--font-sans",
+  variable: "--font-body-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-editorial-serif",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -71,7 +78,7 @@ export default function RootLayout({
       data-theme="light"
       data-palette="indigo"
       suppressHydrationWarning
-      className={`${sourceSans3.variable} h-full antialiased`}
+      className={`${sourceSans3.variable} ${newsreader.variable} h-full antialiased`}
     >
       <head>
         <script

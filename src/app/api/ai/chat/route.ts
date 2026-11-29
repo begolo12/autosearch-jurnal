@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   const rl = await checkRateLimit(request, "ai_chat", 20, 60, true);
   if (!rl.allowed) {
     return NextResponse.json(
-      { error: `Batas tanya AI tercapai. Tunggu ${rl.retryAfterSeconds} detik.` },
+      { error: `Batas pertanyaan tercapai. Tunggu ${rl.retryAfterSeconds} detik.` },
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
     );
   }

@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
   if (!rl.allowed) {
     return NextResponse.json(
       {
-        error: `Terlalu banyak permintaan ringkasan AI. Tunggu ${rl.retryAfterSeconds} detik.`,
+        error: `Terlalu banyak permintaan ringkasan hasil. Tunggu ${rl.retryAfterSeconds} detik.`,
       },
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
     );
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     }
     console.error("POST /api/ai/brief error:", err);
     return NextResponse.json(
-      { error: "Gagal menyusun ringkasan riset AI." },
+      { error: "Gagal menyusun ringkasan hasil." },
       { status: 500 }
     );
   }
