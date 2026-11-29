@@ -6,10 +6,12 @@ import { searchCache, searchHistory } from "@/db/schema";
 import { prewarmPdfCache } from "@/lib/pdf";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { aggregateJournalSearch } from "@/lib/search/aggregator";
+import { searchOpenAccessBooks } from "@/lib/search/books";
 import { attachSessionCookie, resolveSessionContext } from "@/lib/session";
 import {
   TIER_PRIORITY_ORDER,
   type JournalTier,
+  type SearchContentType,
   type SearchResponse,
   type SearchSource,
   type SortOption,
@@ -56,6 +58,7 @@ function scheduleHistoryLog(params: {
     pdfOnly: boolean;
     yearFrom: number | null;
     sort: SortOption;
+    contentType?: SearchContentType;
   };
   resultCount: number;
 }) {
@@ -90,6 +93,7 @@ function scheduleHistoryLog(params: {
 
 function buildSearchCacheKey(params: {
   query: string;
+  contentType: SearchContentType;
   sources: SearchSource[];
   tiers: JournalTier[];
   pdfOnly: boolean;
@@ -99,6 +103,7 @@ function buildSearchCacheKey(params: {
 }): string {
   const canonical = JSON.stringify({
     v: 5,
+    type: params.contentType,
     q: params.query.toLowerCase().replace(/\s+/g, " ").trim(),
     sources: [...params.sources].sort(),
     tiers: [...params.tiers].sort(),
@@ -175,6 +180,8 @@ export async function GET(request: NextRequest) {
     sortRaw === "impact" || sortRaw === "newest" || sortRaw === "citations"
       ? sortRaw
       : "relevance";
+  const contentType: SearchContentType =
+    searchParams.get("type") === "book" ? "book" : "journal";
   const page = Math.min(5, Math.max(1, Number(searchParams.get("page")) || 1));
 
   const filtersSummary = {
@@ -183,10 +190,12 @@ export async function GET(request: NextRequest) {
     pdfOnly,
     yearFrom,
     sort,
+    contentType,
   };
 
   const cacheKey = buildSearchCacheKey({
     query,
+    contentType,
     sources: activeSources,
     tiers: activeTiers,
     pdfOnly,
@@ -264,15 +273,24 @@ export async function GET(request: NextRequest) {
   }
 
   // 3. Cache miss: query upstream academic APIs with deterministic sorting
-  const result = await aggregateJournalSearch({
-    query,
-    sources: activeSources,
-    tiers: activeTiers,
-    pdfOnly,
-    yearFrom,
-    sort,
-    page,
-  });
+  const result =
+    contentType === "book"
+      ? await searchOpenAccessBooks({
+          query,
+          pdfOnly,
+          yearFrom,
+          sort,
+          page,
+        })
+      : await aggregateJournalSearch({
+          query,
+          sources: activeSources,
+          tiers: activeTiers,
+          pdfOnly,
+          yearFrom,
+          sort,
+          page,
+        });
 
   if (result.total > 0 && result.sourceStats.some((s) => s.ok)) {
     setHotSearch(cacheKey, result);

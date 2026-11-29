@@ -337,6 +337,7 @@ export function PaperCard({
     }
   };
 
+  const isBook = paper.contentType === "book";
   const tier = paper.journalMetrics?.primaryTier;
   const tierLabel = paper.journalMetrics?.tierLabel || null;
   const safety = evaluateJournalSafety(paper);
@@ -364,7 +365,11 @@ export function PaperCard({
     <article className="py-5 transition-[background-color] duration-150 sm:rounded-xl sm:px-3 sm:hover:bg-elevated/45">
       {/* Layer 1: Top Signal Row */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-        {tierLabel && (
+        {isBook ? (
+          <span className="inline-flex items-center rounded-md border border-accent/25 bg-accent/12 px-2 py-0.5 text-[12px] font-semibold text-accent-soft">
+            {paper.bookKind === "book-chapter" ? "Bab Buku" : "Buku E-Book"}
+          </span>
+        ) : tierLabel ? (
           <button
             type="button"
             onClick={() => onOpenGuide?.(tier?.startsWith("SINTA") ? "SINTA" : "Q1")}
@@ -381,7 +386,7 @@ export function PaperCard({
             )}
             <HelpCircle aria-hidden="true" className="h-3 w-3 shrink-0 opacity-65" />
           </button>
-        )}
+        ) : null}
 
         {paper.pdfUrl ? (
           <span
@@ -652,7 +657,7 @@ export function PaperCard({
             className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
             <BookOpenText className="h-3.5 w-3.5" />
-            <span>Baca Artikel</span>
+            <span>{isBook ? "Baca Buku" : "Baca Artikel"}</span>
           </button>
         ) : (
           <button
@@ -661,7 +666,7 @@ export function PaperCard({
             className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
             <BookOpenText className="h-3.5 w-3.5" />
-            <span>Baca Abstrak</span>
+            <span>{isBook ? "Baca Ringkasan" : "Baca Abstrak"}</span>
           </button>
         )}
 

@@ -9,6 +9,7 @@ import type {
   PaperChatMessage,
   PaperTakeaways,
   ResearchProjectRecord,
+  SearchContentType,
   SearchHistoryRecord,
   SearchResearchBrief,
   SearchResponse,
@@ -300,6 +301,7 @@ export interface UiSessionState {
   sidebarOpen: boolean;
   selectedProjectId: string | null;
   query: string;
+  contentType?: SearchContentType;
   selectedSources: SearchSource[];
   tierPreset: "all" | "q1" | "q1_q2" | "q1_q4" | "sinta";
   pdfOnly: boolean;

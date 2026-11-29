@@ -15,6 +15,7 @@ export interface SearchFilters {
   pdfOnly?: boolean;
   yearFrom?: number | null;
   sort?: string;
+  contentType?: "journal" | "book";
 }
 
 export const searchHistory = pgTable(

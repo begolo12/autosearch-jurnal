@@ -1,5 +1,7 @@
 export type SearchSource = "openalex" | "europepmc" | "crossref";
 
+export type SearchContentType = "journal" | "book";
+
 export type ConversionMode = "clean" | "translate_id" | "summary_id";
 
 export type SortOption = "relevance" | "impact" | "newest" | "citations";
@@ -56,6 +58,9 @@ export interface JournalPaper {
   openAccess: boolean;
   language?: string | null;
   journalMetrics?: JournalMetrics;
+  contentType?: SearchContentType;
+  bookKind?: "book" | "book-chapter" | null;
+  publisher?: string | null;
   customText?: string | null;
   localPdfUrl?: string | null;
 }
@@ -69,6 +74,7 @@ export interface SourceStat {
 
 export interface SearchResponse {
   query: string;
+  contentType?: SearchContentType;
   total: number;
   papers: JournalPaper[];
   sourceStats: SourceStat[];
@@ -209,6 +215,7 @@ export interface SearchHistoryRecord {
     pdfOnly?: boolean;
     yearFrom?: number | null;
     sort?: string;
+    contentType?: SearchContentType;
   } | null;
   resultCount: number;
   createdAt: string;

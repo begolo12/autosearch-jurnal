@@ -93,6 +93,7 @@ import {
   type JournalTier,
   type LiteratureMatrixResult,
   type ResearchProjectRecord,
+  type SearchContentType,
   type SearchHistoryRecord,
   type SearchResearchBrief,
   type SearchResponse,
@@ -204,6 +205,7 @@ export function JournalWorkspace() {
   const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("light");
 
   const [query, setQuery] = useState("");
+  const [contentType, setContentType] = useState<SearchContentType>("journal");
   const [selectedSources, setSelectedSources] = useState<SearchSource[]>([
     "openalex",
     "europepmc",
@@ -873,7 +875,8 @@ export function JournalWorkspace() {
       forceOnline = false,
       overrideSort?: SortOption,
       overrideYearFrom?: string,
-      overrideSources?: SearchSource[]
+      overrideSources?: SearchSource[],
+      overrideContentType?: SearchContentType
     ) => {
       const q = (overrideQuery ?? query).trim();
       if (q.length < 2) {
@@ -889,11 +892,13 @@ export function JournalWorkspace() {
       const effectiveSort = overrideSort ?? sort;
       const effectiveYearFrom = overrideYearFrom ?? yearFrom;
       const effectiveSources = overrideSources ?? selectedSources;
+      const effectiveContentType = overrideContentType ?? contentType;
       const preset =
         TIER_PRESETS.find((p) => p.id === effectivePresetId) ?? TIER_PRESETS[0];
 
       const searchCacheKey = JSON.stringify({
         v: 5,
+        type: effectiveContentType,
         q: q.toLowerCase().replace(/\s+/g, " "),
         sources: [...effectiveSources].sort(),
         preset: effectivePresetId,
@@ -942,13 +947,17 @@ export function JournalWorkspace() {
 
         const params = new URLSearchParams();
         params.set("q", q);
+        if (effectiveContentType === "book") {
+          params.set("type", "book");
+        }
         if (
+          effectiveContentType === "journal" &&
           effectiveSources.length > 0 &&
           effectiveSources.length < ALL_SOURCES.length
         ) {
           params.set("sources", effectiveSources.join(","));
         }
-        if (effectivePresetId !== "all") {
+        if (effectiveContentType === "journal" && effectivePresetId !== "all") {
           params.set("tiers", preset.tiers.join(","));
         }
         if (effectivePdfOnly) params.set("pdfOnly", "true");
@@ -1035,7 +1044,7 @@ export function JournalWorkspace() {
         setLoadingMore(false);
       }
     },
-    [query, selectedSources, pdfOnly, tierPreset, yearFrom, sort]
+    [query, contentType, selectedSources, pdfOnly, tierPreset, yearFrom, sort]
   );
 
   useEffect(() => {
@@ -2011,6 +2020,51 @@ export function JournalWorkspace() {
         {activeTab === "search" && !isLanding && (
           <div className="sticky top-14 z-20 hidden border-b border-line bg-surface px-4 py-2.5 sm:px-6 lg:px-8 md:block">
             <div className="relative mx-auto flex w-full max-w-[1680px] items-center gap-3">
+              <div
+                role="group"
+                aria-label="Pilih jenis bacaan"
+                className="inline-flex h-10 shrink-0 items-center rounded-lg border border-line-strong bg-canvas p-0.5 text-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (contentType === "journal") return;
+                    setContentType("journal");
+                    const activeQ = (query || searchResult?.query || "").trim();
+                    if (activeQ.length >= 2) {
+                      void runSearch(activeQ, undefined, undefined, 1, false, false, undefined, undefined, undefined, "journal");
+                    }
+                  }}
+                  className={`inline-flex h-full items-center gap-1.5 rounded-md px-3 font-semibold transition-colors ${
+                    contentType === "journal"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Jurnal</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (contentType === "book") return;
+                    setContentType("book");
+                    const activeQ = (query || searchResult?.query || "").trim();
+                    if (activeQ.length >= 2) {
+                      void runSearch(activeQ, undefined, undefined, 1, false, false, undefined, undefined, undefined, "book");
+                    }
+                  }}
+                  className={`inline-flex h-full items-center gap-1.5 rounded-md px-3 font-semibold transition-colors ${
+                    contentType === "book"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Buku</span>
+                </button>
+              </div>
+
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -2024,7 +2078,11 @@ export function JournalWorkspace() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Cari topik, judul, atau DOI..."
+                  placeholder={
+                    contentType === "book"
+                      ? "Cari judul buku, topik, atau penulis..."
+                      : "Cari topik, judul, atau DOI..."
+                  }
                   className="input-bare min-w-0 flex-1 bg-transparent text-sm text-heading placeholder:text-ink-muted"
                 />
                 {query.trim().length > 0 && (
@@ -2268,13 +2326,47 @@ export function JournalWorkspace() {
             <div className="animate-fade-up mx-auto w-full max-w-[780px] pb-10 pt-4 sm:pt-12">
               <div>
                 <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.025em] text-heading sm:text-[32px]">
-                  Cari jurnal ilmiah lebih cepat &amp; mudah
+                  {contentType === "book"
+                    ? "Cari buku & e-book gratis lebih cepat"
+                    : "Cari jurnal ilmiah lebih cepat & mudah"}
                 </h1>
                 <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-ink-secondary">
-                  Temukan artikel ilmiah internasional maupun nasional, baca
-                  terjemahan bahasa Indonesia, pahami poin pentingnya lebih cepat,
-                  dan buat daftar pustaka otomatis.
+                  {contentType === "book"
+                    ? "Temukan e-book akademik dan buku ajar akses terbuka (PDF gratis), baca langsung di dalam SmartSari, terjemahkan, dan simpan catatan penting."
+                    : "Temukan artikel ilmiah internasional maupun nasional, baca terjemahan bahasa Indonesia, pahami poin pentingnya lebih cepat, dan buat daftar pustaka otomatis."}
                 </p>
+              </div>
+
+              {/* Pre-search Content Type Switcher: Jurnal vs Buku */}
+              <div
+                role="group"
+                aria-label="Pilih jenis bacaan sebelum mencari"
+                className="mt-5 inline-flex items-center gap-1 rounded-xl border border-line-strong bg-surface p-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => setContentType("journal")}
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition-colors sm:px-4 ${
+                    contentType === "journal"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:bg-elevated hover:text-heading"
+                  }`}
+                >
+                  <FileText aria-hidden="true" className="h-4 w-4" />
+                  <span>Jurnal Ilmiah</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setContentType("book")}
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition-colors sm:px-4 ${
+                    contentType === "book"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:bg-elevated hover:text-heading"
+                  }`}
+                >
+                  <BookOpen aria-hidden="true" className="h-4 w-4" />
+                  <span>Buku &amp; E-Book</span>
+                </button>
               </div>
 
               <form
@@ -2282,7 +2374,7 @@ export function JournalWorkspace() {
                   e.preventDefault();
                   void runSearch();
                 }}
-                className="command-console mt-6 flex min-h-[52px] items-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 sm:min-h-[56px] sm:px-4"
+                className="command-console mt-3 flex min-h-[52px] items-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 sm:min-h-[56px] sm:px-4"
               >
                 <Search aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-ink-muted" />
                 <input
@@ -2290,7 +2382,11 @@ export function JournalWorkspace() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Cari topik, judul, atau DOI..."
+                  placeholder={
+                    contentType === "book"
+                      ? "Cari judul buku, topik, atau penulis..."
+                      : "Cari topik, judul, atau DOI..."
+                  }
                   className="search-pill-input min-w-0 flex-1 bg-transparent text-base text-heading placeholder:text-ink-muted"
                 />
                 {/^((https?:\/\/)?(dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+/i.test(
@@ -2333,36 +2429,44 @@ export function JournalWorkspace() {
 
               {/* Quiet Scope Controls Below Search Box */}
               <div className="mask-fade-x -mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-                {TIER_PRESETS.filter((p) => p.id !== "q1_q4").map((preset) => {
-                  const active = tierPreset === preset.id;
-                  const shortLabel =
-                    preset.id === "all"
-                      ? "Semua"
-                      : preset.id === "q1"
-                        ? "Q1"
-                        : preset.id === "q1_q2"
-                          ? "Q1-Q2"
-                          : "SINTA 1-6";
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => setTierPreset(preset.id)}
-                      className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-lg border px-2.5 text-[13px] transition-colors ${
-                        active
-                          ? "border-accent/40 bg-accent/10 font-semibold text-accent-soft"
-                          : "border-line bg-surface font-medium text-ink-secondary hover:border-line-hover hover:text-heading"
-                      }`}
-                    >
-                      <span className="sm:hidden">{shortLabel}</span>
-                      <span className="hidden sm:inline">{preset.label}</span>
-                    </button>
-                  );
-                })}
-                <span
-                  aria-hidden="true"
-                  className="mx-1 hidden h-4 w-px bg-line-strong sm:inline-block"
-                />
+                {contentType === "journal" ? (
+                  <>
+                    {TIER_PRESETS.filter((p) => p.id !== "q1_q4").map((preset) => {
+                      const active = tierPreset === preset.id;
+                      const shortLabel =
+                        preset.id === "all"
+                          ? "Semua"
+                          : preset.id === "q1"
+                            ? "Q1"
+                            : preset.id === "q1_q2"
+                              ? "Q1-Q2"
+                              : "SINTA 1-6";
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => setTierPreset(preset.id)}
+                          className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-lg border px-2.5 text-[13px] transition-colors ${
+                            active
+                              ? "border-accent/40 bg-accent/10 font-semibold text-accent-soft"
+                              : "border-line bg-surface font-medium text-ink-secondary hover:border-line-hover hover:text-heading"
+                          }`}
+                        >
+                          <span className="sm:hidden">{shortLabel}</span>
+                          <span className="hidden sm:inline">{preset.label}</span>
+                        </button>
+                      );
+                    })}
+                    <span
+                      aria-hidden="true"
+                      className="mx-1 hidden h-4 w-px bg-line-strong sm:inline-block"
+                    />
+                  </>
+                ) : (
+                  <span className="inline-flex min-h-[34px] shrink-0 items-center rounded-lg border border-accent/30 bg-accent/8 px-2.5 text-[13px] font-medium text-accent-soft">
+                    E-Book Akses Terbuka
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => setPdfOnly((v) => !v)}
@@ -2501,51 +2605,96 @@ export function JournalWorkspace() {
               )}
 
               {!searching && searchResult && (
-                <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_300px] lg:items-start lg:gap-7">
-                  {/* Column 1: Desktop Sticky Faceted Filter Rail */}
-                  <aside className="hidden space-y-6 lg:sticky lg:top-[120px] lg:block">
-                    <div>
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <h2 className="text-xs font-semibold text-heading">
-                          Kualitas Jurnal
-                        </h2>
-                        <button
-                          type="button"
-                          onClick={() => openGuide("Q1")}
-                          className="text-[11px] font-medium text-accent-soft hover:underline"
-                        >
-                          Arti?
-                        </button>
-                      </div>
-                      <div className="space-y-0.5">
-                        {TIER_PRESETS.map((preset) => {
-                          const active = tierPreset === preset.id;
-                          return (
-                            <button
-                              key={preset.id}
-                              type="button"
-                              onClick={() => {
-                                setTierPreset(preset.id);
-                                void runSearch(
-                                  searchResult.query,
-                                  undefined,
-                                  preset.id,
-                                  1,
-                                  false
-                                );
-                              }}
-                              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors ${
-                                active
-                                  ? "bg-accent/10 font-semibold text-accent-soft"
-                                  : "text-ink-body hover:bg-elevated hover:text-heading"
-                              }`}
-                            >
-                              <span>{preset.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                <>
+                  {/* Mobile Quick Switcher: Jurnal vs Buku */}
+                  <div className="mb-3 flex items-center justify-between gap-2 md:hidden">
+                    <div
+                      role="group"
+                      aria-label="Pilih jenis bacaan"
+                      className="inline-flex items-center rounded-lg border border-line-strong bg-surface p-0.5 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (contentType === "journal") return;
+                          setContentType("journal");
+                          void runSearch(searchResult.query, undefined, undefined, 1, false, false, undefined, undefined, undefined, "journal");
+                        }}
+                        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 font-semibold transition-colors ${
+                          contentType === "journal"
+                            ? "bg-accent text-white"
+                            : "text-ink-secondary hover:text-heading"
+                        }`}
+                      >
+                        <FileText aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>Jurnal</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (contentType === "book") return;
+                          setContentType("book");
+                          void runSearch(searchResult.query, undefined, undefined, 1, false, false, undefined, undefined, undefined, "book");
+                        }}
+                        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 font-semibold transition-colors ${
+                          contentType === "book"
+                            ? "bg-accent text-white"
+                            : "text-ink-secondary hover:text-heading"
+                        }`}
+                      >
+                        <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>Buku</span>
+                      </button>
                     </div>
+                  </div>
+
+                  <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_300px] lg:items-start lg:gap-7">
+                    {/* Column 1: Desktop Sticky Faceted Filter Rail */}
+                    <aside className="hidden space-y-6 lg:sticky lg:top-[120px] lg:block">
+                      {contentType === "journal" && (
+                        <div>
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <h2 className="text-xs font-semibold text-heading">
+                              Kualitas Jurnal
+                            </h2>
+                            <button
+                              type="button"
+                              onClick={() => openGuide("Q1")}
+                              className="text-[11px] font-medium text-accent-soft hover:underline"
+                            >
+                              Arti?
+                            </button>
+                          </div>
+                          <div className="space-y-0.5">
+                            {TIER_PRESETS.map((preset) => {
+                              const active = tierPreset === preset.id;
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setTierPreset(preset.id);
+                                    void runSearch(
+                                      searchResult.query,
+                                      undefined,
+                                      preset.id,
+                                      1,
+                                      false
+                                    );
+                                  }}
+                                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                                    active
+                                      ? "bg-accent/10 font-semibold text-accent-soft"
+                                      : "text-ink-body hover:bg-elevated hover:text-heading"
+                                  }`}
+                                >
+                                  <span>{preset.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
 
                     <div className="border-t border-line pt-4">
                       <h2 className="mb-2 text-xs font-semibold text-heading">
@@ -3377,6 +3526,7 @@ export function JournalWorkspace() {
                     </section>
                   </aside>
                 </div>
+                </>
               )}
             </div>
           )}
