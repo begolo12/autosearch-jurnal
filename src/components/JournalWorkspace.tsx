@@ -1889,14 +1889,13 @@ export function JournalWorkspace() {
                 <button
                   type="button"
                   onClick={() => openGuide("")}
-                  className={`inline-flex h-full items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors ${
+                  className={`inline-flex h-full items-center whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors ${
                     activeTab === "guide"
                       ? "border-accent font-semibold text-heading"
                       : "border-transparent font-medium text-ink-secondary hover:text-heading"
                   }`}
                 >
-                  <HelpCircle aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-                  <span>Panduan</span>
+                  Panduan
                 </button>
               </nav>
             </div>
@@ -3135,28 +3134,22 @@ export function JournalWorkspace() {
                     )}
                   </div>
 
-                  {/* Column 3: Desktop Right Sticky Companion Panel (xl+) */}
+                  {/* Column 3: Desktop Right Sticky Companion Rail (xl+) */}
                   <aside
                     aria-label="Asisten riset dan kamus istilah"
-                    className="hidden space-y-4 xl:sticky xl:top-[120px] xl:block"
+                    className="hidden divide-y divide-line border-l border-line pl-6 xl:sticky xl:top-[120px] xl:block"
                   >
-                    {/* Card 1: AI Summary Companion */}
-                    <section className="rounded-xl border border-line bg-surface p-4">
+                    {/* Section 1: Search Summary */}
+                    <section className="pb-5">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <BookOpen
-                            aria-hidden="true"
-                            className="h-4 w-4 text-accent-soft"
-                          />
-                          <h2 className="text-sm font-semibold text-heading">
-                            Ringkasan Hasil AI
-                          </h2>
-                        </div>
+                        <h2 className="text-xs font-semibold text-heading">
+                          Ringkasan hasil
+                        </h2>
                         {searchBrief && (
                           <button
                             type="button"
                             onClick={() => setSearchBrief(null)}
-                            aria-label="Tutup ringkasan AI"
+                            aria-label="Tutup ringkasan"
                             className="rounded-md p-1 text-ink-muted hover:bg-elevated hover:text-heading"
                           >
                             <X className="h-3.5 w-3.5" />
@@ -3165,11 +3158,10 @@ export function JournalWorkspace() {
                       </div>
 
                       {!searchBrief ? (
-                        <div className="mt-2">
+                        <div className="mt-1.5">
                           <p className="text-[13px] leading-relaxed text-ink-secondary">
-                            Minta AI membaca hasil teratas untuk melihat pola
-                            temuan dan rekomendasi artikel terbaik untuk
-                            dibaca duluan.
+                            Ringkas pola temuan dan urutan artikel utama dari
+                            pencarian ini.
                           </p>
                           <button
                             type="button"
@@ -3177,22 +3169,20 @@ export function JournalWorkspace() {
                               loadingBrief || searchResult.papers.length === 0
                             }
                             onClick={() => void handleGenerateBrief()}
-                            className="btn-tactile mt-3 inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                            className="btn-tactile mt-3 inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
                           >
-                            {loadingBrief ? (
+                            {loadingBrief && (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <BookOpen className="h-3.5 w-3.5" />
                             )}
                             <span>
                               {loadingBrief
-                                ? "Sedang menyusun ringkasan..."
-                                : "Buat Ringkasan AI"}
+                                ? "Menyusun ringkasan..."
+                                : "Buat Ringkasan"}
                             </span>
                           </button>
                         </div>
                       ) : (
-                        <div className="mt-3 max-h-[42vh] space-y-3 overflow-y-auto pr-1 text-[13px]">
+                        <div className="mt-2.5 max-h-[42vh] space-y-3 overflow-y-auto pr-1 text-[13px]">
                           <p className="leading-relaxed text-ink-strong">
                             <FootnoteLinkedText
                               text={searchBrief.overview}
@@ -3219,29 +3209,29 @@ export function JournalWorkspace() {
                             </ul>
                           )}
 
-                          <div className="space-y-2 pt-1 text-xs">
-                            <div className="rounded-lg bg-elevated/70 p-2.5">
-                              <span className="block font-semibold text-accent-soft">
-                                Metode Populer
+                          <div className="space-y-2 border-t border-line pt-2.5 text-xs">
+                            <div>
+                              <span className="block font-semibold text-heading">
+                                Metode populer
                               </span>
-                              <p className="mt-0.5 text-ink-body">
+                              <p className="mt-0.5 text-ink-secondary">
                                 {searchBrief.dominantMethods}
                               </p>
                             </div>
-                            <div className="rounded-lg bg-elevated/70 p-2.5">
-                              <span className="block font-semibold text-accent-soft">
-                                Saran Baca Pertama
+                            <div>
+                              <span className="block font-semibold text-heading">
+                                Saran baca pertama
                               </span>
-                              <p className="mt-0.5 text-ink-body">
+                              <p className="mt-0.5 text-ink-secondary">
                                 {searchBrief.topRecommendation}
                               </p>
                             </div>
                           </div>
 
                           {searchBrief.suggestedQueries.length > 0 && (
-                            <div className="space-y-1.5 pt-1">
+                            <div className="space-y-1.5 border-t border-line pt-2.5">
                               <span className="block text-[11px] font-semibold text-ink-secondary">
-                                Coba cari topik terkait:
+                                Topik terkait:
                               </span>
                               <div className="flex flex-wrap gap-1.5">
                                 {searchBrief.suggestedQueries.map((sq, idx) => (
@@ -3249,7 +3239,7 @@ export function JournalWorkspace() {
                                     key={idx}
                                     type="button"
                                     onClick={() => void runSearch(sq.query)}
-                                    className="rounded-lg border border-line-strong bg-elevated/70 px-2.5 py-1 text-left text-[11px] font-medium text-ink-strong hover:border-line-hover hover:text-heading"
+                                    className="rounded-md border border-line-strong bg-surface px-2 py-1 text-left text-[11px] font-medium text-ink-strong hover:border-line-hover hover:text-heading"
                                   >
                                     {sq.label}
                                   </button>
@@ -3261,19 +3251,13 @@ export function JournalWorkspace() {
                       )}
                     </section>
 
-                    {/* Card 2: Quick Article Comparison Companion */}
+                    {/* Section 2: Quick Article Comparison */}
                     {searchResult.papers.length >= 2 && (
-                      <section className="rounded-xl border border-line bg-surface p-4">
+                      <section className="py-5">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <Table2
-                              aria-hidden="true"
-                              className="h-4 w-4 text-accent-soft"
-                            />
-                            <h2 className="text-sm font-semibold text-heading">
-                              Bandingkan Artikel
-                            </h2>
-                          </div>
+                          <h2 className="text-xs font-semibold text-heading">
+                            Bandingkan artikel
+                          </h2>
                           {selectedMatrixList.length > 0 && (
                             <span className="tabular-nums text-xs font-semibold text-accent-soft">
                               {selectedMatrixList.length} dipilih
@@ -3281,8 +3265,8 @@ export function JournalWorkspace() {
                           )}
                         </div>
                         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary">
-                          Pilih 2 sampai 5 artikel dari hasil untuk dibuatkan
-                          tabel perbandingan metode dan hasil secara otomatis.
+                          Pilih 2 sampai 5 artikel untuk menyusun tabel
+                          perbandingan metode dan hasil.
                         </p>
                         <div className="mt-3 flex flex-col gap-2">
                           <button
@@ -3297,10 +3281,9 @@ export function JournalWorkspace() {
                               }
                               setSelectedPapersMap(nextMap);
                             }}
-                            className="btn-tactile inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-canvas px-3 text-xs font-semibold text-ink-strong hover:bg-elevated hover:text-heading"
+                            className="btn-tactile inline-flex min-h-[36px] w-full items-center justify-center rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:bg-elevated hover:text-heading"
                           >
-                            <Table2 className="h-3.5 w-3.5 text-accent-soft" />
-                            <span>Pilih 5 Artikel Teratas</span>
+                            Pilih 5 Teratas
                           </button>
 
                           {selectedMatrixList.length >= 2 && (
@@ -3308,12 +3291,10 @@ export function JournalWorkspace() {
                               type="button"
                               disabled={buildingMatrix}
                               onClick={() => void handleBuildMatrix()}
-                              className="btn-tactile inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                              className="btn-tactile inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
                             >
-                              {buildingMatrix ? (
+                              {buildingMatrix && (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Table2 className="h-3.5 w-3.5" />
                               )}
                               <span>
                                 {buildingMatrix
@@ -3326,17 +3307,11 @@ export function JournalWorkspace() {
                       </section>
                     )}
 
-                    {/* Card 3: Quick Plain-Indonesian Glossary */}
-                    <section className="rounded-xl border border-line bg-surface p-4">
-                      <div className="flex items-center gap-2">
-                        <HelpCircle
-                          aria-hidden="true"
-                          className="h-4 w-4 text-accent-soft"
-                        />
-                        <h2 className="text-sm font-semibold text-heading">
-                          Bingung Istilahnya?
-                        </h2>
-                      </div>
+                    {/* Section 3: Compact Plain-Indonesian Glossary */}
+                    <section className="pt-5">
+                      <h2 className="text-xs font-semibold text-heading">
+                        Kamus singkat
+                      </h2>
                       <dl className="mt-2.5 space-y-2.5 text-xs">
                         {QUICK_GLOSSARY_ITEMS.map((item) => (
                           <div key={item.id}>
@@ -3358,9 +3333,9 @@ export function JournalWorkspace() {
                       <button
                         type="button"
                         onClick={() => openGuide("")}
-                        className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-line-strong bg-canvas py-2 text-xs font-semibold text-accent-soft hover:border-accent"
+                        className="mt-3 text-xs font-semibold text-accent-soft hover:underline"
                       >
-                        Buka Panduan &amp; Kamus Lengkap
+                        Lihat semua istilah di Panduan
                       </button>
                     </section>
                   </aside>
@@ -3804,37 +3779,47 @@ export function JournalWorkspace() {
               )}
               </div>
 
-              {/* Right Sticky Guide Panel for Saved Papers (xl+) */}
-              <aside className="hidden space-y-4 xl:sticky xl:top-[80px] xl:block">
-                <div className="rounded-xl border border-line bg-surface p-4 text-xs">
-                  <div className="flex items-center gap-2">
-                    <HelpCircle aria-hidden="true" className="h-4 w-4 text-accent-soft" />
-                    <h3 className="text-sm font-semibold text-heading">
-                      Tips Mengelola Koleksi
-                    </h3>
+              {/* Right Sticky Guide Rail for Saved Papers (xl+) */}
+              <aside className="hidden border-l border-line pl-6 text-xs xl:sticky xl:top-[80px] xl:block">
+                <h3 className="text-xs font-semibold text-heading">
+                  Catatan pengelolaan
+                </h3>
+                <dl className="mt-3 space-y-3 leading-relaxed text-ink-secondary">
+                  <div>
+                    <dt className="font-semibold text-heading">
+                      Impor .bib / .ris
+                    </dt>
+                    <dd className="mt-0.5">
+                      Memindahkan koleksi bacaan dari Zotero atau Mendeley ke
+                      SmartSari.
+                    </dd>
                   </div>
-                  <ul className="mt-2.5 space-y-2 leading-relaxed text-ink-secondary">
-                    <li>
-                      <strong className="font-semibold text-heading">Impor .bib / .ris:</strong>{" "}
-                      Membawa daftar bacaan dari aplikasi Zotero atau Mendeley ke SmartSari.
-                    </li>
-                    <li>
-                      <strong className="font-semibold text-heading">Rapikan Daftar Pustaka:</strong>{" "}
-                      Mengecek penulis, tahun, dan kode DOI yang masih kosong sebelum diunduh ke Word.
-                    </li>
-                    <li>
-                      <strong className="font-semibold text-heading">Bandingkan AI:</strong>{" "}
-                      Merangkum hingga 5 artikel menjadi satu tabel perbandingan untuk bahan Bab 2.
-                    </li>
-                  </ul>
-                  <button
-                    type="button"
-                    onClick={() => openGuide("BibTeX")}
-                    className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-line-strong bg-canvas py-2 text-xs font-semibold text-accent-soft hover:border-accent"
-                  >
-                    Pelajari di Kamus Istilah
-                  </button>
-                </div>
+                  <div>
+                    <dt className="font-semibold text-heading">
+                      Rapikan Daftar Pustaka
+                    </dt>
+                    <dd className="mt-0.5">
+                      Mengecek data penulis, tahun, dan DOI yang masih kosong
+                      sebelum diunduh ke Word.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-heading">
+                      Bandingkan
+                    </dt>
+                    <dd className="mt-0.5">
+                      Menyusun hingga 5 artikel menjadi satu tabel perbandingan
+                      metode dan hasil.
+                    </dd>
+                  </div>
+                </dl>
+                <button
+                  type="button"
+                  onClick={() => openGuide("BibTeX")}
+                  className="mt-3 text-xs font-semibold text-accent-soft hover:underline"
+                >
+                  Buka kamus istilah
+                </button>
               </aside>
             </section>
           )}
