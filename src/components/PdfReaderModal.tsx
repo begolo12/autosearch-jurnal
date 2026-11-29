@@ -21,6 +21,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { FormattedPdfTextView } from "@/components/FormattedPdfTextView";
 import { InAppPdfCanvasViewer } from "@/components/InAppPdfCanvasViewer";
 import { FootnoteLinkedText } from "@/lib/footnote-links";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
@@ -1153,48 +1154,11 @@ export function PdfReaderModal({
                     </div>
                   </div>
                 ) : extractedPdfText ? (
-                  <div className="flex-1 overflow-y-auto bg-canvas">
-                    <article className="mx-auto w-full max-w-[68ch] px-4 py-5 sm:px-6">
-                      <header className="mb-5 border-b border-line pb-4">
-                        <h3 className="text-lg font-semibold leading-snug text-heading">
-                          {paper.title}
-                        </h3>
-                        {(paper.authors.length > 0 || paper.venue || paper.year) && (
-                          <p className="mt-1.5 text-xs text-ink-secondary">
-                            {[
-                              paper.authors.length > 0
-                                ? paper.authors.slice(0, 4).join(", ") +
-                                  (paper.authors.length > 4 ? " dkk." : "")
-                                : null,
-                              paper.venue,
-                              paper.year ? String(paper.year) : null,
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </p>
-                        )}
-                      </header>
-                      <div
-                        className={`space-y-3.5 text-ink-strong ${
-                          readerFontSize === "sm"
-                            ? "text-[14px] leading-[1.7]"
-                            : readerFontSize === "lg"
-                              ? "text-[17px] leading-[1.8]"
-                              : "text-[15px] leading-[1.75]"
-                        }`}
-                      >
-                        {extractedPdfText
-                          .split(/\n{2,}/)
-                          .map((para) => para.trim())
-                          .filter(Boolean)
-                          .map((para, idx) => (
-                            <p key={idx} className="whitespace-pre-line">
-                              {para}
-                            </p>
-                          ))}
-                      </div>
-                    </article>
-                  </div>
+                  <FormattedPdfTextView
+                    rawText={extractedPdfText}
+                    paper={paper}
+                    fontSize={readerFontSize}
+                  />
                 ) : (
                   <div className="flex-1 overflow-y-auto bg-canvas">
                     <div className="mx-auto w-full max-w-[68ch] space-y-5 px-4 py-5 sm:px-6">
