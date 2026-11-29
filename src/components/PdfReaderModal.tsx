@@ -210,10 +210,12 @@ export function PdfReaderModal({
 }: PdfReaderModalProps) {
   useBodyScrollLock(true);
   const hasPdf = Boolean(paper.pdfUrl || paper.localPdfUrl);
+  const hasReadableText = Boolean(paper.textApiUrl);
+  const hasDocumentView = hasPdf || hasReadableText;
   const isIndonesianPaper = isLikelyIndonesian(paper);
   const [desktopView, setDesktopView] = useState<DesktopView>(
     initialDesktopView ??
-      (initialTranslate ? "split" : hasPdf ? "split" : "pdf")
+      (initialTranslate ? "split" : hasDocumentView ? "split" : "pdf")
   );
   const [mobileTab, setMobileTab] = useState<MobileTab>(
     initialMobileTab ?? (initialTranslate ? "translate" : "pdf")
@@ -233,7 +235,9 @@ export function PdfReaderModal({
   const [downloadingDocx, setDownloadingDocx] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-  const [pdfViewMode, setPdfViewMode] = useState<"pdf" | "text">("pdf");
+  const [pdfViewMode, setPdfViewMode] = useState<"pdf" | "text">(() =>
+    hasPdf ? "pdf" : hasReadableText ? "text" : "pdf"
+  );
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null);
   const [pdfCacheLabel, setPdfCacheLabel] = useState<string | null>(null);
@@ -356,7 +360,7 @@ export function PdfReaderModal({
               doi: paper.doi,
               abstract: paper.abstract,
               pdfUrl: paper.pdfUrl,
-              customText: paper.customText ?? undefined,
+              customText: paper.customText ?? extractedPdfText ?? undefined,
             },
             messages: nextMessages,
           }),
@@ -388,7 +392,7 @@ export function PdfReaderModal({
         notifyQuotaUpdated();
       }
     },
-    [chatLoading, chatMessages, paper]
+    [chatLoading, chatMessages, paper, extractedPdfText]
   );
 
   const runTranslate = useCallback(async () => {
@@ -407,7 +411,7 @@ export function PdfReaderModal({
           doi: paper.doi,
           abstract: paper.abstract,
           pdfUrl: paper.pdfUrl,
-          customText: paper.customText ?? undefined,
+          customText: paper.customText ?? extractedPdfText ?? undefined,
           language: paper.language,
           scope: "full",
         }),
@@ -436,7 +440,7 @@ export function PdfReaderModal({
       setTranslating(false);
       notifyQuotaUpdated();
     }
-  }, [paper]);
+  }, [paper, extractedPdfText]);
 
   useEffect(() => {
     let active = true;
@@ -476,7 +480,7 @@ export function PdfReaderModal({
           doi: paper.doi,
           abstract: paper.abstract,
           pdfUrl: paper.pdfUrl,
-          customText: paper.customText ?? undefined,
+          customText: paper.customText ?? extractedPdfText ?? undefined,
           language: paper.language,
           scope: "full",
         }),
@@ -518,15 +522,16 @@ export function PdfReaderModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKey);
     };
-  }, [initialTranslate, onClose, paper]);
+  }, [initialTranslate, onClose, paper, extractedPdfText]);
 
   const pdfProxyUrl =
     paper.pdfUrl && !paper.localPdfUrl
       ? `/api/pdf/view?url=${encodeURIComponent(paper.pdfUrl)}&title=${encodeURIComponent(paper.title)}${paper.doi ? `&doi=${encodeURIComponent(paper.doi)}` : ""}${pdfRetryNonce > 0 ? "&refresh=1" : ""}`
       : null;
 
-  const pdfTextUrl =
-    paper.pdfUrl && !paper.localPdfUrl
+  const pdfTextUrl = paper.textApiUrl
+    ? paper.textApiUrl
+    : paper.pdfUrl && !paper.localPdfUrl
       ? `/api/pdf/text?url=${encodeURIComponent(paper.pdfUrl)}${paper.doi ? `&doi=${encodeURIComponent(paper.doi)}` : ""}${pdfRetryNonce > 0 ? "&refresh=1" : ""}`
       : null;
 
@@ -1063,38 +1068,40 @@ export function PdfReaderModal({
             className="hidden"
             onChange={(e) => void handleLocalPdfSelect(e)}
           />
-          {(pdfProxyUrl || paper.localPdfUrl || pdfData) ? (
+          {(pdfProxyUrl || paper.localPdfUrl || pdfData || hasReadableText) ? (
             <div className="relative flex h-full w-full flex-col">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2 text-xs text-ink-secondary">
                 <div className="flex items-center gap-2">
-                  <div
-                    className="inline-flex items-center rounded-md border border-line-strong bg-canvas p-0.5 text-[11px]"
-                    role="group"
-                    aria-label="Mode tampilan dokumen"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setPdfViewMode("pdf")}
-                      className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                        pdfViewMode === "pdf"
-                          ? "bg-accent text-white"
-                          : "text-ink-secondary hover:text-heading"
-                      }`}
+                  {(hasPdf || pdfData) && (
+                    <div
+                      className="inline-flex items-center rounded-md border border-line-strong bg-canvas p-0.5 text-[11px]"
+                      role="group"
+                      aria-label="Mode tampilan dokumen"
                     >
-                      Tampilan PDF
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPdfViewMode("text")}
-                      className={`rounded px-2 py-0.5 font-medium transition-colors ${
-                        pdfViewMode === "text"
-                          ? "bg-accent text-white"
-                          : "text-ink-secondary hover:text-heading"
-                      }`}
-                    >
-                      Mode Teks
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => setPdfViewMode("pdf")}
+                        className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                          pdfViewMode === "pdf"
+                            ? "bg-accent text-white"
+                            : "text-ink-secondary hover:text-heading"
+                        }`}
+                      >
+                        Tampilan PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPdfViewMode("text")}
+                        className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                          pdfViewMode === "text"
+                            ? "bg-accent text-white"
+                            : "text-ink-secondary hover:text-heading"
+                        }`}
+                      >
+                        Mode Teks
+                      </button>
+                    </div>
+                  )}
                   {(pdfViewMode === "text" || Boolean(pdfLoadError)) && (
                     <div
                       className="inline-flex items-center rounded-md border border-line-strong bg-canvas p-0.5 text-[11px]"

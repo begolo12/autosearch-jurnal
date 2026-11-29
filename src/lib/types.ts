@@ -59,8 +59,9 @@ export interface JournalPaper {
   language?: string | null;
   journalMetrics?: JournalMetrics;
   contentType?: SearchContentType;
-  bookKind?: "book" | "book-chapter" | null;
+  bookKind?: "book" | "book-chapter" | "novel" | null;
   publisher?: string | null;
+  textApiUrl?: string | null;
   customText?: string | null;
   localPdfUrl?: string | null;
 }

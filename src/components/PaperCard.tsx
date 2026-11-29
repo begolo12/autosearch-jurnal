@@ -338,6 +338,8 @@ export function PaperCard({
   };
 
   const isBook = paper.contentType === "book";
+  const isNovel = paper.bookKind === "novel";
+  const hasReadableFile = Boolean(paper.pdfUrl || paper.textApiUrl);
   const tier = paper.journalMetrics?.primaryTier;
   const tierLabel = paper.journalMetrics?.tierLabel || null;
   const safety = evaluateJournalSafety(paper);
@@ -367,7 +369,13 @@ export function PaperCard({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
         {isBook ? (
           <span className="inline-flex items-center rounded-md border border-accent/25 bg-accent/12 px-2 py-0.5 text-[12px] font-semibold text-accent-soft">
-            {paper.bookKind === "book-chapter" ? "Bab Buku" : "Buku E-Book"}
+            {isNovel
+              ? hasReadableFile
+                ? "Novel Gratis"
+                : "Novel"
+              : paper.bookKind === "book-chapter"
+                ? "Bab Buku"
+                : "Buku E-Book"}
           </span>
         ) : tierLabel ? (
           <button
@@ -395,12 +403,23 @@ export function PaperCard({
           >
             PDF Gratis
           </span>
+        ) : paper.textApiUrl ? (
+          <span
+            title="Naskah lengkap domain publik tersedia gratis untuk dibaca langsung di SmartSari"
+            className="font-medium text-ok-soft"
+          >
+            Baca Gratis
+          </span>
         ) : (
           <span
-            title="File PDF penuh berbayar di penerbit, namun ringkasannya bisa dibaca dan diterjemahkan"
+            title={
+              isBook
+                ? "Buku berhak cipta resmi — lihat info atau muat berkas pribadi Anda di pembaca"
+                : "File PDF penuh berbayar di penerbit, namun ringkasannya bisa dibaca dan diterjemahkan"
+            }
             className="text-ink-muted"
           >
-            Hanya Ringkasan
+            {isBook ? "Info Buku" : "Hanya Ringkasan"}
           </span>
         )}
 
@@ -650,14 +669,16 @@ export function PaperCard({
 
       {/* Layer 4: Clean 4-Action Bar + Progressive Disclosure Overflow */}
       <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        {paper.pdfUrl ? (
+        {hasReadableFile ? (
           <button
             type="button"
             onClick={() => onOpenReader(paper, false)}
             className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
             <BookOpenText className="h-3.5 w-3.5" />
-            <span>{isBook ? "Baca Buku" : "Baca Artikel"}</span>
+            <span>
+              {isNovel ? "Baca Novel" : isBook ? "Baca Buku" : "Baca Artikel"}
+            </span>
           </button>
         ) : (
           <button
@@ -666,7 +687,7 @@ export function PaperCard({
             className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
             <BookOpenText className="h-3.5 w-3.5" />
-            <span>{isBook ? "Baca Ringkasan" : "Baca Abstrak"}</span>
+            <span>{isBook ? "Lihat Info Buku" : "Baca Abstrak"}</span>
           </button>
         )}
 

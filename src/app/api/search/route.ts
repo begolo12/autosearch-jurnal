@@ -102,7 +102,7 @@ function buildSearchCacheKey(params: {
   page: number;
 }): string {
   const canonical = JSON.stringify({
-    v: 5,
+    v: 6,
     type: params.contentType,
     q: params.query.toLowerCase().replace(/\s+/g, " ").trim(),
     sources: [...params.sources].sort(),

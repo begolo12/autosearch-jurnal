@@ -897,7 +897,7 @@ export function JournalWorkspace() {
         TIER_PRESETS.find((p) => p.id === effectivePresetId) ?? TIER_PRESETS[0];
 
       const searchCacheKey = JSON.stringify({
-        v: 5,
+        v: 6,
         type: effectiveContentType,
         q: q.toLowerCase().replace(/\s+/g, " "),
         sources: [...effectiveSources].sort(),
@@ -2327,17 +2327,17 @@ export function JournalWorkspace() {
               <div>
                 <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.025em] text-heading sm:text-[32px]">
                   {contentType === "book"
-                    ? "Cari buku & e-book gratis lebih cepat"
+                    ? "Cari buku, e-book & novel terbuka"
                     : "Cari jurnal ilmiah lebih cepat & mudah"}
                 </h1>
                 <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-ink-secondary">
                   {contentType === "book"
-                    ? "Temukan e-book akademik dan buku ajar akses terbuka (PDF gratis), baca langsung di dalam SmartSari, terjemahkan, dan simpan catatan penting."
+                    ? "Temukan buku ajar, e-book akademik, hingga novel domain publik gratis yang bisa dibaca langsung di SmartSari, diterjemahkan, dan dicatat poin pentingnya."
                     : "Temukan artikel ilmiah internasional maupun nasional, baca terjemahan bahasa Indonesia, pahami poin pentingnya lebih cepat, dan buat daftar pustaka otomatis."}
                 </p>
               </div>
 
-              {/* Pre-search Content Type Switcher: Jurnal vs Buku */}
+              {/* Pre-search Content Type Switcher: Jurnal vs Buku & Novel */}
               <div
                 role="group"
                 aria-label="Pilih jenis bacaan sebelum mencari"
@@ -2365,7 +2365,7 @@ export function JournalWorkspace() {
                   }`}
                 >
                   <BookOpen aria-hidden="true" className="h-4 w-4" />
-                  <span>Buku &amp; E-Book</span>
+                  <span>Buku &amp; Novel</span>
                 </button>
               </div>
 
@@ -2384,7 +2384,7 @@ export function JournalWorkspace() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={
                     contentType === "book"
-                      ? "Cari judul buku, topik, atau penulis..."
+                      ? "Cari judul buku, novel, topik, atau penulis..."
                       : "Cari topik, judul, atau DOI..."
                   }
                   className="search-pill-input min-w-0 flex-1 bg-transparent text-base text-heading placeholder:text-ink-muted"

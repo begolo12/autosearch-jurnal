@@ -49,8 +49,59 @@ interface OpenAlexBookWork {
   }>;
 }
 
+interface ArchiveGutenbergDoc {
+  identifier?: string;
+  title?: string | string[];
+  creator?: string | string[];
+  year?: string | number;
+  language?: string | string[];
+  description?: string | string[];
+  downloads?: number;
+}
+
+interface WikisourceSearchItem {
+  title?: string;
+  pageid?: number;
+  snippet?: string;
+}
+
+interface OpenLibraryDoc {
+  key?: string;
+  title?: string;
+  author_name?: string[];
+  first_publish_year?: number;
+  publisher?: string[];
+  ebook_access?: string;
+  ia?: string[];
+  language?: string[];
+  subject?: string[];
+  first_sentence?: string[];
+}
+
+const NOVEL_SUBJECT_PATTERN =
+  /\b(fiction|novel|romance|comedy|humor|mystery|detective|fantasy|horror|thriller|adventure|sastra|cerita|stories|literature|drama|young adult|juvenile)\b/i;
+
+const INDONESIAN_TRADE_PUBLISHERS =
+  /\b(gagasmedia|gramedia|bentang|mizan|republika|bukune|transmedia|agromedia|noura|falcon|bhuana ilmu populer|bip|diva press|laksana|mediakita|pustaka utama)\b/i;
+
 function normalizeTitle(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function toStringValue(val: string | string[] | undefined): string {
+  if (!val) return "";
+  return Array.isArray(val) ? val.join(" ") : String(val);
+}
+
+function stripHtmlTags(raw: string): string {
+  return raw
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function normalizeBookWork(work: OpenAlexBookWork): JournalPaper | null {
@@ -141,6 +192,197 @@ async function fetchOpenAlexBookType(
     .filter((item): item is JournalPaper => Boolean(item));
 }
 
+async function fetchGutenbergNovels(
+  query: string,
+  page: number
+): Promise<JournalPaper[]> {
+  const q = `(${query}) AND collection:gutenberg AND mediatype:texts`;
+  const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,creator,year,language,description,downloads&sort[]=downloads+desc&rows=12&page=${page}&output=json`;
+  const res = await fetch(url, {
+    headers: REQUEST_HEADERS,
+    signal: AbortSignal.timeout(6500),
+  });
+  if (!res.ok) throw new Error(`Gutenberg IA HTTP ${res.status}`);
+  const data = (await res.json()) as {
+    response?: { docs?: ArchiveGutenbergDoc[] };
+  };
+
+  const items: JournalPaper[] = [];
+  for (const doc of data.response?.docs ?? []) {
+    const id = doc.identifier?.trim();
+    const title = toStringValue(doc.title).trim();
+    if (!id || !title) continue;
+
+    const authors = Array.isArray(doc.creator)
+      ? doc.creator.map((c) => c.trim()).filter(Boolean)
+      : doc.creator
+        ? [doc.creator.trim()]
+        : [];
+    const parsedYear = doc.year ? Number(doc.year) : NaN;
+    const year = Number.isInteger(parsedYear) && parsedYear >= 1400 && parsedYear <= 2100 ? parsedYear : null;
+    const rawDesc = stripHtmlTags(toStringValue(doc.description));
+    const abstract =
+      rawDesc.length >= 25
+        ? rawDesc.slice(0, 600)
+        : "Novel domain publik dari koleksi Project Gutenberg yang dapat dibaca langsung secara gratis di SmartSari.";
+    const langRaw = toStringValue(doc.language).toLowerCase();
+    const language = langRaw.includes("ind") ? "ID" : "EN";
+
+    items.push({
+      paperKey: `gutenberg:${id}`,
+      title,
+      authors,
+      year,
+      venue: "Project Gutenberg (Domain Publik)",
+      publisher: "Project Gutenberg (Domain Publik)",
+      source: "openalex",
+      abstract,
+      pdfUrl: null,
+      textApiUrl: `/api/book/text?provider=gutenberg&id=${encodeURIComponent(id)}`,
+      landingUrl: `https://archive.org/details/${encodeURIComponent(id)}`,
+      doi: null,
+      citations: null,
+      openAccess: true,
+      language,
+      contentType: "book",
+      bookKind: "novel",
+    });
+  }
+  return items;
+}
+
+async function fetchWikisourceNovels(query: string): Promise<JournalPaper[]> {
+  const url = `https://id.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srnamespace=0&srlimit=6&format=json`;
+  const res = await fetch(url, {
+    headers: REQUEST_HEADERS,
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`Wikisource HTTP ${res.status}`);
+  const data = (await res.json()) as {
+    query?: { search?: WikisourceSearchItem[] };
+  };
+
+  const seenRoots = new Set<string>();
+  const items: JournalPaper[] = [];
+  for (const hit of data.query?.search ?? []) {
+    const rawTitle = (hit.title || "").trim();
+    if (!rawTitle) continue;
+    const rootTitle = rawTitle.includes("/") ? rawTitle.split("/")[0].trim() : rawTitle;
+    const rootKey = normalizeTitle(rootTitle);
+    if (seenRoots.has(rootKey)) continue;
+    seenRoots.add(rootKey);
+
+    const snippet = stripHtmlTags(hit.snippet || "");
+    const abstract =
+      snippet.length >= 20
+        ? `${snippet} (Karya sastra domain publik Indonesia yang dapat dibaca langsung di SmartSari.)`
+        : "Karya sastra domain publik Indonesia dari Wikisource yang dapat dibaca langsung secara gratis di SmartSari.";
+
+    items.push({
+      paperKey: `wikisource:${rootKey}`,
+      title: rootTitle,
+      authors: [],
+      year: null,
+      venue: "Wikisource Indonesia (Domain Publik)",
+      publisher: "Wikisource Indonesia (Domain Publik)",
+      source: "openalex",
+      abstract,
+      pdfUrl: null,
+      textApiUrl: `/api/book/text?provider=wikisource&title=${encodeURIComponent(rootTitle)}`,
+      landingUrl: `https://id.wikisource.org/wiki/${encodeURIComponent(rootTitle.replace(/ /g, "_"))}`,
+      doi: null,
+      citations: null,
+      openAccess: true,
+      language: "ID",
+      contentType: "book",
+      bookKind: "novel",
+    });
+  }
+  return items;
+}
+
+async function fetchOpenLibraryBooks(
+  query: string,
+  page: number
+): Promise<JournalPaper[]> {
+  const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=10&page=${page}&fields=key,title,author_name,first_publish_year,publisher,ebook_access,ia,language,subject,first_sentence`;
+  const res = await fetch(url, {
+    headers: REQUEST_HEADERS,
+    signal: AbortSignal.timeout(6500),
+  });
+  if (!res.ok) throw new Error(`OpenLibrary HTTP ${res.status}`);
+  const data = (await res.json()) as { docs?: OpenLibraryDoc[] };
+
+  const items: JournalPaper[] = [];
+  for (const doc of data.docs ?? []) {
+    const title = (doc.title || "").trim();
+    const olKey = (doc.key || "").trim();
+    if (!title || !olKey) continue;
+
+    const authors = (doc.author_name ?? []).slice(0, 4);
+    const publisher = doc.publisher?.[0] || "Open Library";
+    const year = doc.first_publish_year ?? null;
+    const subjects = (doc.subject ?? []).slice(0, 6);
+    const subjectStr = subjects.join(", ");
+    const isPublic = doc.ebook_access === "public" && Boolean(doc.ia?.[0]);
+    const isNovel =
+      NOVEL_SUBJECT_PATTERN.test(subjectStr) ||
+      INDONESIAN_TRADE_PUBLISHERS.test(publisher) ||
+      INDONESIAN_TRADE_PUBLISHERS.test((doc.publisher ?? []).join(" "));
+
+    const firstSentence = doc.first_sentence?.[0]?.trim();
+    const metaParts: string[] = [];
+    if (firstSentence) metaParts.push(firstSentence);
+    if (authors.length > 0 || publisher || year) {
+      metaParts.push(
+        `Karya ${authors.length > 0 ? `oleh ${authors.join(", ")}` : ""}${publisher ? `, diterbitkan oleh ${publisher}` : ""}${year ? ` (${year})` : ""}.`.replace(
+          /\s+,/g,
+          ","
+        )
+      );
+    }
+    if (subjects.length > 0) {
+      metaParts.push(`Kategori: ${subjects.slice(0, 4).join(", ")}.`);
+    }
+    if (!isPublic) {
+      metaParts.push(
+        "Buku berhak cipta resmi — lihat info lengkap di Open Library atau muat berkas pribadi Anda di pembaca SmartSari."
+      );
+    }
+
+    const langs = (doc.language ?? []).map((l) => l.toLowerCase());
+    const language = langs.includes("ind")
+      ? "ID"
+      : langs.includes("eng")
+        ? "EN"
+        : null;
+
+    items.push({
+      paperKey: `openlibrary:${olKey.replace(/^\/works\//, "")}`,
+      title,
+      authors,
+      year,
+      venue: publisher,
+      publisher,
+      source: "openalex",
+      abstract: metaParts.join(" "),
+      pdfUrl: null,
+      textApiUrl:
+        isPublic && doc.ia?.[0]
+          ? `/api/book/text?provider=ia&id=${encodeURIComponent(doc.ia[0])}`
+          : null,
+      landingUrl: `https://openlibrary.org${olKey}`,
+      doi: null,
+      citations: null,
+      openAccess: isPublic,
+      language,
+      contentType: "book",
+      bookKind: isNovel ? "novel" : "book",
+    });
+  }
+  return items;
+}
+
 export async function searchOpenAccessBooks(params: {
   query: string;
   pdfOnly?: boolean;
@@ -152,10 +394,17 @@ export async function searchOpenAccessBooks(params: {
   const page = Math.min(5, Math.max(1, params.page ?? 1));
   const sort = params.sort ?? "relevance";
 
-  const settled = await Promise.allSettled([
-    fetchOpenAlexBookType(query, "book", 24, page, params.yearFrom),
-    fetchOpenAlexBookType(query, "book-chapter", 16, page, params.yearFrom),
-  ]);
+  const tasks: Array<Promise<JournalPaper[]>> = [
+    fetchOpenAlexBookType(query, "book", 20, page, params.yearFrom),
+    fetchOpenAlexBookType(query, "book-chapter", 12, page, params.yearFrom),
+    fetchGutenbergNovels(query, page),
+    fetchOpenLibraryBooks(query, page),
+  ];
+  if (page === 1) {
+    tasks.push(fetchWikisourceNovels(query));
+  }
+
+  const settled = await Promise.allSettled(tasks);
 
   let anyOk = false;
   const rawBooks: JournalPaper[] = [];
@@ -164,7 +413,7 @@ export async function searchOpenAccessBooks(params: {
       anyOk = true;
       rawBooks.push(...res.value);
     } else {
-      console.warn("[SmartSari] OpenAlex book search error:", res.reason);
+      console.warn("[SmartSari] Book/Novel source error:", res.reason);
     }
   }
 
@@ -184,11 +433,15 @@ export async function searchOpenAccessBooks(params: {
       deduped.set(existingKey, {
         ...prev,
         bookKind:
-          prev.bookKind === "book" || book.bookKind === "book"
-            ? "book"
-            : "book-chapter",
+          prev.bookKind === "novel" || book.bookKind === "novel"
+            ? "novel"
+            : prev.bookKind === "book" || book.bookKind === "book"
+              ? "book"
+              : "book-chapter",
         pdfUrl: prev.pdfUrl || book.pdfUrl,
+        textApiUrl: prev.textApiUrl || book.textApiUrl,
         landingUrl: prev.landingUrl || book.landingUrl,
+        openAccess: prev.openAccess || book.openAccess,
         abstract:
           (prev.abstract?.length ?? 0) >= (book.abstract?.length ?? 0)
             ? prev.abstract
@@ -203,39 +456,46 @@ export async function searchOpenAccessBooks(params: {
   }
 
   let papers = Array.from(deduped.values()).filter(
-    (b) => Boolean(b.pdfUrl) || (b.abstract?.trim().length ?? 0) >= 30
+    (b) =>
+      Boolean(b.pdfUrl) ||
+      Boolean(b.textApiUrl) ||
+      (b.abstract?.trim().length ?? 0) >= 25
   );
 
   if (params.pdfOnly) {
-    papers = papers.filter((b) => Boolean(b.pdfUrl));
+    papers = papers.filter((b) => Boolean(b.pdfUrl || b.textApiUrl));
   }
   if (params.yearFrom) {
     papers = papers.filter((b) => (b.year ?? 0) >= params.yearFrom!);
   }
 
   const relMap = new Map<string, ReturnType<typeof computeQueryRelevance>>();
+  const qNorm = normalizeTitle(query);
   for (const b of papers) {
     relMap.set(b.paperKey, computeQueryRelevance(b, query));
   }
 
   papers.sort((a, b) => {
-    const aHasPdf = a.pdfUrl ? 1 : 0;
-    const bHasPdf = b.pdfUrl ? 1 : 0;
-    const aIsFullBook = a.bookKind === "book" ? 1 : 0;
-    const bIsFullBook = b.bookKind === "book" ? 1 : 0;
+    const aReadable = a.pdfUrl || a.textApiUrl ? 1 : 0;
+    const bReadable = b.pdfUrl || b.textApiUrl ? 1 : 0;
+    const aExactTitle = normalizeTitle(a.title).includes(qNorm) ? 1 : 0;
+    const bExactTitle = normalizeTitle(b.title).includes(qNorm) ? 1 : 0;
+    const aIsChapter = a.bookKind === "book-chapter" ? 1 : 0;
+    const bIsChapter = b.bookKind === "book-chapter" ? 1 : 0;
 
     if (sort === "newest") {
       if ((b.year ?? 0) !== (a.year ?? 0)) return (b.year ?? 0) - (a.year ?? 0);
-      if (bHasPdf !== aHasPdf) return bHasPdf - aHasPdf;
+      if (bReadable !== aReadable) return bReadable - aReadable;
     } else if (sort === "citations" || sort === "impact") {
       if ((b.citations ?? 0) !== (a.citations ?? 0)) {
         return (b.citations ?? 0) - (a.citations ?? 0);
       }
-      if (bHasPdf !== aHasPdf) return bHasPdf - aHasPdf;
+      if (bReadable !== aReadable) return bReadable - aReadable;
     } else {
-      // Relevance: prioritize direct PDF + full books + query relevance + citations
-      if (bHasPdf !== aHasPdf) return bHasPdf - aHasPdf;
-      if (bIsFullBook !== aIsFullBook) return bIsFullBook - aIsFullBook;
+      // Strong exact-title match wins first (e.g. "kambing jantan", "sitti nurbaya", "sherlock holmes")
+      if (bExactTitle !== aExactTitle) return bExactTitle - aExactTitle;
+      if (bReadable !== aReadable) return bReadable - aReadable;
+      if (aIsChapter !== bIsChapter) return aIsChapter - bIsChapter;
       const relA = relMap.get(a.paperKey)?.score ?? 0;
       const relB = relMap.get(b.paperKey)?.score ?? 0;
       if (relB !== relA) return relB - relA;
