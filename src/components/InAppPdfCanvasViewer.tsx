@@ -184,7 +184,7 @@ export function InAppPdfCanvasViewer({
     if (!el) return;
 
     const updateWidth = () => {
-      const w = el.clientWidth;
+      const w = Math.min(el.clientWidth, window.innerWidth);
       if (w > 0) setContainerWidth(w);
     };
     updateWidth();
@@ -283,7 +283,7 @@ export function InAppPdfCanvasViewer({
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col bg-canvas"
+      className="flex min-h-0 min-w-0 w-full flex-1 flex-col bg-canvas"
       aria-label={`Penampil PDF ${title}`}
     >
       {/* Compact Sticky Control Bar */}
@@ -335,7 +335,7 @@ export function InAppPdfCanvasViewer({
       {/* Scrollable PDF Canvas Pages */}
       <div
         ref={scrollContainerRef}
-        className={`flex-1 overflow-y-auto bg-canvas/80 px-3 py-4 ${
+        className={`min-w-0 w-full flex-1 overflow-y-auto bg-canvas/80 px-3 py-4 ${
           zoom > 1 ? "overflow-x-auto" : "overflow-x-hidden"
         }`}
       >
