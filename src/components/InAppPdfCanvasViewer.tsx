@@ -188,11 +188,15 @@ export function InAppPdfCanvasViewer({
       if (w > 0) setContainerWidth(w);
     };
     updateWidth();
+    const rafId = window.requestAnimationFrame(updateWidth);
 
     const ro = new ResizeObserver(updateWidth);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, [pdfDoc, loading]);
 
   useEffect(() => {
     let active = true;

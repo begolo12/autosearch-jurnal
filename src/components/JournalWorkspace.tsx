@@ -893,6 +893,7 @@ export function JournalWorkspace() {
         TIER_PRESETS.find((p) => p.id === effectivePresetId) ?? TIER_PRESETS[0];
 
       const searchCacheKey = JSON.stringify({
+        v: 5,
         q: q.toLowerCase().replace(/\s+/g, " "),
         sources: [...effectiveSources].sort(),
         preset: effectivePresetId,

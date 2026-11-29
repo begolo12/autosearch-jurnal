@@ -1,4 +1,4 @@
-const CACHE_NAME = "smartsari-shell-v9";
+const CACHE_NAME = "smartsari-shell-v10";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -66,6 +66,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname === "/pdf.worker.min.mjs") return;
 
   if (request.mode === "navigate" || url.pathname.startsWith("/_next/")) {
     const fetchReq =
