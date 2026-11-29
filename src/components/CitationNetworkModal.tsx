@@ -129,7 +129,7 @@ export function CitationNetworkModal({
         })
         .catch(() => {
           if (active)
-            setError("Gangguan koneksi saat memuat jejaring OpenAlex.");
+            setError("Gangguan koneksi saat memuat peta artikel terkait.");
         })
         .finally(() => {
           if (active) setLoading(false);
@@ -368,7 +368,7 @@ export function CitationNetworkModal({
           {loading ? (
             <div className="flex flex-col items-center justify-center py-14 text-xs text-ink-secondary">
               <Loader2 className="mb-2 h-6 w-6 animate-spin text-accent-soft" />
-              Memetakan sitasi, referensi, dan jurnal terkait dari OpenAlex...
+              Memetakan artikel pengutip, referensi, dan bacaan terkait...
             </div>
           ) : error ? (
             <div className="rounded-xl border border-danger/35 bg-danger/10 p-4 text-center text-xs text-danger-soft">
@@ -490,11 +490,11 @@ export function CitationNetworkModal({
                     <div className="flex items-center gap-3">
                       <span className="inline-flex items-center gap-1">
                         <span className="h-2.5 w-2.5 rounded-full bg-accent" />
-                        Q1 / SINTA 1
+                        Peringkat Terbaik
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <span className="h-2.5 w-2.5 rounded-full bg-accent-soft" />
-                        Q2 / SINTA 2
+                        Peringkat Sangat Baik
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <span className="h-2.5 w-2.5 rounded-full bg-ink-faint" />
@@ -525,7 +525,7 @@ export function CitationNetworkModal({
 
               {tabPapers.length === 0 ? (
                 <div className="rounded-xl border border-line bg-canvas p-6 text-center text-xs text-ink-secondary">
-                  Belum ada data {activeTab === "citing" ? "sitasi" : activeTab === "references" ? "referensi" : "jurnal terkait"} untuk artikel ini di OpenAlex.
+                  Belum ada data {activeTab === "citing" ? "pengutip" : activeTab === "references" ? "referensi" : "bacaan terkait"} yang tercatat untuk artikel ini.
                 </div>
               ) : filteredTabPapers.length === 0 ? (
                 <div className="rounded-xl border border-line bg-canvas p-6 text-center text-xs text-ink-secondary">

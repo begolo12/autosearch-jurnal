@@ -12,16 +12,16 @@ const sourceSans3 = Source_Sans_3({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://smartsari.my.id"),
-  title: "SmartSari by AirEvo | Pencarian Jurnal Terfilter & Akurat",
+  title: "SmartSari by AirEvo | Cari Jurnal, Buku & Novel Terbuka",
   description:
-    "SmartSari by AirEvo: platform pencarian jurnal ilmiah Q1 hingga Q4 & SINTA 1 hingga 6, matriks literatur AI, pembacaan PDF, terjemahan Indonesia, dan ekspor Word (.docx).",
+    "SmartSari by AirEvo: cari artikel ilmiah, buku ajar, dan novel terbuka, baca langsung dalam bahasa Indonesia, pahami poin pentingnya, dan rapikan daftar pustaka.",
   creator: "AirEvo",
   publisher: "AirEvo",
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "SmartSari | Pencarian Jurnal Terfilter & Akurat",
+    title: "SmartSari | Cari Jurnal, Buku & Novel Terbuka",
     description:
-      "Cari jurnal Q1 hingga Q4 & SINTA 1 hingga 6, susun matriks literatur AI, tanya isi PDF, terjemahkan ke Bahasa Indonesia, dan ekspor ke Word, BibTeX, atau RIS.",
+      "Cari artikel ilmiah, buku ajar, dan novel terbuka, baca langsung dalam bahasa Indonesia, pahami poin pentingnya, dan ekspor ke Word.",
     url: "https://smartsari.my.id",
     siteName: "SmartSari",
     locale: "id_ID",
@@ -37,9 +37,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "SmartSari | Pencarian Jurnal Terfilter & Akurat",
+    title: "SmartSari | Cari Jurnal, Buku & Novel Terbuka",
     description:
-      "Pencarian jurnal ilmiah Q1 hingga Q4 & SINTA 1 hingga 6 dengan asisten riset AI dan ekspor Word.",
+      "Cari artikel ilmiah, buku ajar, dan novel terbuka, baca langsung dalam bahasa Indonesia, dan ekspor ke Word.",
     images: ["/icons/icon-512.png"],
   },
   appleWebApp: {

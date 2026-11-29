@@ -115,12 +115,12 @@ const TIER_PRESETS: Array<{
   tiers: JournalTier[];
 }> = [
   { id: "all", label: "Semua Jurnal", tiers: [...TIER_PRIORITY_ORDER] },
-  { id: "q1", label: "Terbaik (Q1)", tiers: ["Q1"] },
-  { id: "q1_q2", label: "Sangat Baik (Q1-Q2)", tiers: ["Q1", "Q2"] },
-  { id: "q1_q4", label: "Internasional (Q1-Q4)", tiers: ["Q1", "Q2", "Q3", "Q4"] },
+  { id: "q1", label: "Internasional Terbaik", tiers: ["Q1"] },
+  { id: "q1_q2", label: "Internasional Pilihan", tiers: ["Q1", "Q2"] },
+  { id: "q1_q4", label: "Semua Internasional", tiers: ["Q1", "Q2", "Q3", "Q4"] },
   {
     id: "sinta",
-    label: "Nasional (SINTA 1-6)",
+    label: "Jurnal Indonesia",
     tiers: ["SINTA1", "SINTA2", "SINTA3", "SINTA4", "SINTA5", "SINTA6"],
   },
 ];
@@ -154,7 +154,7 @@ const RANK_SECTION_META: Record<
 const STARTER_SUGGESTIONS = [
   {
     query: "machine learning healthcare",
-    label: "AI di layanan kesehatan",
+    label: "Kesehatan dan layanan medis",
     desc: "Diagnosis pasien, rekam medis digital, dan prediksi risiko penyakit.",
   },
   {
@@ -171,6 +171,29 @@ const STARTER_SUGGESTIONS = [
     query: "psikologi pendidikan mahasiswa",
     label: "Motivasi belajar mahasiswa",
     desc: "Semangat belajar, kesehatan mental, dan prestasi di kampus.",
+  },
+];
+
+const BOOK_STARTER_SUGGESTIONS = [
+  {
+    query: "sitti nurbaya",
+    label: "Sitti Nurbaya",
+    desc: "Novel klasik Indonesia karya Marah Rusli yang bisa dibaca gratis.",
+  },
+  {
+    query: "sherlock holmes",
+    label: "Sherlock Holmes",
+    desc: "Kisah detektif klasik karya Arthur Conan Doyle dalam bahasa asli & terjemahan.",
+  },
+  {
+    query: "ekonomi digital",
+    label: "Ekonomi digital",
+    desc: "Buku ajar dan referensi ekonomi digital akses terbuka.",
+  },
+  {
+    query: "manajemen bisnis",
+    label: "Manajemen bisnis",
+    desc: "Buku panduan dan bahan ajar manajemen dari penerbit kampus.",
   },
 ];
 
@@ -974,7 +997,7 @@ export function JournalWorkspace() {
           if (!servedFromCache) {
             setSearchError(data.error || "Pencarian gagal dijalankan.");
           } else {
-            setSearchSyncBadge("Menampilkan data tersimpan (offline)");
+            setSearchSyncBadge("Menampilkan data tersimpan");
           }
           return;
         }
@@ -1037,7 +1060,7 @@ export function JournalWorkspace() {
         if (!servedFromCache) {
           setSearchError("Tidak dapat terhubung ke server pencarian.");
         } else {
-          setSearchSyncBadge("Menampilkan data tersimpan (offline)");
+          setSearchSyncBadge("Menampilkan data tersimpan");
         }
       } finally {
         setSearching(false);
@@ -1506,7 +1529,7 @@ export function JournalWorkspace() {
         triggerBlobDownload(cached.blob, `${safeName}.pdf`);
         setNotice({
           type: "success",
-          message: `PDF "${paper.title.slice(0, 48)}..." diunduh dari cache lokal.`,
+          message: `PDF "${paper.title.slice(0, 48)}..." berhasil diunduh dari simpanan perangkat.`,
         });
         return;
       }
@@ -1528,7 +1551,7 @@ export function JournalWorkspace() {
           type: "error",
           message:
             err.error ||
-            "Berkas PDF belum tersedia di cache server. Anda dapat membuka tautan sumber langsung.",
+            "Berkas PDF belum tersedia secara otomatis. Anda dapat membuka tautan sumber langsung.",
           actionUrl: err.fallbackUrl || paper.landingUrl || paper.pdfUrl,
           actionLabel: "Buka di Tab Baru",
         });
@@ -2080,8 +2103,8 @@ export function JournalWorkspace() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={
                     contentType === "book"
-                      ? "Cari judul buku, topik, atau penulis..."
-                      : "Cari topik, judul, atau DOI..."
+                      ? "Cari judul buku, novel, atau nama penulis..."
+                      : "Cari topik, judul artikel, atau nama penulis..."
                   }
                   className="input-bare min-w-0 flex-1 bg-transparent text-sm text-heading placeholder:text-ink-muted"
                 />
@@ -2279,7 +2302,7 @@ export function JournalWorkspace() {
             <div className="mb-4 flex items-center gap-2 rounded-xl border border-warn/35 bg-warn/10 px-4 py-2 text-xs text-warn-soft">
               <WifiOff className="h-3.5 w-3.5 shrink-0" />
               <span>
-                Anda sedang offline, menampilkan data tersimpan dari perangkat ini.
+                Koneksi terputus, menampilkan data yang tersimpan di perangkat ini.
               </span>
             </div>
           )}
@@ -2327,12 +2350,12 @@ export function JournalWorkspace() {
               <div>
                 <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.025em] text-heading sm:text-[32px]">
                   {contentType === "book"
-                    ? "Cari buku, e-book & novel terbuka"
+                    ? "Cari buku dan novel gratis lebih mudah"
                     : "Cari jurnal ilmiah lebih cepat & mudah"}
                 </h1>
                 <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-ink-secondary">
                   {contentType === "book"
-                    ? "Temukan buku ajar, e-book akademik, hingga novel domain publik gratis yang bisa dibaca langsung di SmartSari, diterjemahkan, dan dicatat poin pentingnya."
+                    ? "Temukan buku ajar, referensi kampus, hingga novel klasik gratis yang bisa dibaca langsung di SmartSari, diterjemahkan, dan dicatat poin pentingnya."
                     : "Temukan artikel ilmiah internasional maupun nasional, baca terjemahan bahasa Indonesia, pahami poin pentingnya lebih cepat, dan buat daftar pustaka otomatis."}
                 </p>
               </div>
@@ -2384,19 +2407,12 @@ export function JournalWorkspace() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={
                     contentType === "book"
-                      ? "Cari judul buku, novel, topik, atau penulis..."
-                      : "Cari topik, judul, atau DOI..."
+                      ? "Cari judul buku, novel, atau nama penulis..."
+                      : "Cari topik, judul artikel, atau nama penulis..."
                   }
                   className="search-pill-input min-w-0 flex-1 bg-transparent text-base text-heading placeholder:text-ink-muted"
                 />
-                {/^((https?:\/\/)?(dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+/i.test(
-                  query.trim()
-                ) && (
-                  <span className="shrink-0 rounded border border-accent/35 bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent-soft">
-                    DOI
-                  </span>
-                )}
-                {query.trim().length > 0 ? (
+                {query.trim().length > 0 && (
                   <button
                     type="button"
                     aria-label="Bersihkan kata kunci"
@@ -2408,10 +2424,6 @@ export function JournalWorkspace() {
                   >
                     <X aria-hidden="true" className="h-4 w-4" />
                   </button>
-                ) : (
-                  <span className="hidden shrink-0 rounded border border-line bg-elevated px-1.5 py-0.5 text-[11px] font-medium text-ink-muted sm:inline-block">
-                    Ctrl+K
-                  </span>
                 )}
                 <button
                   type="submit"
@@ -2437,10 +2449,10 @@ export function JournalWorkspace() {
                         preset.id === "all"
                           ? "Semua"
                           : preset.id === "q1"
-                            ? "Q1"
+                            ? "Terbaik"
                             : preset.id === "q1_q2"
-                              ? "Q1-Q2"
-                              : "SINTA 1-6";
+                              ? "Pilihan"
+                              : "Indonesia";
                       return (
                         <button
                           key={preset.id}
@@ -2464,7 +2476,7 @@ export function JournalWorkspace() {
                   </>
                 ) : (
                   <span className="inline-flex min-h-[34px] shrink-0 items-center rounded-lg border border-accent/30 bg-accent/8 px-2.5 text-[13px] font-medium text-accent-soft">
-                    E-Book Akses Terbuka
+                    Buku &amp; Novel Gratis
                   </span>
                 )}
                 <button
@@ -2476,8 +2488,8 @@ export function JournalWorkspace() {
                       : "border-line bg-surface font-medium text-ink-secondary hover:border-line-hover hover:text-heading"
                   }`}
                 >
-                  <span className="sm:hidden">PDF Gratis</span>
-                  <span className="hidden sm:inline">Hanya yang ada PDF gratis</span>
+                  <span className="sm:hidden">Baca Gratis</span>
+                  <span className="hidden sm:inline">Bisa Dibaca Gratis</span>
                 </button>
               </div>
 
@@ -2488,7 +2500,7 @@ export function JournalWorkspace() {
                   onClick={() => openGuide("")}
                   className="font-semibold text-accent-soft hover:underline"
                 >
-                  Pelajari cara pakai &amp; arti istilah (Q1, SINTA, IF, DOI)
+                  Lihat panduan &amp; kamus istilah
                 </button>
               </p>
 
@@ -2546,7 +2558,10 @@ export function JournalWorkspace() {
                     Contoh topik
                   </h2>
                   <div className="grid gap-2.5 sm:grid-cols-2">
-                    {STARTER_SUGGESTIONS.map((item) => (
+                    {(contentType === "book"
+                      ? BOOK_STARTER_SUGGESTIONS
+                      : STARTER_SUGGESTIONS
+                    ).map((item) => (
                       <button
                         key={item.query}
                         type="button"
@@ -2582,7 +2597,9 @@ export function JournalWorkspace() {
                     <div className="mb-3 flex items-center gap-2 text-xs text-ink-secondary">
                       <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
                       <span>
-                        Mencari di perpustakaan ilmiah (OpenAlex, Europe PMC, dan Crossref)...
+                        {contentType === "book"
+                      ? "Mencari buku dan novel terbuka..."
+                      : "Mencari artikel ilmiah dari berbagai perpustakaan..."}
                       </span>
                     </div>
                     <div className="divide-y divide-line">
@@ -3986,7 +4003,7 @@ export function JournalWorkspace() {
                       Rapikan Daftar Pustaka
                     </dt>
                     <dd className="mt-0.5">
-                      Mengecek data penulis, tahun, dan DOI yang masih kosong
+                      Mengecek data penulis, tahun, dan tautan sumber yang masih kosong
                       sebelum diunduh ke Word.
                     </dd>
                   </div>

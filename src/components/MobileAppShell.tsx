@@ -512,7 +512,7 @@ export function MobileFilterSheet<TPreset extends string>({
                   }}
                   className="text-[11px] font-medium text-accent-soft hover:underline"
                 >
-                  Arti Q1 &amp; SINTA?
+                  Arti peringkat?
                 </button>
               )}
             </div>

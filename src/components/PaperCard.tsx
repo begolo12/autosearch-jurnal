@@ -375,7 +375,7 @@ export function PaperCard({
                 : "Novel"
               : paper.bookKind === "book-chapter"
                 ? "Bab Buku"
-                : "Buku E-Book"}
+                : "Buku"}
           </span>
         ) : tierLabel ? (
           <button
@@ -432,7 +432,7 @@ export function PaperCard({
                 title="Impact Factor (IF): skor pengaruh jurnal (makin besar makin sering dikutip). Klik untuk penjelasan."
                 className="underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-soft"
               >
-                Skor IF {paper.journalMetrics.impactFactor}
+                Pengaruh {paper.journalMetrics.impactFactor}
               </button>
             )}
             {paper.journalMetrics.hIndex > 0 && (
@@ -442,7 +442,7 @@ export function PaperCard({
                 title="H-index: ukuran konsistensi pengaruh jurnal. Klik untuk penjelasan."
                 className="underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-soft"
               >
-                H-index {paper.journalMetrics.hIndex}
+                Indeks {paper.journalMetrics.hIndex}
               </button>
             )}
           </span>
@@ -887,12 +887,12 @@ export function PaperCard({
               {copiedDoi ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-ok" />
-                  <span className="text-ok">DOI tersalin</span>
+                  <span className="text-ok">Tautan tersalin</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Salin Kode DOI</span>
+                  <span>Salin Tautan Artikel</span>
                 </>
               )}
             </button>
@@ -1041,7 +1041,7 @@ export function PaperCard({
                 onClick={() => onOpenGuide("APA")}
                 className="font-medium text-accent-soft hover:underline"
               >
-                Apa bedanya APA, IEEE, BibTeX?
+                Lihat penjelasan gaya kutipan
               </button>
             )}
           </div>

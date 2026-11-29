@@ -604,10 +604,10 @@ export function SettingsModal({
                     className="min-h-[38px] w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent-soft"
                   >
                     <option value="all">Semua Jurnal</option>
-                    <option value="q1">Terbaik (Q1)</option>
-                    <option value="q1_q2">Sangat Baik (Q1-Q2)</option>
-                    <option value="q1_q4">Internasional (Q1-Q4)</option>
-                    <option value="sinta">Nasional (SINTA 1-6)</option>
+                    <option value="q1">Internasional Terbaik</option>
+                    <option value="q1_q2">Internasional Pilihan</option>
+                    <option value="q1_q4">Semua Internasional</option>
+                    <option value="sinta">Jurnal Indonesia</option>
                   </select>
                 </label>
               </div>

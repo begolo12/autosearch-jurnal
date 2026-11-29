@@ -569,7 +569,7 @@ export function PdfReaderModal({
             const buf = await cached.blob.arrayBuffer();
             if (!active) return;
             setPdfData(buf);
-            setPdfCacheLabel("Tersimpan di cache perangkat");
+            setPdfCacheLabel("Tersimpan di perangkat");
             return;
           }
         }
@@ -585,7 +585,7 @@ export function PdfReaderModal({
           };
           setPdfLoadError(
             errJson.error ||
-              "Naskah PDF penuh belum tersedia di cache terbuka."
+              "Naskah lengkap belum tersedia secara terbuka."
           );
           return;
         }
@@ -606,12 +606,12 @@ export function PdfReaderModal({
         setPdfData(buf);
         setPdfCacheLabel(
           cacheHeader === "HIT"
-            ? "Dari cache SmartSari"
-            : "Tersimpan ke cache"
+            ? "Siap dibaca cepat"
+            : "Tersimpan untuk baca cepat"
         );
       } catch {
         if (active) {
-          setPdfLoadError("Naskah PDF penuh belum tersedia di cache terbuka.");
+          setPdfLoadError("Naskah lengkap belum tersedia secara terbuka.");
         }
       } finally {
         if (active) setPdfLoading(false);
@@ -666,7 +666,7 @@ export function PdfReaderModal({
         };
         if (!res.ok || !data.text) {
           setPdfTextError(
-            data.error || "Teks penuh PDF belum tersedia di cache terbuka."
+            data.error || "Teks lengkap belum tersedia secara terbuka."
           );
           return;
         }
@@ -677,7 +677,7 @@ export function PdfReaderModal({
         });
       } catch {
         if (active) {
-          setPdfTextError("Teks penuh PDF belum tersedia di cache terbuka.");
+          setPdfTextError("Teks lengkap belum tersedia secara terbuka.");
         }
       } finally {
         if (active) setPdfTextLoading(false);
@@ -1149,7 +1149,7 @@ export function PdfReaderModal({
                     <div className="w-full max-w-md space-y-4 rounded-xl border border-line bg-surface p-5">
                       <div className="flex items-center gap-2 text-xs font-medium text-accent-soft">
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Menyiapkan teks artikel dari cache SmartSari...</span>
+                        <span>Menyiapkan teks bacaan...</span>
                       </div>
                       <div className="space-y-2.5 border-t border-line pt-4">
                         <div className="h-4 w-4/5 animate-pulse motion-reduce:animate-none rounded bg-line" />
@@ -1171,8 +1171,8 @@ export function PdfReaderModal({
                     <div className="mx-auto w-full max-w-[68ch] space-y-5 px-4 py-5 sm:px-6">
                       <div className="rounded-xl border border-line bg-surface p-3.5">
                         <p className="text-xs leading-relaxed text-ink-secondary">
-                          Naskah PDF penuh belum tersedia di cache terbuka. Anda
-                          sedang membaca ringkasan artikel di dalam SmartSari.
+                          Naskah lengkap belum tersedia secara terbuka. Anda
+                          sedang membaca ringkasan di dalam SmartSari.
                         </p>
                         {localUploadError && (
                           <p className="mt-1.5 text-xs text-warn">
@@ -1187,7 +1187,7 @@ export function PdfReaderModal({
                               className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
                             >
                               <RefreshCw className="h-3.5 w-3.5" />
-                              Coba Simpan ke Cache
+                              Coba Muat Ulang
                             </button>
                           )}
                           <button
@@ -1285,7 +1285,7 @@ export function PdfReaderModal({
                   <div className="w-full max-w-md space-y-4 rounded-xl border border-line bg-surface p-5">
                     <div className="flex items-center gap-2 text-xs font-medium text-accent-soft">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Menyiapkan dokumen PDF ke cache SmartSari...</span>
+                      <span>Menyiapkan dokumen untuk dibaca...</span>
                     </div>
                     <div className="space-y-2.5 border-t border-line pt-4">
                       <div className="h-4 w-4/5 animate-pulse motion-reduce:animate-none rounded bg-line" />
@@ -1314,8 +1314,8 @@ export function PdfReaderModal({
                   <div className="mx-auto w-full max-w-[68ch] space-y-5 px-4 py-5 sm:px-6">
                     <div className="rounded-xl border border-line bg-surface p-3.5">
                       <p className="text-xs leading-relaxed text-ink-secondary">
-                        Naskah PDF penuh belum tersedia di cache terbuka. Anda
-                        sedang membaca ringkasan artikel di dalam SmartSari.
+                        Naskah lengkap belum tersedia secara terbuka. Anda
+                        sedang membaca ringkasan di dalam SmartSari.
                       </p>
                       {localUploadError && (
                         <p className="mt-1.5 text-xs text-warn">
@@ -1330,7 +1330,7 @@ export function PdfReaderModal({
                             className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
-                            Coba Simpan ke Cache
+                            Coba Muat Ulang
                           </button>
                         )}
                         <button
@@ -1429,8 +1429,8 @@ export function PdfReaderModal({
               <div className="mx-auto w-full max-w-[68ch] space-y-5 px-4 py-5 sm:px-6">
                 <div className="rounded-xl border border-line bg-surface p-3.5">
                   <p className="text-xs leading-relaxed text-ink-secondary">
-                    Naskah PDF penuh belum tersedia di cache terbuka. Anda sedang
-                    membaca ringkasan artikel di dalam SmartSari.
+                    Naskah lengkap belum tersedia secara terbuka. Anda sedang
+                    membaca ringkasan di dalam SmartSari.
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button
