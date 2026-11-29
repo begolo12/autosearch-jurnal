@@ -1,3 +1,4 @@
+import { clearClientPdfCache } from "@/lib/pdf-client-cache";
 import type {
   AuthUser,
   BookmarkRecord,
@@ -352,6 +353,7 @@ export function clearAllLocalCache(): number {
       window.localStorage.removeItem(k);
       cleared += 1;
     }
+    void clearClientPdfCache();
   } catch {
     // Ignore storage errors
   }

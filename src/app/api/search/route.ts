@@ -3,6 +3,7 @@ import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { after, NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { searchCache, searchHistory } from "@/db/schema";
+import { prewarmPdfCache } from "@/lib/pdf";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { aggregateJournalSearch } from "@/lib/search/aggregator";
 import { attachSessionCookie, resolveSessionContext } from "@/lib/session";
@@ -97,7 +98,7 @@ function buildSearchCacheKey(params: {
   page: number;
 }): string {
   const canonical = JSON.stringify({
-    v: 4,
+    v: 5,
     q: params.query.toLowerCase().replace(/\s+/g, " ").trim(),
     sources: [...params.sources].sort(),
     tiers: [...params.tiers].sort(),
@@ -240,6 +241,13 @@ export async function GET(request: NextRequest) {
           filters: filtersSummary,
           resultCount: payload.total,
         });
+        after(async () => {
+          try {
+            await prewarmPdfCache(payload.papers.slice(0, 3));
+          } catch {
+            // Silent background prewarm
+          }
+        });
       }
 
       const res = NextResponse.json(payload, {
@@ -298,6 +306,13 @@ export async function GET(request: NextRequest) {
       query,
       filters: filtersSummary,
       resultCount: result.total,
+    });
+    after(async () => {
+      try {
+        await prewarmPdfCache(result.papers.slice(0, 3));
+      } catch {
+        // Silent background prewarm
+      }
     });
   }
 

@@ -209,14 +209,14 @@ export function PaperCard({
         error?: string;
       };
       if (!res.ok || !data.takeaways) {
-        setTakeawaysErr(data.error || "Gagal meringkas poin penting AI.");
+        setTakeawaysErr(data.error || "Gagal meringkas poin penting.");
         return;
       }
       setTakeaways(data.takeaways);
       setCachedTakeaways(paper.paperKey, data.takeaways);
       setShowTakeaways(true);
     } catch {
-      setTakeawaysErr("Gagal menghubungi asisten AI.");
+      setTakeawaysErr("Gagal menghubungi layanan ringkasan.");
     } finally {
       setLoadingTakeaways(false);
       notifyQuotaUpdated();
@@ -580,7 +580,7 @@ export function PaperCard({
             <div className="animate-panel-open mt-3 rounded-xl border border-line-strong bg-surface p-3.5 text-[13px]">
               <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-line pb-2">
                 <span className="font-semibold text-heading">
-                  Poin Penting Artikel (AI)
+                  Poin Penting Artikel
                 </span>
                 <button
                   type="button"
@@ -652,16 +652,16 @@ export function PaperCard({
             className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
             <BookOpenText className="h-3.5 w-3.5" />
-            <span>Baca &amp; AI</span>
+            <span>Baca Artikel</span>
           </button>
         ) : (
           <button
             type="button"
-            onClick={() => onOpenReader(paper, true)}
+            onClick={() => onOpenReader(paper, false)}
             className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
-            <Languages className="h-3.5 w-3.5" />
-            <span>Terjemahkan &amp; AI</span>
+            <BookOpenText className="h-3.5 w-3.5" />
+            <span>Baca Abstrak</span>
           </button>
         )}
 

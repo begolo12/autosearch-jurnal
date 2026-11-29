@@ -190,9 +190,9 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
   },
   {
     id: "baca-dan-terjemahkan",
-    term: "Baca & Terjemahkan",
+    term: "Baca Artikel & Terjemahan",
     subtitle: "Pembaca dalam aplikasi",
-    aliases: ["baca & ai", "terjemahan", "tanya ai", "chat pdf", "intisari", "poin penting"],
+    aliases: ["baca artikel", "baca & ai", "terjemahan", "tanya jurnal", "chat pdf", "intisari", "poin penting"],
     category: "fitur",
     categoryLabel: "Alat di SmartSari",
     description:

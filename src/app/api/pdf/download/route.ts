@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAllowedSameOriginAssetRequest } from "@/lib/auth-security";
 import {
-  fetchPdfWithFallbacks,
+  fetchPdfWithFallbacksDetailed,
   PdfFetchError,
   sanitizeFilename,
 } from "@/lib/pdf";
 import { checkRateLimit } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
   if (!isAllowedSameOriginAssetRequest(request)) {
@@ -47,16 +49,18 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const buffer = await fetchPdfWithFallbacks(url, doi);
+    const result = await fetchPdfWithFallbacksDetailed(url, doi);
     const filename = sanitizeFilename(title, "pdf");
 
-    return new NextResponse(new Uint8Array(buffer), {
+    return new NextResponse(new Uint8Array(result.buffer), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${filename}"`,
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "private, max-age=3600",
+        "X-SmartSari-Cache": result.cacheHit ? "HIT" : "MISS",
+        "X-SmartSari-Source": result.sourceKind,
+        "Cache-Control": "private, max-age=86400",
       },
     });
   } catch (err) {
@@ -64,11 +68,13 @@ export async function GET(request: NextRequest) {
       const status =
         err.code === "INVALID_URL"
           ? 400
-          : err.code === "TOO_LARGE"
-            ? 413
-            : err.code === "NOT_A_PDF"
-              ? 422
-              : 502;
+          : err.code === "PUBLISHER_BLOCKED"
+            ? 403
+            : err.code === "TOO_LARGE"
+              ? 413
+              : err.code === "NOT_A_PDF"
+                ? 422
+                : 502;
       return NextResponse.json(
         {
           error: err.message,

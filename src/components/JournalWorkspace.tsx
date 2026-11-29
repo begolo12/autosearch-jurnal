@@ -99,6 +99,10 @@ import {
   type SearchSource,
   type SortOption,
 } from "@/lib/types";
+import {
+  getClientCachedPdf,
+  saveClientCachedPdf,
+} from "@/lib/pdf-client-cache";
 import { getSafeHttpUrl } from "@/lib/url";
 
 type ActiveTab = "search" | "bookmarks" | "conversions" | "history" | "guide";
@@ -1079,7 +1083,7 @@ export function JournalWorkspace() {
       if (!res.ok || !data.brief) {
         setNotice({
           type: "error",
-          message: data.error || "Gagal menyusun ringkasan AI.",
+          message: data.error || "Gagal menyusun ringkasan hasil.",
         });
         if (data.requireLogin) setShowAuthModal(true);
         return;
@@ -1089,7 +1093,7 @@ export function JournalWorkspace() {
     } catch {
       setNotice({
         type: "error",
-        message: "Gangguan koneksi saat memanggil asisten AI.",
+        message: "Gangguan koneksi saat menyusun ringkasan.",
       });
     } finally {
       setLoadingBrief(false);
@@ -1167,7 +1171,7 @@ export function JournalWorkspace() {
       if (!res.ok || !data.matrix) {
         setNotice({
           type: "error",
-          message: data.error || "Gagal menyusun Tabel Perbandingan AI.",
+          message: data.error || "Gagal menyusun tabel perbandingan.",
         });
         if (data.requireLogin) setShowAuthModal(true);
         return;
@@ -1476,11 +1480,28 @@ export function JournalWorkspace() {
   };
 
   const handleDownloadPdf = async (paper: JournalPaper) => {
-    if (!paper.pdfUrl) return;
+    if (!paper.pdfUrl && !paper.localPdfUrl) return;
     setDownloadingPdfKey(paper.paperKey);
     setNotice(null);
 
     try {
+      const cached = await getClientCachedPdf(paper.paperKey);
+      if (cached?.blob) {
+        const safeName =
+          paper.title
+            .replace(/[^\w\s-]/g, "")
+            .trim()
+            .replace(/\s+/g, "-")
+            .slice(0, 72) || "jurnal-akademik";
+        triggerBlobDownload(cached.blob, `${safeName}.pdf`);
+        setNotice({
+          type: "success",
+          message: `PDF "${paper.title.slice(0, 48)}..." diunduh dari cache lokal.`,
+        });
+        return;
+      }
+
+      if (!paper.pdfUrl) return;
       const params = new URLSearchParams({
         url: paper.pdfUrl,
         title: paper.title,
@@ -1497,7 +1518,7 @@ export function JournalWorkspace() {
           type: "error",
           message:
             err.error ||
-            "PDF tidak dapat diunduh otomatis karena pembatasan penerbit.",
+            "Berkas PDF belum tersedia di cache server. Anda dapat membuka tautan sumber langsung.",
           actionUrl: err.fallbackUrl || paper.landingUrl || paper.pdfUrl,
           actionLabel: "Buka di Tab Baru",
         });
@@ -1505,6 +1526,11 @@ export function JournalWorkspace() {
       }
 
       const blob = await res.blob();
+      void saveClientCachedPdf(paper.paperKey, {
+        pdfUrl: paper.pdfUrl,
+        blob,
+        sourceKind: res.headers.get("x-smartsari-source") || "cache",
+      });
       const filename = parseFilenameFromHeader(
         res.headers.get("content-disposition"),
         "jurnal.pdf"
@@ -1518,7 +1544,7 @@ export function JournalWorkspace() {
       setNotice({
         type: "error",
         message: "Koneksi gagal saat mengunduh PDF.",
-        actionUrl: paper.pdfUrl,
+        actionUrl: paper.pdfUrl ?? paper.landingUrl ?? undefined,
         actionLabel: "Buka Tautan Asli",
       });
     } finally {
@@ -1905,7 +1931,7 @@ export function JournalWorkspace() {
                 type="button"
                 disabled={uploadingPdf}
                 onClick={() => pdfUploadInputRef.current?.click()}
-                title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya AI, dan ekspor Word"
+                title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya isi artikel, dan ekspor Word"
                 className="btn-tactile inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
               >
                 {uploadingPdf ? (
@@ -2245,7 +2271,7 @@ export function JournalWorkspace() {
                 </h1>
                 <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-ink-secondary">
                   Temukan artikel ilmiah internasional maupun nasional, baca
-                  terjemahan bahasa Indonesia, pahami poin pentingnya dengan AI,
+                  terjemahan bahasa Indonesia, pahami poin pentingnya lebih cepat,
                   dan buat daftar pustaka otomatis.
                 </p>
               </div>
@@ -2827,7 +2853,7 @@ export function JournalWorkspace() {
                                 ? "Menyusun..."
                                 : searchBrief
                                   ? "Tutup Ringkasan"
-                                  : "Ringkasan AI"}
+                                  : "Ringkasan"}
                             </span>
                           </button>
                         )}
@@ -2928,13 +2954,13 @@ export function JournalWorkspace() {
                           <div className="flex items-center gap-2">
                             <BookOpen className="h-4 w-4 text-accent-soft" />
                             <span className="text-sm font-semibold text-heading">
-                              Ringkasan Hasil AI
+                              Ringkasan Hasil
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => setSearchBrief(null)}
-                            aria-label="Tutup ringkasan AI"
+                            aria-label="Tutup ringkasan hasil"
                             className="rounded-lg p-1 text-ink-secondary hover:bg-elevated hover:text-heading"
                           >
                             <X className="h-3.5 w-3.5" />
@@ -3559,7 +3585,7 @@ export function JournalWorkspace() {
                       ) : (
                         <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
                       )}
-                      <span>Bandingkan AI ({Math.min(5, filteredBookmarks.length)})</span>
+                      <span>Bandingkan ({Math.min(5, filteredBookmarks.length)})</span>
                     </button>
                   )}
 
@@ -4206,7 +4232,7 @@ export function JournalWorkspace() {
                   ? "Menyusun..."
                   : selectedMatrixList.length < 2
                     ? "Pilih min. 2"
-                    : "Buat Tabel Perbandingan AI"}
+                    : "Buat Tabel Perbandingan"}
               </span>
             </button>
             <button

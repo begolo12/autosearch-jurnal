@@ -364,7 +364,7 @@ export function SettingsModal({
                 <div className="flex items-center gap-2">
                   <Gauge className="h-4 w-4 text-accent-soft" />
                   <span className="text-xs font-semibold text-heading">
-                    Kuota AI Harian
+                    Kuota Analisis Harian
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -422,12 +422,12 @@ export function SettingsModal({
                   </div>
                 </>
               ) : (
-                <p className="text-xs text-ink-muted">Memuat status kuota AI…</p>
+                <p className="text-xs text-ink-muted">Memuat status kuota harian…</p>
               )}
 
               <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
-                Berlaku untuk terjemahan jurnal, tanya jawab PDF, poin penting
-                AI, ringkasan hasil, dan tabel perbandingan. Kuota terisi
+                Berlaku untuk terjemahan jurnal, tanya isi dokumen, poin penting,
+                ringkasan hasil, dan tabel perbandingan. Kuota terisi
                 kembali otomatis setiap hari.
               </p>
 
@@ -806,7 +806,7 @@ export function SettingsModal({
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
                   Dengan akun gratis SmartSari by AirEvo, Anda dapat mengubah kata
                   sandi, mencabut sesi perangkat lain, menyinkronkan proyek riset,
-                  serta memperoleh kuota AI{" "}
+                  serta memperoleh kuota harian{" "}
                   <strong className="text-heading">100×/hari</strong>.
                 </p>
               </div>

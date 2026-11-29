@@ -15,10 +15,13 @@ import {
   Loader2,
   Maximize2,
   MessageSquare,
+  RefreshCw,
   Send,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
+import { InAppPdfCanvasViewer } from "@/components/InAppPdfCanvasViewer";
 import { FootnoteLinkedText } from "@/lib/footnote-links";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import {
@@ -32,6 +35,10 @@ import {
   type HighlightTag,
   type PaperHighlight,
 } from "@/lib/local-cache";
+import {
+  getClientCachedPdf,
+  saveClientCachedPdf,
+} from "@/lib/pdf-client-cache";
 import type { JournalPaper, PaperChatMessage } from "@/lib/types";
 import { getSafeHttpUrl } from "@/lib/url";
 
@@ -180,6 +187,16 @@ function MarkdownView({
   );
 }
 
+const INDONESIAN_WORD_PATTERN =
+  /\b(dan|yang|terhadap|pada|untuk|dengan|dari|dalam|pengaruh|analisis|studi|dampak|pertumbuhan|pengembangan|usaha|ekonomi|pembelajaran|penelitian|menggunakan|berbasis|masyarakat|strategi|implementasi)\b/gi;
+
+function isLikelyIndonesian(paper: JournalPaper): boolean {
+  if (paper.language?.toUpperCase() === "ID") return true;
+  const sample = `${paper.title} ${paper.abstract ?? ""}`;
+  const matches = sample.match(INDONESIAN_WORD_PATTERN);
+  return (matches?.length ?? 0) >= 2;
+}
+
 export function PdfReaderModal({
   paper,
   initialTranslate = false,
@@ -192,13 +209,13 @@ export function PdfReaderModal({
 }: PdfReaderModalProps) {
   useBodyScrollLock(true);
   const hasPdf = Boolean(paper.pdfUrl || paper.localPdfUrl);
+  const isIndonesianPaper = isLikelyIndonesian(paper);
   const [desktopView, setDesktopView] = useState<DesktopView>(
     initialDesktopView ??
-      (initialTranslate ? "split" : hasPdf ? "split" : "translate")
+      (initialTranslate ? "split" : hasPdf ? "split" : "pdf")
   );
   const [mobileTab, setMobileTab] = useState<MobileTab>(
-    initialMobileTab ??
-      (initialTranslate || !hasPdf ? "translate" : "pdf")
+    initialMobileTab ?? (initialTranslate ? "translate" : "pdf")
   );
 
   useEffect(() => {
@@ -215,13 +232,20 @@ export function PdfReaderModal({
   const [downloadingDocx, setDownloadingDocx] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-  const [pdfLoading, setPdfLoading] = useState(
-    Boolean(paper.pdfUrl && !paper.localPdfUrl)
-  );
-  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(
-    paper.localPdfUrl ?? null
-  );
+  const [pdfViewMode, setPdfViewMode] = useState<"pdf" | "text">("pdf");
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null);
+  const [pdfCacheLabel, setPdfCacheLabel] = useState<string | null>(null);
   const [pdfLoadError, setPdfLoadError] = useState<string | null>(null);
+  const [pdfRetryNonce, setPdfRetryNonce] = useState(0);
+  const [localUploadError, setLocalUploadError] = useState<string | null>(null);
+  const localFileInputRef = useRef<HTMLInputElement>(null);
+
+  const [extractedPdfText, setExtractedPdfText] = useState<string | null>(
+    paper.customText?.trim() || null
+  );
+  const [pdfTextLoading, setPdfTextLoading] = useState(false);
+  const [pdfTextError, setPdfTextError] = useState<string | null>(null);
 
   const [chatMessages, setChatMessages] = useState<PaperChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
@@ -342,7 +366,7 @@ export function PdfReaderModal({
           error?: string;
         };
         if (!res.ok || !data.reply) {
-          setChatError(data.error || "Gagal mendapatkan jawaban AI.");
+          setChatError(data.error || "Gagal mendapatkan jawaban.");
           return;
         }
         const fullTextFlag = Boolean(data.usedFullText);
@@ -357,7 +381,7 @@ export function PdfReaderModal({
           usedFullText: fullTextFlag,
         });
       } catch {
-        setChatError("Gangguan koneksi saat menghubungi asisten AI.");
+        setChatError("Gangguan koneksi saat memproses pertanyaan.");
       } finally {
         setChatLoading(false);
         notifyQuotaUpdated();
@@ -497,20 +521,57 @@ export function PdfReaderModal({
 
   const pdfProxyUrl =
     paper.pdfUrl && !paper.localPdfUrl
-      ? `/api/pdf/view?url=${encodeURIComponent(paper.pdfUrl)}&title=${encodeURIComponent(paper.title)}${paper.doi ? `&doi=${encodeURIComponent(paper.doi)}` : ""}`
+      ? `/api/pdf/view?url=${encodeURIComponent(paper.pdfUrl)}&title=${encodeURIComponent(paper.title)}${paper.doi ? `&doi=${encodeURIComponent(paper.doi)}` : ""}${pdfRetryNonce > 0 ? "&refresh=1" : ""}`
+      : null;
+
+  const pdfTextUrl =
+    paper.pdfUrl && !paper.localPdfUrl
+      ? `/api/pdf/text?url=${encodeURIComponent(paper.pdfUrl)}${paper.doi ? `&doi=${encodeURIComponent(paper.doi)}` : ""}${pdfRetryNonce > 0 ? "&refresh=1" : ""}`
       : null;
 
   useEffect(() => {
-    if (paper.localPdfUrl) {
+    if (pdfViewMode !== "pdf" || pdfData || pdfLoadError) {
       return;
     }
-    if (!pdfProxyUrl) return;
-    let active = true;
-    let createdUrl: string | null = null;
+    if (!paper.localPdfUrl && !pdfProxyUrl) {
+      return;
+    }
 
-    fetch(pdfProxyUrl)
-      .then(async (res) => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setPdfLoading(true);
+    });
+
+    (async () => {
+      try {
+        if (paper.localPdfUrl) {
+          const res = await fetch(paper.localPdfUrl);
+          const buf = await res.arrayBuffer();
+          if (!active) return;
+          setPdfData(buf);
+          setPdfCacheLabel("Berkas lokal");
+          return;
+        }
+
+        if (pdfRetryNonce === 0) {
+          const cached = await getClientCachedPdf(paper.paperKey);
+          if (!active) return;
+          if (cached?.extractedText && !extractedPdfText) {
+            setExtractedPdfText(cached.extractedText);
+          }
+          if (cached?.blob) {
+            const buf = await cached.blob.arrayBuffer();
+            if (!active) return;
+            setPdfData(buf);
+            setPdfCacheLabel("Tersimpan di cache perangkat");
+            return;
+          }
+        }
+
+        if (!pdfProxyUrl) return;
+        const res = await fetch(pdfProxyUrl);
         if (!active) return;
+
         const ct = (res.headers.get("content-type") || "").toLowerCase();
         if (!res.ok || !ct.includes("application/pdf")) {
           const errJson = (await res.json().catch(() => ({}))) as {
@@ -518,31 +579,156 @@ export function PdfReaderModal({
           };
           setPdfLoadError(
             errJson.error ||
-              "Penerbit membatasi pratinjau PDF melalui server. Anda tetap bisa membuka PDF langsung di tab baru atau membaca terjemahan AI."
+              "Naskah PDF penuh belum tersedia di cache terbuka."
           );
           return;
         }
+
         const blob = await res.blob();
         if (!active) return;
-        createdUrl = URL.createObjectURL(blob);
-        setPdfBlobUrl(createdUrl);
-      })
-      .catch(() => {
+
+        const cacheHeader = res.headers.get("x-smartsari-cache");
+        const sourceHeader = res.headers.get("x-smartsari-source") || "cache";
+        void saveClientCachedPdf(paper.paperKey, {
+          pdfUrl: paper.pdfUrl,
+          blob,
+          sourceKind: sourceHeader,
+        });
+
+        const buf = await blob.arrayBuffer();
+        if (!active) return;
+        setPdfData(buf);
+        setPdfCacheLabel(
+          cacheHeader === "HIT"
+            ? "Dari cache SmartSari"
+            : "Tersimpan ke cache"
+        );
+      } catch {
         if (active) {
-          setPdfLoadError(
-            "Gagal memuat pratinjau PDF. Silakan buka PDF asli di tab baru."
-          );
+          setPdfLoadError("Naskah PDF penuh belum tersedia di cache terbuka.");
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setPdfLoading(false);
-      });
+      }
+    })();
 
     return () => {
       active = false;
-      if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
-  }, [pdfProxyUrl, paper.localPdfUrl]);
+  }, [
+    pdfProxyUrl,
+    paper.localPdfUrl,
+    paper.paperKey,
+    paper.pdfUrl,
+    pdfViewMode,
+    pdfData,
+    pdfLoadError,
+    pdfRetryNonce,
+    extractedPdfText,
+  ]);
+
+  useEffect(() => {
+    if (
+      !pdfTextUrl ||
+      pdfViewMode !== "text" ||
+      extractedPdfText ||
+      pdfTextError
+    ) {
+      return;
+    }
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setPdfTextLoading(true);
+    });
+
+    (async () => {
+      try {
+        if (pdfRetryNonce === 0) {
+          const cached = await getClientCachedPdf(paper.paperKey);
+          if (!active) return;
+          if (cached?.extractedText && cached.extractedText.trim().length >= 80) {
+            setExtractedPdfText(cached.extractedText);
+            return;
+          }
+        }
+
+        const res = await fetch(pdfTextUrl);
+        if (!active) return;
+        const data = (await res.json().catch(() => ({}))) as {
+          text?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.text) {
+          setPdfTextError(
+            data.error || "Teks penuh PDF belum tersedia di cache terbuka."
+          );
+          return;
+        }
+        setExtractedPdfText(data.text);
+        void saveClientCachedPdf(paper.paperKey, {
+          pdfUrl: paper.pdfUrl,
+          extractedText: data.text,
+        });
+      } catch {
+        if (active) {
+          setPdfTextError("Teks penuh PDF belum tersedia di cache terbuka.");
+        }
+      } finally {
+        if (active) setPdfTextLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [
+    pdfTextUrl,
+    pdfViewMode,
+    extractedPdfText,
+    pdfTextError,
+    paper.paperKey,
+    paper.pdfUrl,
+    pdfRetryNonce,
+  ]);
+
+  const handleRetryCache = () => {
+    setPdfLoadError(null);
+    setPdfTextError(null);
+    setLocalUploadError(null);
+    setPdfData(null);
+    setPdfRetryNonce((n) => n + 1);
+  };
+
+  const handleLocalPdfSelect = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setLocalUploadError(null);
+
+    try {
+      const buf = await file.arrayBuffer();
+      const magic = new TextDecoder("ascii").decode(new Uint8Array(buf.slice(0, 5)));
+      if (!magic.startsWith("%PDF-")) {
+        setLocalUploadError("Berkas yang dipilih bukan file PDF yang valid.");
+        return;
+      }
+
+      const blob = new Blob([buf], { type: "application/pdf" });
+      await saveClientCachedPdf(paper.paperKey, {
+        pdfUrl: paper.pdfUrl,
+        blob,
+        sourceKind: "local",
+      });
+      setPdfLoadError(null);
+      setPdfData(buf);
+      setPdfCacheLabel("Dimuat dari perangkat");
+      setPdfViewMode("pdf");
+    } catch {
+      setLocalUploadError("Gagal membaca berkas PDF dari perangkat.");
+    }
+  };
 
   const handleDocxClick = async () => {
     setDownloadingDocx(true);
@@ -801,24 +987,18 @@ export function PdfReaderModal({
       </header>
 
       {/* Mobile Tab Switcher */}
-      <div
-        className={`grid shrink-0 border-b border-line bg-surface lg:hidden ${
-          hasPdf ? "grid-cols-4" : "grid-cols-3"
-        }`}
-      >
-        {hasPdf && (
-          <button
-            type="button"
-            onClick={() => setMobileTab("pdf")}
-            className={`min-h-[44px] whitespace-nowrap border-b-2 px-1 text-xs font-semibold ${
-              mobileTab === "pdf"
-                ? "border-accent text-accent-soft"
-                : "border-transparent text-ink-secondary"
-            }`}
-          >
-            PDF Asli
-          </button>
-        )}
+      <div className="grid shrink-0 grid-cols-4 border-b border-line bg-surface lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileTab("pdf")}
+          className={`min-h-[44px] whitespace-nowrap border-b-2 px-1 text-xs font-semibold ${
+            mobileTab === "pdf"
+              ? "border-accent text-accent-soft"
+              : "border-transparent text-ink-secondary"
+          }`}
+        >
+          {hasPdf ? "Isi Artikel" : "Artikel"}
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -875,18 +1055,74 @@ export function PdfReaderModal({
               : ""
           }`}
         >
-          {(pdfProxyUrl || paper.localPdfUrl) ? (
+          <input
+            ref={localFileInputRef}
+            type="file"
+            accept="application/pdf"
+            className="hidden"
+            onChange={(e) => void handleLocalPdfSelect(e)}
+          />
+          {(pdfProxyUrl || paper.localPdfUrl || pdfData) ? (
             <div className="relative flex h-full w-full flex-col">
-              <div className="flex items-center justify-between border-b border-line bg-surface px-3 py-2 text-xs text-ink-secondary">
-                <span>
-                  {paper.localPdfUrl
-                    ? "PDF Unggahan Pribadi"
-                    : pdfLoading
-                      ? "Memuat PDF..."
-                      : pdfBlobUrl
-                        ? "Pratinjau PDF"
-                        : "Pratinjau terbatas"}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2 text-xs text-ink-secondary">
+                <div className="flex items-center gap-2">
+                  <div
+                    className="inline-flex items-center rounded-md border border-line-strong bg-canvas p-0.5 text-[11px]"
+                    role="group"
+                    aria-label="Mode tampilan dokumen"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPdfViewMode("pdf")}
+                      className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                        pdfViewMode === "pdf"
+                          ? "bg-accent text-white"
+                          : "text-ink-secondary hover:text-heading"
+                      }`}
+                    >
+                      Tampilan PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPdfViewMode("text")}
+                      className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                        pdfViewMode === "text"
+                          ? "bg-accent text-white"
+                          : "text-ink-secondary hover:text-heading"
+                      }`}
+                    >
+                      Mode Teks
+                    </button>
+                  </div>
+                  {(pdfViewMode === "text" || Boolean(pdfLoadError)) && (
+                    <div
+                      className="inline-flex items-center rounded-md border border-line-strong bg-canvas p-0.5 text-[11px]"
+                      role="group"
+                      aria-label="Ukuran huruf bacaan"
+                    >
+                      {(
+                        [
+                          { id: "sm", label: "A-" },
+                          { id: "md", label: "A" },
+                          { id: "lg", label: "A+" },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => changeFontSize(opt.id)}
+                          className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
+                            readerFontSize === opt.id
+                              ? "bg-accent text-white"
+                              : "text-ink-secondary hover:text-heading"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 {getSafeHttpUrl(paper.pdfUrl) && (
                   <a
                     href={getSafeHttpUrl(paper.pdfUrl)!}
@@ -894,16 +1130,191 @@ export function PdfReaderModal({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-accent-soft hover:underline"
                   >
-                    Buka sumber asli <ExternalLink className="h-3 w-3" />
+                    Sumber asli <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
               </div>
-              {pdfLoading ? (
+
+              {pdfViewMode === "text" ? (
+                pdfTextLoading ? (
+                  <div className="flex flex-1 flex-col items-center justify-center bg-canvas p-4 sm:p-6">
+                    <div className="w-full max-w-md space-y-4 rounded-xl border border-line bg-surface p-5">
+                      <div className="flex items-center gap-2 text-xs font-medium text-accent-soft">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Menyiapkan teks artikel dari cache SmartSari...</span>
+                      </div>
+                      <div className="space-y-2.5 border-t border-line pt-4">
+                        <div className="h-4 w-4/5 animate-pulse motion-reduce:animate-none rounded bg-line" />
+                        <div className="h-3 w-1/2 animate-pulse motion-reduce:animate-none rounded bg-elevated" />
+                        <div className="mt-4 h-24 w-full animate-pulse motion-reduce:animate-none rounded-lg bg-elevated" />
+                        <div className="h-3 w-full animate-pulse motion-reduce:animate-none rounded bg-line" />
+                        <div className="h-3 w-11/12 animate-pulse motion-reduce:animate-none rounded bg-line" />
+                      </div>
+                    </div>
+                  </div>
+                ) : extractedPdfText ? (
+                  <div className="flex-1 overflow-y-auto bg-canvas">
+                    <article className="mx-auto w-full max-w-[68ch] px-4 py-5 sm:px-6">
+                      <header className="mb-5 border-b border-line pb-4">
+                        <h3 className="text-lg font-semibold leading-snug text-heading">
+                          {paper.title}
+                        </h3>
+                        {(paper.authors.length > 0 || paper.venue || paper.year) && (
+                          <p className="mt-1.5 text-xs text-ink-secondary">
+                            {[
+                              paper.authors.length > 0
+                                ? paper.authors.slice(0, 4).join(", ") +
+                                  (paper.authors.length > 4 ? " dkk." : "")
+                                : null,
+                              paper.venue,
+                              paper.year ? String(paper.year) : null,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </p>
+                        )}
+                      </header>
+                      <div
+                        className={`space-y-3.5 text-ink-strong ${
+                          readerFontSize === "sm"
+                            ? "text-[14px] leading-[1.7]"
+                            : readerFontSize === "lg"
+                              ? "text-[17px] leading-[1.8]"
+                              : "text-[15px] leading-[1.75]"
+                        }`}
+                      >
+                        {extractedPdfText
+                          .split(/\n{2,}/)
+                          .map((para) => para.trim())
+                          .filter(Boolean)
+                          .map((para, idx) => (
+                            <p key={idx} className="whitespace-pre-line">
+                              {para}
+                            </p>
+                          ))}
+                      </div>
+                    </article>
+                  </div>
+                ) : (
+                  <div className="flex-1 overflow-y-auto bg-canvas">
+                    <div className="mx-auto w-full max-w-[68ch] space-y-5 px-4 py-5 sm:px-6">
+                      <div className="rounded-xl border border-line bg-surface p-3.5">
+                        <p className="text-xs leading-relaxed text-ink-secondary">
+                          Naskah PDF penuh belum tersedia di cache terbuka. Anda
+                          sedang membaca ringkasan artikel di dalam SmartSari.
+                        </p>
+                        {localUploadError && (
+                          <p className="mt-1.5 text-xs text-warn">
+                            {localUploadError}
+                          </p>
+                        )}
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {paper.pdfUrl && (
+                            <button
+                              type="button"
+                              onClick={handleRetryCache}
+                              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                            >
+                              <RefreshCw className="h-3.5 w-3.5" />
+                              Coba Simpan ke Cache
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => localFileInputRef.current?.click()}
+                            className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
+                          >
+                            <Upload className="h-3.5 w-3.5" />
+                            Muat PDF Lokal
+                          </button>
+                          {getSafeHttpUrl(paper.pdfUrl || paper.landingUrl) && (
+                            <a
+                              href={getSafeHttpUrl(paper.pdfUrl || paper.landingUrl)!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-canvas px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-heading"
+                            >
+                              Sumber Penerbit{" "}
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      <article className="space-y-3 border-t border-line pt-4">
+                        <h3 className="text-lg font-semibold leading-snug text-heading">
+                          {paper.title}
+                        </h3>
+                        {(paper.authors.length > 0 || paper.venue || paper.year) && (
+                          <p className="text-xs text-ink-secondary">
+                            {[
+                              paper.authors.length > 0
+                                ? paper.authors.slice(0, 4).join(", ") +
+                                  (paper.authors.length > 4 ? " dkk." : "")
+                                : null,
+                              paper.venue,
+                              paper.year ? String(paper.year) : null,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </p>
+                        )}
+                        <div className="pt-2">
+                          <h4 className="mb-1.5 text-xs font-semibold text-ink-secondary">
+                            Abstrak / Ringkasan Artikel
+                          </h4>
+                          <p
+                            className={`text-ink-strong ${
+                              readerFontSize === "sm"
+                                ? "text-[14px] leading-[1.7]"
+                                : readerFontSize === "lg"
+                                  ? "text-[17px] leading-[1.8]"
+                                  : "text-[15px] leading-[1.75]"
+                            }`}
+                          >
+                            {paper.abstract ||
+                              "Abstrak lengkap belum disediakan oleh penerbit. Silakan muat PDF lokal atau buka tautan sumber penerbit di atas."}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMobileTab("chat");
+                              setDesktopView("chat");
+                            }}
+                            className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
+                          >
+                            <MessageSquare className="h-3.5 w-3.5 text-accent-soft" />
+                            Tanya Isi Artikel
+                          </button>
+                          {!isIndonesianPaper && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMobileTab("translate");
+                                setDesktopView("translate");
+                                if (!translatedMarkdown && !translating) {
+                                  void runTranslate();
+                                }
+                              }}
+                              className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-accent/35 bg-accent/10 px-3.5 py-1.5 text-xs font-medium text-accent-soft hover:border-accent"
+                            >
+                              <Languages className="h-3.5 w-3.5" />
+                              Terjemahkan ke Indonesia
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    </div>
+                  </div>
+                )
+              ) : pdfLoading ? (
                 <div className="flex flex-1 flex-col items-center justify-center bg-canvas p-4 sm:p-6">
                   <div className="w-full max-w-md space-y-4 rounded-xl border border-line bg-surface p-5">
                     <div className="flex items-center gap-2 text-xs font-medium text-accent-soft">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Memuat dokumen PDF dari penerbit...</span>
+                      <span>Menyiapkan dokumen PDF ke cache SmartSari...</span>
                     </div>
                     <div className="space-y-2.5 border-t border-line pt-4">
                       <div className="h-4 w-4/5 animate-pulse motion-reduce:animate-none rounded bg-line" />
@@ -915,44 +1326,203 @@ export function PdfReaderModal({
                     </div>
                   </div>
                 </div>
-              ) : pdfBlobUrl ? (
-                <iframe
-                  title={`PDF ${paper.title}`}
-                  src={pdfBlobUrl}
-                  className="h-full w-full flex-1 bg-white"
+              ) : pdfData ? (
+                <InAppPdfCanvasViewer
+                  pdfData={pdfData}
+                  title={paper.title}
+                  cacheLabel={pdfCacheLabel}
+                  onLoadError={() => {
+                    setPdfData(null);
+                    setPdfLoadError(
+                      "Naskah PDF penuh belum dapat dirender di penampil internal."
+                    );
+                  }}
                 />
               ) : (
-                <div className="flex flex-1 flex-col items-center justify-center bg-canvas p-6 text-center">
-                  <div className="max-w-md rounded-xl border border-line-strong bg-surface p-6">
-                    <AlertCircle className="mx-auto h-6 w-6 text-danger" />
-                    <h3 className="mt-3 text-base font-semibold text-heading">
-                      Pratinjau PDF Dibatasi Penerbit
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                      {pdfLoadError}
+                <div className="flex-1 overflow-y-auto bg-canvas">
+                  <div className="mx-auto w-full max-w-[68ch] space-y-5 px-4 py-5 sm:px-6">
+                    <div className="rounded-xl border border-line bg-surface p-3.5">
+                      <p className="text-xs leading-relaxed text-ink-secondary">
+                        Naskah PDF penuh belum tersedia di cache terbuka. Anda
+                        sedang membaca ringkasan artikel di dalam SmartSari.
+                      </p>
+                      {localUploadError && (
+                        <p className="mt-1.5 text-xs text-warn">
+                          {localUploadError}
+                        </p>
+                      )}
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        {paper.pdfUrl && (
+                          <button
+                            type="button"
+                            onClick={handleRetryCache}
+                            className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                          >
+                            <RefreshCw className="h-3.5 w-3.5" />
+                            Coba Simpan ke Cache
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => localFileInputRef.current?.click()}
+                          className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          Muat PDF Lokal
+                        </button>
+                        {getSafeHttpUrl(paper.pdfUrl || paper.landingUrl) && (
+                          <a
+                            href={getSafeHttpUrl(paper.pdfUrl || paper.landingUrl)!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-canvas px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-accent hover:text-heading"
+                          >
+                            Sumber Penerbit{" "}
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    <article className="space-y-3 border-t border-line pt-4">
+                      <h3 className="text-lg font-semibold leading-snug text-heading">
+                        {paper.title}
+                      </h3>
+                      {(paper.authors.length > 0 || paper.venue || paper.year) && (
+                        <p className="text-xs text-ink-secondary">
+                          {[
+                            paper.authors.length > 0
+                              ? paper.authors.slice(0, 4).join(", ") +
+                                (paper.authors.length > 4 ? " dkk." : "")
+                              : null,
+                            paper.venue,
+                            paper.year ? String(paper.year) : null,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </p>
+                      )}
+                      <div className="pt-2">
+                        <h4 className="mb-1.5 text-xs font-semibold text-ink-secondary">
+                          Abstrak / Ringkasan Artikel
+                        </h4>
+                        <p
+                          className={`text-ink-strong ${
+                            readerFontSize === "sm"
+                              ? "text-[14px] leading-[1.7]"
+                              : readerFontSize === "lg"
+                                ? "text-[17px] leading-[1.8]"
+                                : "text-[15px] leading-[1.75]"
+                          }`}
+                        >
+                          {paper.abstract ||
+                            "Abstrak lengkap belum disediakan oleh penerbit. Silakan muat PDF lokal atau buka tautan sumber penerbit di atas."}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileTab("chat");
+                            setDesktopView("chat");
+                          }}
+                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
+                        >
+                          <MessageSquare className="h-3.5 w-3.5 text-accent-soft" />
+                          Tanya Isi Artikel
+                        </button>
+                        {!isIndonesianPaper && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMobileTab("translate");
+                              setDesktopView("translate");
+                              if (!translatedMarkdown && !translating) {
+                                void runTranslate();
+                              }
+                            }}
+                            className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-accent/35 bg-accent/10 px-3.5 py-1.5 text-xs font-medium text-accent-soft hover:border-accent"
+                          >
+                            <Languages className="h-3.5 w-3.5" />
+                            Terjemahkan ke Indonesia
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex-1 overflow-y-auto bg-canvas">
+              <div className="mx-auto w-full max-w-[68ch] space-y-5 px-4 py-5 sm:px-6">
+                <div className="rounded-xl border border-line bg-surface p-3.5">
+                  <p className="text-xs leading-relaxed text-ink-secondary">
+                    Naskah PDF penuh belum tersedia di cache terbuka. Anda sedang
+                    membaca ringkasan artikel di dalam SmartSari.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => localFileInputRef.current?.click()}
+                      className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      Muat PDF Lokal
+                    </button>
+                    {getSafeHttpUrl(paper.landingUrl) && (
+                      <a
+                        href={getSafeHttpUrl(paper.landingUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
+                      >
+                        Sumber Penerbit <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <article className="space-y-3 border-t border-line pt-4">
+                  <h3 className="text-lg font-semibold leading-snug text-heading">
+                    {paper.title}
+                  </h3>
+                  {(paper.authors.length > 0 || paper.venue || paper.year) && (
+                    <p className="text-xs text-ink-secondary">
+                      {[
+                        paper.authors.length > 0
+                          ? paper.authors.slice(0, 4).join(", ") +
+                            (paper.authors.length > 4 ? " dkk." : "")
+                          : null,
+                        paper.venue,
+                        paper.year ? String(paper.year) : null,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
                     </p>
-                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                      {getSafeHttpUrl(paper.pdfUrl) && (
-                        <a
-                          href={getSafeHttpUrl(paper.pdfUrl)!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
-                        >
-                          Buka PDF di Tab Baru{" "}
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      )}
-                      {getSafeHttpUrl(paper.landingUrl) && (
-                        <a
-                          href={getSafeHttpUrl(paper.landingUrl)!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
-                        >
-                          Halaman Penerbit
-                        </a>
-                      )}
+                  )}
+                  <div className="pt-2">
+                    <h4 className="mb-1.5 text-xs font-semibold text-ink-secondary">
+                      Abstrak / Ringkasan Artikel
+                    </h4>
+                    <p className="text-[15px] leading-[1.75] text-ink-strong">
+                      {paper.abstract ||
+                        "Abstrak lengkap belum disediakan oleh penerbit."}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileTab("chat");
+                        setDesktopView("chat");
+                      }}
+                      className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5 text-accent-soft" />
+                      Tanya Isi Artikel
+                    </button>
+                    {!isIndonesianPaper && (
                       <button
                         type="button"
                         onClick={() => {
@@ -962,35 +1532,15 @@ export function PdfReaderModal({
                             void runTranslate();
                           }
                         }}
-                        className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-accent/35 bg-accent/15 px-3.5 py-1.5 text-xs font-medium text-accent-tint hover:border-accent-soft"
+                        className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-accent/35 bg-accent/10 px-3.5 py-1.5 text-xs font-medium text-accent-soft hover:border-accent"
                       >
                         <Languages className="h-3.5 w-3.5" />
-                        Baca Terjemahan ID
+                        Terjemahkan ke Indonesia
                       </button>
-                    </div>
+                    )}
                   </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-              <p className="text-base font-semibold text-heading">
-                PDF langsung tidak tersedia dari penerbit
-              </p>
-              <p className="mt-1 max-w-md text-xs text-ink-secondary">
-                Anda tetap dapat membaca terjemahan Bahasa Indonesia di panel
-                sebelah, atau membuka halaman penerbit.
-              </p>
-              {getSafeHttpUrl(paper.landingUrl) && (
-                <a
-                  href={getSafeHttpUrl(paper.landingUrl)!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-tactile mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
-                >
-                  Buka Halaman Penerbit <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )}
+                </article>
+              </div>
             </div>
           )}
         </section>
@@ -999,7 +1549,13 @@ export function PdfReaderModal({
         <section
           className={`min-h-0 flex-1 flex-col overflow-y-auto bg-canvas ${
             mobileTab === "translate" ? "flex" : "hidden lg:flex"
-          } ${desktopView === "pdf" || desktopView === "chat" ? "lg:hidden" : ""}`}
+          } ${
+            desktopView === "pdf" ||
+            desktopView === "chat" ||
+            desktopView === "notes"
+              ? "lg:hidden"
+              : ""
+          }`}
         >
           <div className="mx-auto w-full max-w-[70ch] p-4 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">

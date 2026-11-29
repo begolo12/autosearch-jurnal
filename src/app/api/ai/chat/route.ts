@@ -2,11 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { isAllowedAuthOrigin } from "@/lib/auth-security";
 import { chatAboutPaper, InferHubError } from "@/lib/inferhub";
-import {
-  extractPdfText,
-  fetchEuropePmcFullText,
-  fetchPdfWithFallbacks,
-} from "@/lib/pdf";
+import { getOrExtractPdfText } from "@/lib/pdf";
 import { checkDailyAiQuota } from "@/lib/quota";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { attachSessionCookie } from "@/lib/session";
@@ -77,13 +73,10 @@ export async function POST(request: NextRequest) {
     : null;
   if (!extractedText && body.paper.pdfUrl) {
     try {
-      const pdfBuf = await fetchPdfWithFallbacks(
-        body.paper.pdfUrl,
-        body.paper.doi
-      );
-      extractedText = await extractPdfText(pdfBuf);
+      const res = await getOrExtractPdfText(body.paper.pdfUrl, body.paper.doi);
+      extractedText = res.text;
     } catch {
-      extractedText = await fetchEuropePmcFullText(body.paper.pdfUrl);
+      extractedText = null;
     }
   }
 

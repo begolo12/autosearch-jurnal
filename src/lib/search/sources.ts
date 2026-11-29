@@ -167,11 +167,11 @@ export function classifyJournalMetrics(
   const hIndex = src.summary_stats?.h_index ?? 0;
 
   let quartile: QuartileTier;
-  if ((c2y >= 3.5 && hIndex >= 50) || c2y >= 5.0) {
+  if ((c2y >= 3.5 && hIndex >= 50) || (c2y >= 6.0 && hIndex >= 35)) {
     quartile = "Q1";
-  } else if ((c2y >= 1.8 && hIndex >= 25) || c2y >= 2.5) {
+  } else if ((c2y >= 1.8 && hIndex >= 25) || (c2y >= 3.0 && hIndex >= 18)) {
     quartile = "Q2";
-  } else if ((c2y >= 0.8 && hIndex >= 10) || c2y >= 1.1) {
+  } else if ((c2y >= 0.8 && hIndex >= 10) || (c2y >= 1.4 && hIndex >= 8)) {
     quartile = "Q3";
   } else {
     quartile = "Q4";
@@ -188,13 +188,13 @@ export function classifyJournalMetrics(
     sinta = officialSinta.tier;
     sintaVerified = true;
   } else if (src.country_code === "ID") {
-    if (c2y >= 2.0 || hIndex >= 30) {
+    if ((c2y >= 2.5 && hIndex >= 25) || hIndex >= 35) {
       sinta = "SINTA1";
-    } else if (c2y >= 1.0 || hIndex >= 18) {
+    } else if ((c2y >= 1.2 && hIndex >= 15) || hIndex >= 22) {
       sinta = "SINTA2";
-    } else if (c2y >= 0.45 || hIndex >= 10) {
+    } else if ((c2y >= 0.5 && hIndex >= 8) || hIndex >= 12) {
       sinta = "SINTA3";
-    } else if (c2y >= 0.2 || hIndex >= 5) {
+    } else if ((c2y >= 0.2 && hIndex >= 4) || hIndex >= 6) {
       sinta = "SINTA4";
     } else if (c2y >= 0.05 || hIndex >= 2) {
       sinta = "SINTA5";
@@ -204,10 +204,10 @@ export function classifyJournalMetrics(
   }
 
   const tierSet = new Set(selectedTiers);
-  // Q1 takes top priority; Indonesian journals (SINTA) are prioritized under SINTA
-  // so they are not mislabeled as Q2-Q4 International journals.
+  // Only genuinely established international Q1 journals (h-index >= 50) override SINTA;
+  // Indonesian journals stay under their SINTA tier so small-N citedness cannot spoof Q1.
   let primaryTier: JournalTier | null = null;
-  if (quartile === "Q1" && tierSet.has("Q1")) {
+  if (quartile === "Q1" && hIndex >= 50 && tierSet.has("Q1")) {
     primaryTier = "Q1";
   } else if (sinta && tierSet.has(sinta)) {
     primaryTier = sinta;

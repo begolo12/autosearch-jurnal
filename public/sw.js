@@ -1,4 +1,4 @@
-const CACHE_NAME = "smartsari-shell-v7";
+const CACHE_NAME = "smartsari-shell-v9";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",

@@ -56,6 +56,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob:",
               "font-src 'self' data:",
               "connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com",
+              "worker-src 'self' blob:",
               "frame-src 'self' blob: https://challenges.cloudflare.com",
               "object-src 'self' blob:",
               "base-uri 'self'",

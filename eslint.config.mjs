@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "desktop/**",
     "mobile/**",
+    "public/pdf.worker.min.mjs",
   ]),
 ]);
 

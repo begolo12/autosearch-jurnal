@@ -9,11 +9,7 @@ import {
   InferHubError,
   translateAbstractToIndonesian,
 } from "@/lib/inferhub";
-import {
-  extractPdfText,
-  fetchEuropePmcFullText,
-  fetchPdfWithFallbacks,
-} from "@/lib/pdf";
+import { getOrExtractPdfText } from "@/lib/pdf";
 import { checkDailyAiQuota } from "@/lib/quota";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { attachSessionCookie, resolveSessionContext } from "@/lib/session";
@@ -178,11 +174,11 @@ export async function POST(request: NextRequest) {
     : null;
   if (!extractedText && body.pdfUrl) {
     try {
-      const pdfBuffer = await fetchPdfWithFallbacks(body.pdfUrl, body.doi);
-      extractedText = await extractPdfText(pdfBuffer);
+      const res = await getOrExtractPdfText(body.pdfUrl, body.doi);
+      extractedText = res.text;
     } catch (err) {
       console.warn("Translate PDF extraction fallback:", err);
-      extractedText = await fetchEuropePmcFullText(body.pdfUrl);
+      extractedText = null;
     }
   }
 

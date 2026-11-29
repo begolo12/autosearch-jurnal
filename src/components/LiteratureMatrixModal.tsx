@@ -302,7 +302,7 @@ export function LiteratureMatrixModal({
       className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:p-2.5"
       role="dialog"
       aria-modal="true"
-      aria-label="Tabel Perbandingan Jurnal dan Sintesis AI"
+      aria-label="Tabel Perbandingan Jurnal"
     >
       <div className="animate-modal-in flex h-[100dvh] w-full max-w-none flex-col overflow-hidden border-line-strong bg-surface text-ink shadow-2xl sm:h-[94vh] sm:rounded-2xl sm:border">
         {/* Streamlined Header */}
@@ -314,7 +314,7 @@ export function LiteratureMatrixModal({
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="editorial-serif truncate text-base font-semibold tracking-tight text-heading sm:text-xl">
-                  Tabel Perbandingan Jurnal (AI)
+                  Tabel Perbandingan Jurnal
                 </h2>
                 <p className="truncate text-xs text-ink-secondary">
                   {matrix.rows.length} artikel dibandingkan · SmartSari by AirEvo

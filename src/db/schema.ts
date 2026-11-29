@@ -186,3 +186,21 @@ export const searchCache = pgTable(
   },
   (table) => [index("search_cache_expires_at_idx").on(table.expiresAt)]
 );
+
+export const pdfCache = pgTable(
+  "pdf_cache",
+  {
+    urlHash: text("url_hash").primaryKey(),
+    sourceUrl: text("source_url").notNull(),
+    resolvedUrl: text("resolved_url").notNull(),
+    sourceKind: text("source_kind").notNull().default("direct"),
+    byteSize: integer("byte_size").notNull().default(0),
+    pdfBase64: text("pdf_base64"),
+    extractedText: text("extracted_text"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("pdf_cache_expires_at_idx").on(table.expiresAt)]
+);

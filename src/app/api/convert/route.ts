@@ -6,12 +6,7 @@ import { conversions } from "@/db/schema";
 import { isAllowedAuthOrigin } from "@/lib/auth-security";
 import { buildDocxBuffer } from "@/lib/docx-builder";
 import { generateWordMarkdown, InferHubError } from "@/lib/inferhub";
-import {
-  extractPdfText,
-  fetchEuropePmcFullText,
-  fetchPdfWithFallbacks,
-  sanitizeFilename,
-} from "@/lib/pdf";
+import { getOrExtractPdfText, sanitizeFilename } from "@/lib/pdf";
 import { checkDailyAiQuota } from "@/lib/quota";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { attachSessionCookie, resolveSessionContext } from "@/lib/session";
@@ -128,11 +123,11 @@ export async function POST(request: NextRequest) {
     : null;
   if (!extractedText && body.pdfUrl) {
     try {
-      const pdfBuffer = await fetchPdfWithFallbacks(body.pdfUrl, body.doi);
-      extractedText = await extractPdfText(pdfBuffer);
+      const res = await getOrExtractPdfText(body.pdfUrl, body.doi);
+      extractedText = res.text;
     } catch (err) {
-      console.warn("PDF text extraction fallback to Europe PMC XML / abstract:", err);
-      extractedText = await fetchEuropePmcFullText(body.pdfUrl);
+      console.warn("PDF text extraction fallback to abstract:", err);
+      extractedText = null;
     }
   }
 
