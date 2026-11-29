@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
   Check,
   Columns2,
   Copy,
@@ -569,20 +570,71 @@ export function PdfReaderModal({
       className="animate-modal-in fixed inset-0 z-50 flex flex-col overscroll-contain bg-canvas"
     >
       {/* Top Reader Toolbar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/95 px-3 py-2.5 shadow-sm backdrop-blur-md sm:px-5">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          {paper.journalMetrics && (
-            <span className="shrink-0 rounded-md bg-accent px-2 py-0.5 font-mono text-xs font-semibold text-white shadow-[0_0_10px_rgba(var(--accent-rgb),0.28)]">
-              {paper.journalMetrics.tierLabel} · IF{" "}
-              {paper.journalMetrics.impactFactor}
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-semibold text-ink sm:text-base">
+      <header className="shrink-0 border-b border-line bg-surface px-3 py-2.5 sm:px-5">
+        {/* Mobile 2-Row Compact Reader Header (< lg) */}
+        <div className="flex flex-col gap-2 lg:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label="Tutup pembaca"
+                onClick={onClose}
+                className="btn-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-canvas text-ink-strong hover:bg-elevated hover:text-heading"
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              </button>
+              {paper.journalMetrics && (
+                <span className="inline-flex shrink-0 items-center rounded-md border border-accent/25 bg-accent/12 px-2 py-0.5 text-xs font-semibold tabular-nums text-accent-soft">
+                  {paper.journalMetrics.tierLabel}
+                  {paper.journalMetrics.impactFactor > 0
+                    ? ` · IF ${paper.journalMetrics.impactFactor}`
+                    : ""}
+                </span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {paper.pdfUrl && (
+                <button
+                  type="button"
+                  disabled={downloadingPdf}
+                  aria-label="Unduh PDF"
+                  onClick={() => void handlePdfClick()}
+                  className="btn-tactile inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-strong hover:border-accent disabled:opacity-60"
+                >
+                  {downloadingPdf ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-accent-soft" />
+                  ) : (
+                    <FileDown className="h-4 w-4" />
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                disabled={downloadingDocx}
+                onClick={() => void handleDocxClick()}
+                className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+              >
+                {downloadingDocx ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <FileText className="h-3.5 w-3.5" />
+                )}
+                <span>Word (.docx)</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="min-w-0 px-0.5">
+            <h2
+              title={paper.title}
+              className="line-clamp-2 text-[15px] font-semibold leading-[1.3] text-heading"
+            >
               {paper.title}
             </h2>
             {(paper.authors.length > 0 || paper.venue || paper.year) && (
-              <p className="truncate text-[11px] text-ink-secondary">
+              <p className="mt-0.5 truncate text-xs text-ink-secondary">
                 {[
                   paper.authors.length > 0
                     ? paper.authors.slice(0, 2).join(", ") +
@@ -598,125 +650,159 @@ export function PdfReaderModal({
           </div>
         </div>
 
-        {/* Desktop view mode switch */}
-        <div className="hidden items-center gap-1 rounded-lg border border-line-strong bg-canvas p-0.5 lg:flex">
-          {hasPdf && (
-            <>
-              <button
-                type="button"
-                onClick={() => setDesktopView("split")}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                  desktopView === "split"
-                    ? "bg-accent text-white"
-                    : "text-ink-secondary hover:text-heading"
-                }`}
-              >
-                <Columns2 className="h-3.5 w-3.5" />
-                Berdampingan
-              </button>
-              <button
-                type="button"
-                onClick={() => setDesktopView("pdf")}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                  desktopView === "pdf"
-                    ? "bg-accent text-white"
-                    : "text-ink-secondary hover:text-heading"
-                }`}
-              >
-                <Maximize2 className="h-3.5 w-3.5" />
-                PDF Penuh
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={() => setDesktopView("translate")}
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-              desktopView === "translate"
-                ? "bg-accent text-white"
-                : "text-ink-secondary hover:text-heading"
-            }`}
-          >
-            <Languages className="h-3.5 w-3.5" />
-            Terjemahan ID
-          </button>
-          <button
-            type="button"
-            onClick={() => setDesktopView("chat")}
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-              desktopView === "chat"
-                ? "bg-accent text-white"
-                : "text-ink-secondary hover:text-heading"
-            }`}
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            Tanya Jurnal
-          </button>
-          <button
-            type="button"
-            onClick={() => setDesktopView("notes")}
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-              desktopView === "notes"
-                ? "bg-accent text-white"
-                : "text-ink-secondary hover:text-heading"
-            }`}
-          >
-            <Highlighter aria-hidden="true" className="h-3.5 w-3.5" />
-            <span>Catatan</span>
-            {highlights.length > 0 && (
-              <span className="rounded bg-white/20 px-1 text-[10px] tabular-nums">
-                {highlights.length}
+        {/* Desktop Single-Row Reader Toolbar (lg+) */}
+        <div className="hidden items-center justify-between gap-3 lg:flex">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            {paper.journalMetrics && (
+              <span className="shrink-0 rounded-md border border-accent/25 bg-accent/12 px-2 py-0.5 text-xs font-semibold tabular-nums text-accent-soft">
+                {paper.journalMetrics.tierLabel}
+                {paper.journalMetrics.impactFactor > 0
+                  ? ` · IF ${paper.journalMetrics.impactFactor}`
+                  : ""}
               </span>
             )}
-          </button>
-        </div>
+            <div className="min-w-0 flex-1">
+              <h2
+                title={paper.title}
+                className="truncate text-[15px] font-semibold text-heading"
+              >
+                {paper.title}
+              </h2>
+              {(paper.authors.length > 0 || paper.venue || paper.year) && (
+                <p className="truncate text-xs text-ink-secondary">
+                  {[
+                    paper.authors.length > 0
+                      ? paper.authors.slice(0, 2).join(", ") +
+                        (paper.authors.length > 2 ? " dkk." : "")
+                      : null,
+                    paper.venue,
+                    paper.year ? String(paper.year) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
+            </div>
+          </div>
 
-        <div className="flex items-center gap-1.5">
-          {paper.pdfUrl && (
+          <div className="flex shrink-0 items-center gap-1 rounded-lg border border-line-strong bg-canvas p-0.5">
+            {hasPdf && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setDesktopView("split")}
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
+                    desktopView === "split"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <Columns2 className="h-3.5 w-3.5" />
+                  Berdampingan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDesktopView("pdf")}
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
+                    desktopView === "pdf"
+                      ? "bg-accent text-white"
+                      : "text-ink-secondary hover:text-heading"
+                  }`}
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  PDF Penuh
+                </button>
+              </>
+            )}
             <button
               type="button"
-              disabled={downloadingPdf}
-              onClick={() => void handlePdfClick()}
-              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent disabled:opacity-60"
+              onClick={() => setDesktopView("translate")}
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
+                desktopView === "translate"
+                  ? "bg-accent text-white"
+                  : "text-ink-secondary hover:text-heading"
+              }`}
             >
-              {downloadingPdf ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
-              ) : (
-                <FileDown className="h-3.5 w-3.5" />
-              )}
-              <span className="hidden sm:inline">Unduh PDF</span>
+              <Languages className="h-3.5 w-3.5" />
+              Terjemahan ID
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => setDesktopView("chat")}
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
+                desktopView === "chat"
+                  ? "bg-accent text-white"
+                  : "text-ink-secondary hover:text-heading"
+              }`}
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              Tanya Jurnal
+            </button>
+            <button
+              type="button"
+              onClick={() => setDesktopView("notes")}
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
+                desktopView === "notes"
+                  ? "bg-accent text-white"
+                  : "text-ink-secondary hover:text-heading"
+              }`}
+            >
+              <Highlighter aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Catatan</span>
+              {highlights.length > 0 && (
+                <span className="rounded bg-white/20 px-1 text-[10px] tabular-nums">
+                  {highlights.length}
+                </span>
+              )}
+            </button>
+          </div>
 
-          <button
-            type="button"
-            disabled={downloadingDocx}
-            onClick={() => void handleDocxClick()}
-            className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
-          >
-            {downloadingDocx ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FileText className="h-3.5 w-3.5" />
+          <div className="flex shrink-0 items-center gap-1.5">
+            {paper.pdfUrl && (
+              <button
+                type="button"
+                disabled={downloadingPdf}
+                onClick={() => void handlePdfClick()}
+                className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent disabled:opacity-60"
+              >
+                {downloadingPdf ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+                ) : (
+                  <FileDown className="h-3.5 w-3.5" />
+                )}
+                <span>Unduh PDF</span>
+              </button>
             )}
-            <span className="hidden sm:inline">Unduh .docx (ID)</span>
-            <span className="sm:hidden">.docx</span>
-          </button>
 
-          <button
-            type="button"
-            aria-label="Tutup pembaca"
-            onClick={onClose}
-            className="btn-tactile inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-line-strong text-ink-secondary hover:border-line-hover hover:text-heading"
-          >
-            <X className="h-4 w-4" />
-          </button>
+            <button
+              type="button"
+              disabled={downloadingDocx}
+              onClick={() => void handleDocxClick()}
+              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+            >
+              {downloadingDocx ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <FileText className="h-3.5 w-3.5" />
+              )}
+              <span>Unduh Word (.docx)</span>
+            </button>
+
+            <button
+              type="button"
+              aria-label="Tutup pembaca"
+              onClick={onClose}
+              className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong text-ink-secondary hover:border-line-hover hover:text-heading"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Mobile Tab Switcher */}
       <div
-        className={`grid border-b border-line bg-surface lg:hidden ${
+        className={`grid shrink-0 border-b border-line bg-surface lg:hidden ${
           hasPdf ? "grid-cols-4" : "grid-cols-3"
         }`}
       >
@@ -724,7 +810,7 @@ export function PdfReaderModal({
           <button
             type="button"
             onClick={() => setMobileTab("pdf")}
-            className={`min-h-[42px] border-b-2 text-xs font-semibold ${
+            className={`min-h-[44px] whitespace-nowrap border-b-2 px-1 text-xs font-semibold ${
               mobileTab === "pdf"
                 ? "border-accent text-accent-soft"
                 : "border-transparent text-ink-secondary"
@@ -741,7 +827,7 @@ export function PdfReaderModal({
               void runTranslate();
             }
           }}
-          className={`min-h-[42px] border-b-2 text-xs font-semibold ${
+          className={`min-h-[44px] whitespace-nowrap border-b-2 px-1 text-xs font-semibold ${
             mobileTab === "translate"
               ? "border-accent text-accent-soft"
               : "border-transparent text-ink-secondary"
@@ -752,18 +838,20 @@ export function PdfReaderModal({
         <button
           type="button"
           onClick={() => setMobileTab("chat")}
-          className={`min-h-[42px] border-b-2 text-xs font-semibold ${
+          className={`min-h-[44px] whitespace-nowrap border-b-2 px-1 text-xs font-semibold ${
             mobileTab === "chat"
               ? "border-accent text-accent-soft"
               : "border-transparent text-ink-secondary"
           }`}
         >
-          Tanya Jurnal
+          <span>
+            Tanya<span className="hidden sm:inline"> Jurnal</span>
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setMobileTab("notes")}
-          className={`min-h-[42px] border-b-2 text-xs font-semibold ${
+          className={`min-h-[44px] whitespace-nowrap border-b-2 px-1 text-xs font-semibold ${
             mobileTab === "notes"
               ? "border-accent text-accent-soft"
               : "border-transparent text-ink-secondary"
@@ -789,44 +877,41 @@ export function PdfReaderModal({
         >
           {(pdfProxyUrl || paper.localPdfUrl) ? (
             <div className="relative flex h-full w-full flex-col">
-              <div className="flex items-center justify-between border-b border-line bg-surface px-3 py-1.5 text-[11px] text-ink-secondary">
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      pdfBlobUrl
-                        ? "bg-ok"
-                        : pdfLoading
-                          ? "animate-pulse bg-warn"
-                          : "bg-danger"
-                    }`}
-                  />
-                  {paper.localPdfUrl ? "PDF Unggahan Pribadi" : "Pratinjau PDF Langsung"}
+              <div className="flex items-center justify-between border-b border-line bg-surface px-3 py-2 text-xs text-ink-secondary">
+                <span>
+                  {paper.localPdfUrl
+                    ? "PDF Unggahan Pribadi"
+                    : pdfLoading
+                      ? "Memuat PDF..."
+                      : pdfBlobUrl
+                        ? "Pratinjau PDF"
+                        : "Pratinjau terbatas"}
                 </span>
                 {getSafeHttpUrl(paper.pdfUrl) && (
                   <a
                     href={getSafeHttpUrl(paper.pdfUrl)!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-accent-soft hover:underline"
+                    className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-accent-soft hover:underline"
                   >
-                    Buka Sumber Asli <ExternalLink className="h-3 w-3" />
+                    Buka sumber asli <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
               </div>
               {pdfLoading ? (
-                <div className="flex flex-1 flex-col items-center justify-center bg-canvas p-6">
-                  <div className="w-full max-w-md space-y-4 rounded-xl border border-line bg-surface p-6 shadow-xl">
+                <div className="flex flex-1 flex-col items-center justify-center bg-canvas p-4 sm:p-6">
+                  <div className="w-full max-w-md space-y-4 rounded-xl border border-line bg-surface p-5">
                     <div className="flex items-center gap-2 text-xs font-medium text-accent-soft">
                       <Loader2 className="h-4 w-4 animate-spin" />
                       <span>Memuat dokumen PDF dari penerbit...</span>
                     </div>
                     <div className="space-y-2.5 border-t border-line pt-4">
-                      <div className="h-4 w-4/5 animate-pulse rounded bg-line" />
-                      <div className="h-3 w-1/2 animate-pulse rounded bg-elevated" />
-                      <div className="mt-4 h-24 w-full animate-pulse rounded-lg bg-elevated" />
-                      <div className="h-3 w-full animate-pulse rounded bg-line" />
-                      <div className="h-3 w-11/12 animate-pulse rounded bg-line" />
-                      <div className="h-3 w-3/4 animate-pulse rounded bg-elevated" />
+                      <div className="h-4 w-4/5 animate-pulse motion-reduce:animate-none rounded bg-line" />
+                      <div className="h-3 w-1/2 animate-pulse motion-reduce:animate-none rounded bg-elevated" />
+                      <div className="mt-4 h-24 w-full animate-pulse motion-reduce:animate-none rounded-lg bg-elevated" />
+                      <div className="h-3 w-full animate-pulse motion-reduce:animate-none rounded bg-line" />
+                      <div className="h-3 w-11/12 animate-pulse motion-reduce:animate-none rounded bg-line" />
+                      <div className="h-3 w-3/4 animate-pulse motion-reduce:animate-none rounded bg-elevated" />
                     </div>
                   </div>
                 </div>
@@ -852,7 +937,7 @@ export function PdfReaderModal({
                           href={getSafeHttpUrl(paper.pdfUrl)!}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
                         >
                           Buka PDF di Tab Baru{" "}
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -863,7 +948,7 @@ export function PdfReaderModal({
                           href={getSafeHttpUrl(paper.landingUrl)!}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
+                          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent"
                         >
                           Halaman Penerbit
                         </a>
@@ -877,7 +962,7 @@ export function PdfReaderModal({
                             void runTranslate();
                           }
                         }}
-                        className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-accent/35 bg-accent/15 px-3.5 py-1.5 text-xs font-medium text-accent-tint hover:border-accent-soft"
+                        className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-accent/35 bg-accent/15 px-3.5 py-1.5 text-xs font-medium text-accent-tint hover:border-accent-soft"
                       >
                         <Languages className="h-3.5 w-3.5" />
                         Baca Terjemahan ID
@@ -931,7 +1016,7 @@ export function PdfReaderModal({
 
               <div className="flex items-center gap-2">
                 <div
-                  className="inline-flex items-center rounded-full border border-line-strong bg-surface p-0.5 text-[11px]"
+                  className="inline-flex items-center rounded-lg border border-line-strong bg-surface p-0.5 text-[11px]"
                   role="group"
                   aria-label="Ukuran huruf bacaan"
                 >
@@ -946,7 +1031,7 @@ export function PdfReaderModal({
                       key={opt.id}
                       type="button"
                       onClick={() => changeFontSize(opt.id)}
-                      className={`rounded-full px-2 py-0.5 font-medium transition-colors ${
+                      className={`rounded-md px-2 py-0.5 font-medium transition-colors ${
                         readerFontSize === opt.id
                           ? "bg-accent text-white"
                           : "text-ink-secondary hover:text-heading"
@@ -960,7 +1045,7 @@ export function PdfReaderModal({
                   type="button"
                   disabled={translating}
                   onClick={() => void runTranslate()}
-                  className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                  className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
                 >
                 {translating ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1008,10 +1093,8 @@ export function PdfReaderModal({
                     <span className="font-medium text-ink-secondary">
                       SmartSari by AirEvo
                     </span>
-                    <span className="text-ink-faint">·</span>
                     <span>
-                      ~{readMinutes} mnt baca ·{" "}
-                      {wordCount.toLocaleString("id-ID")} kata
+                      ~{readMinutes} mnt baca ({wordCount.toLocaleString("id-ID")} kata)
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1132,7 +1215,7 @@ export function PdfReaderModal({
                         key={prompt}
                         type="button"
                         onClick={() => void sendChatMessage(prompt)}
-                        className="btn-tactile rounded-full border border-line-strong bg-elevated px-3 py-1.5 text-left text-xs text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                        className="btn-tactile rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-left text-xs text-ink-strong hover:border-accent-soft/45 hover:text-heading"
                       >
                         {prompt}
                       </button>
@@ -1155,7 +1238,7 @@ export function PdfReaderModal({
                         : "border border-line bg-surface text-ink-strong"
                     }`}
                   >
-                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-75">
+                    <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold opacity-80">
                       {msg.role === "assistant" ? (
                         <>
                           <FileText className="h-3 w-3 text-accent-soft" />
@@ -1218,19 +1301,19 @@ export function PdfReaderModal({
                 e.preventDefault();
                 void sendChatMessage(chatInput);
               }}
-              className="mt-3 flex items-center gap-2 rounded-full border border-line-strong bg-surface p-1.5 pl-4 focus-within:border-accent-soft"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-line-strong bg-surface p-1.5 pl-3.5 focus-within:border-accent-soft"
             >
               <input
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Tanyakan metode, hasil, atau rincian isi jurnal..."
-                className="min-w-0 flex-1 bg-transparent text-sm text-heading placeholder:text-ink-muted focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-base text-heading placeholder:text-ink-muted focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={chatLoading || !chatInput.trim()}
-                className="btn-tactile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white hover:bg-accent-hover disabled:opacity-50"
+                className="btn-tactile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50"
                 aria-label="Kirim pertanyaan"
               >
                 <Send className="h-4 w-4" />
@@ -1365,7 +1448,7 @@ export function PdfReaderModal({
                     className="rounded-xl border border-line bg-surface p-3.5"
                   >
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="rounded-md bg-accent/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-accent-soft">
+                      <span className="rounded-md bg-accent/15 px-2 py-0.5 text-xs font-semibold capitalize text-accent-soft">
                         {h.tag}
                       </span>
                       <div className="flex items-center gap-1.5">

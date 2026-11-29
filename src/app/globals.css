@@ -290,6 +290,15 @@ body {
   a {
     text-underline-offset: 4px;
   }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
 button:focus-visible,
@@ -339,15 +348,6 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .editorial-serif {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-}
-
-h1,
-h2 {
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
 }
 
 .workspace-hero-stage {

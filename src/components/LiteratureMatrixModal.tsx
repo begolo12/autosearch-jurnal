@@ -306,126 +306,126 @@ export function LiteratureMatrixModal({
     >
       <div className="animate-modal-in flex h-[100dvh] w-full max-w-none flex-col overflow-hidden border-line-strong bg-surface text-ink shadow-2xl sm:h-[94vh] sm:rounded-2xl sm:border">
         {/* Streamlined Header */}
-        <header className="shrink-0 border-b border-line bg-surface px-4 py-3.5 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+        <header className="shrink-0 border-b border-line bg-surface px-4 py-3 sm:px-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-soft ring-1 ring-accent/25">
                 <Table2 className="h-4 w-4" />
               </span>
-              <div className="min-w-0">
-                <h2 className="editorial-serif truncate text-lg font-semibold tracking-tight text-heading sm:text-xl">
+              <div className="min-w-0 flex-1">
+                <h2 className="editorial-serif truncate text-base font-semibold tracking-tight text-heading sm:text-xl">
                   Tabel Perbandingan Jurnal (AI)
                 </h2>
-                <p className="text-xs text-ink-secondary">
+                <p className="truncate text-xs text-ink-secondary">
                   {matrix.rows.length} artikel dibandingkan · SmartSari by AirEvo
                 </p>
               </div>
             </div>
 
-            <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
-              <div
-                role="tablist"
-                aria-label="Bagian Tabel Perbandingan"
-                className="grid w-full grid-cols-3 rounded-lg border border-line-strong bg-canvas p-1 sm:inline-flex sm:w-auto"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSection === "matrix"}
-                  onClick={() => setActiveSection("matrix")}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    activeSection === "matrix"
-                      ? "bg-accent text-white"
-                      : "text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Tabel &amp; Ringkasan</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSection === "draft"}
-                  onClick={() => setActiveSection("draft")}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    activeSection === "draft"
-                      ? "bg-accent text-white"
-                      : "text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  <BookOpenText aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Draft Bab 2</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSection === "discussion"}
-                  onClick={() => setActiveSection("discussion")}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    activeSection === "discussion"
-                      ? "bg-accent text-white"
-                      : "text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  <Layers aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Peta Bab 4</span>
-                </button>
-              </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup Matriks Literatur"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading sm:h-9 sm:w-9"
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
 
-              {activeSection === "matrix" && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleCopyMarkdown}
-                    className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
-                  >
-                    {copiedSection === "markdown" ? (
-                      <>
-                        <Check aria-hidden="true" className="h-3.5 w-3.5 text-ok" />
-                        <span className="text-ok">Markdown tersalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-                        <span>Salin Markdown</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleDownloadCsv}
-                    className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
-                  >
-                    <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-                    <span>Unduh CSV</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => void handleDownloadDocx()}
-                    disabled={downloadingDocx}
-                    className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
-                  >
-                    {downloadingDocx ? (
-                      <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Download aria-hidden="true" className="h-3.5 w-3.5" />
-                    )}
-                    <span>Unduh Word (.docx)</span>
-                  </button>
-                </div>
-              )}
-
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div
+              role="tablist"
+              aria-label="Bagian Tabel Perbandingan"
+              className="grid w-full grid-cols-3 rounded-lg border border-line-strong bg-canvas p-1 sm:inline-flex sm:w-auto"
+            >
               <button
                 type="button"
-                onClick={onClose}
-                aria-label="Tutup Matriks Literatur"
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading sm:min-h-[36px] sm:min-w-[36px]"
+                role="tab"
+                aria-selected={activeSection === "matrix"}
+                onClick={() => setActiveSection("matrix")}
+                className={`inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-3 ${
+                  activeSection === "matrix"
+                    ? "bg-accent text-white"
+                    : "text-ink-secondary hover:text-heading"
+                }`}
               >
-                <X aria-hidden="true" className="h-4 w-4" />
+                <Table2 aria-hidden="true" className="hidden h-3.5 w-3.5 sm:block" />
+                <span>Tabel</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeSection === "draft"}
+                onClick={() => setActiveSection("draft")}
+                className={`inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-3 ${
+                  activeSection === "draft"
+                    ? "bg-accent text-white"
+                    : "text-ink-secondary hover:text-heading"
+                }`}
+              >
+                <BookOpenText aria-hidden="true" className="hidden h-3.5 w-3.5 sm:block" />
+                <span>Draft Bab 2</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeSection === "discussion"}
+                onClick={() => setActiveSection("discussion")}
+                className={`inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-3 ${
+                  activeSection === "discussion"
+                    ? "bg-accent text-white"
+                    : "text-ink-secondary hover:text-heading"
+                }`}
+              >
+                <Layers aria-hidden="true" className="hidden h-3.5 w-3.5 sm:block" />
+                <span>Peta Bab 4</span>
               </button>
             </div>
+
+            {activeSection === "matrix" && (
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyMarkdown}
+                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                >
+                  {copiedSection === "markdown" ? (
+                    <>
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-ok" />
+                      <span className="text-ok">Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                      <span>Markdown</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadCsv}
+                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+                >
+                  <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
+                  <span>CSV</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadDocx()}
+                  disabled={downloadingDocx}
+                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                >
+                  {downloadingDocx ? (
+                    <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                  )}
+                  <span>Word (.docx)</span>
+                </button>
+              </div>
+            )}
           </div>
         </header>
 
