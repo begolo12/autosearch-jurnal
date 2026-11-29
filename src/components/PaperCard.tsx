@@ -472,7 +472,7 @@ export function PaperCard({
           <p>
             {translatedAbstract ? translatedAbstract.abstract : displayedAbstract}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium sm:gap-x-4">
             {!translatedAbstract && isLongAbstract && (
               <button
                 type="button"
@@ -506,11 +506,16 @@ export function PaperCard({
               ) : (
                 <Languages className="h-3.5 w-3.5" />
               )}
-              {translatingAbstract
-                ? "Menerjemahkan..."
-                : translatedAbstract
-                  ? "Lihat bahasa asli"
-                  : "Terjemahkan ke Indonesia"}
+              {translatingAbstract ? (
+                "Menerjemahkan..."
+              ) : translatedAbstract ? (
+                "Lihat bahasa asli"
+              ) : (
+                <span>
+                  Terjemahkan
+                  <span className="hidden sm:inline"> ke Indonesia</span>
+                </span>
+              )}
             </button>
 
             {translatedAbstract && (
@@ -558,8 +563,8 @@ export function PaperCard({
                 {loadingTakeaways
                   ? "Meringkas..."
                   : showTakeaways
-                    ? "Tutup Poin Penting"
-                    : "Poin Penting AI"}
+                    ? "Tutup Poin"
+                    : "Poin Penting"}
               </button>
             )}
           </div>
@@ -639,12 +644,12 @@ export function PaperCard({
       )}
 
       {/* Layer 4: Clean 4-Action Bar + Progressive Disclosure Overflow */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         {paper.pdfUrl ? (
           <button
             type="button"
             onClick={() => onOpenReader(paper, false)}
-            className="btn-tactile inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px]"
+            className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
             <BookOpenText className="h-3.5 w-3.5" />
             <span>Baca &amp; AI</span>
@@ -653,7 +658,7 @@ export function PaperCard({
           <button
             type="button"
             onClick={() => onOpenReader(paper, true)}
-            className="btn-tactile inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px]"
+            className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover sm:min-h-[36px] sm:w-auto"
           >
             <Languages className="h-3.5 w-3.5" />
             <span>Terjemahkan &amp; AI</span>
@@ -670,7 +675,7 @@ export function PaperCard({
             setShowNotePanel(false);
             setShowMoreMenu(false);
           }}
-          className={`btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] ${
+          className={`btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] sm:w-auto ${
             isBookmarked || showSavePanel
               ? "border-accent/40 bg-accent/10 text-accent-soft"
               : "border-line-strong bg-surface text-ink-strong hover:bg-elevated hover:text-heading"
@@ -686,75 +691,77 @@ export function PaperCard({
           <span>
             {isBookmarked
               ? activeProjectName
-                ? `Tersimpan (${activeProjectName.length > 14 ? `${activeProjectName.slice(0, 14)}…` : activeProjectName})`
+                ? `Tersimpan (${activeProjectName.length > 12 ? `${activeProjectName.slice(0, 12)}…` : activeProjectName})`
                 : "Tersimpan"
               : "Simpan"}
           </span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setShowCitePanel((v) => !v);
-            setShowConvertPanel(false);
-            setShowNotePanel(false);
-            setShowSavePanel(false);
-            setShowMoreMenu(false);
-          }}
-          className={`btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] ${
-            showCitePanel
-              ? "border-accent bg-accent/10 text-accent-soft"
-              : "border-line-strong bg-surface text-ink-strong hover:bg-elevated hover:text-heading"
-          }`}
-        >
-          <Quote className="h-3.5 w-3.5" />
-          <span>Kutipan</span>
-        </button>
+        <div className="col-span-2 grid grid-cols-[1fr_1fr_auto] gap-2 sm:contents">
+          <button
+            type="button"
+            onClick={() => {
+              setShowCitePanel((v) => !v);
+              setShowConvertPanel(false);
+              setShowNotePanel(false);
+              setShowSavePanel(false);
+              setShowMoreMenu(false);
+            }}
+            className={`btn-tactile inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] ${
+              showCitePanel
+                ? "border-accent bg-accent/10 text-accent-soft"
+                : "border-line-strong bg-surface text-ink-strong hover:bg-elevated hover:text-heading"
+            }`}
+          >
+            <Quote className="h-3.5 w-3.5" />
+            <span>Kutipan</span>
+          </button>
 
-        <button
-          type="button"
-          disabled={isConverting || isPdfLoading}
-          onClick={() => {
-            setShowConvertPanel((v) => !v);
-            setShowCitePanel(false);
-            setShowNotePanel(false);
-            setShowSavePanel(false);
-            setShowMoreMenu(false);
-          }}
-          className={`btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium disabled:opacity-60 sm:min-h-[36px] ${
-            showConvertPanel
-              ? "border-accent bg-accent/10 text-accent-soft"
-              : "border-line-strong bg-surface text-ink-strong hover:bg-elevated hover:text-heading"
-          }`}
-        >
-          {isConverting || isPdfLoading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
-          ) : (
-            <FileDown className="h-3.5 w-3.5" />
-          )}
-          <span>
-            {isConverting
-              ? "Memproses..."
-              : isPdfLoading
-                ? "Mengunduh..."
-                : "Unduh / Word"}
-          </span>
-        </button>
+          <button
+            type="button"
+            disabled={isConverting || isPdfLoading}
+            onClick={() => {
+              setShowConvertPanel((v) => !v);
+              setShowCitePanel(false);
+              setShowNotePanel(false);
+              setShowSavePanel(false);
+              setShowMoreMenu(false);
+            }}
+            className={`btn-tactile inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium disabled:opacity-60 sm:min-h-[36px] ${
+              showConvertPanel
+                ? "border-accent bg-accent/10 text-accent-soft"
+                : "border-line-strong bg-surface text-ink-strong hover:bg-elevated hover:text-heading"
+            }`}
+          >
+            {isConverting || isPdfLoading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+            ) : (
+              <FileDown className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {isConverting
+                ? "Memproses..."
+                : isPdfLoading
+                  ? "Mengunduh..."
+                  : "Unduh / Word"}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          aria-label="Aksi lainnya"
-          aria-expanded={showMoreMenu}
-          onClick={() => setShowMoreMenu((v) => !v)}
-          className={`btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] ${
-            showMoreMenu || selectedForMatrix
-              ? "border-accent/40 bg-accent/10 text-accent-soft"
-              : "border-line-strong bg-surface text-ink-secondary hover:bg-elevated hover:text-heading"
-          }`}
-        >
-          <MoreHorizontal className="h-4 w-4" />
-          <span className="hidden sm:inline">Lainnya</span>
-        </button>
+          <button
+            type="button"
+            aria-label="Aksi lainnya"
+            aria-expanded={showMoreMenu}
+            onClick={() => setShowMoreMenu((v) => !v)}
+            className={`btn-tactile inline-flex min-h-[40px] min-w-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] ${
+              showMoreMenu || selectedForMatrix
+                ? "border-accent/40 bg-accent/10 text-accent-soft"
+                : "border-line-strong bg-surface text-ink-secondary hover:bg-elevated hover:text-heading"
+            }`}
+          >
+            <MoreHorizontal className="h-4 w-4" />
+            <span className="hidden sm:inline">Lainnya</span>
+          </button>
+        </div>
       </div>
 
       {/* Progressive Secondary Actions Tray */}

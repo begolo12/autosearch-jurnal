@@ -1356,46 +1356,46 @@ export function PdfReaderModal({
                 placeholder="Tempel atau tangkap kalimat penting dari jurnal di sini..."
                 className="w-full rounded-lg border border-line-strong bg-canvas p-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:text-xs"
               />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {(
-                    [
-                      { id: "temuan", label: "Temuan" },
-                      { id: "metode", label: "Metode" },
-                      { id: "kutipan", label: "Kutipan" },
-                      { id: "catatan", label: "Catatan" },
-                    ] as Array<{ id: HighlightTag; label: string }>
-                  ).map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setHighlightTag(t.id)}
-                      className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                        highlightTag === t.id
-                          ? "bg-accent text-white"
-                          : "border border-line-strong bg-canvas text-ink-secondary hover:text-heading"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
+                {(
+                  [
+                    { id: "temuan", label: "Temuan" },
+                    { id: "metode", label: "Metode" },
+                    { id: "kutipan", label: "Kutipan" },
+                    { id: "catatan", label: "Catatan" },
+                  ] as Array<{ id: HighlightTag; label: string }>
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setHighlightTag(t.id)}
+                    className={`min-h-[34px] rounded-md px-2 py-1 text-center text-xs font-medium transition-colors sm:px-2.5 ${
+                      highlightTag === t.id
+                        ? "bg-accent text-white"
+                        : "border border-line-strong bg-canvas text-ink-secondary hover:text-heading"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <input
+                  type="text"
+                  value={highlightNote}
+                  onChange={(e) => setHighlightNote(e.target.value)}
+                  placeholder="Catatan singkat (opsional)..."
+                  className="min-h-[38px] w-full flex-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:text-xs"
+                />
                 <button
                   type="submit"
                   disabled={!highlightText.trim()}
-                  className="btn-tactile inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                  className="btn-tactile inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50 sm:w-auto"
                 >
                   <Highlighter aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Simpan Stabilo</span>
                 </button>
               </div>
-              <input
-                type="text"
-                value={highlightNote}
-                onChange={(e) => setHighlightNote(e.target.value)}
-                placeholder="Catatan singkat (opsional, mis. untuk Bab 2 bagian metode)"
-                className="w-full rounded-lg border border-line bg-canvas px-3 py-1.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:text-xs"
-              />
             </form>
 
             {highlights.length === 0 ? (

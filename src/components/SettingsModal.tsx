@@ -300,7 +300,7 @@ export function SettingsModal({
       aria-modal="true"
       aria-label="Pengaturan SmartSari"
     >
-      <div className="animate-sheet-up sm:animate-modal-in h-full max-h-full w-full overflow-y-auto overscroll-contain bg-surface p-5 text-ink md:h-auto md:max-h-[92vh] md:max-w-lg md:rounded-2xl md:border md:border-line-strong md:p-6 md:shadow-floating">
+      <div className="animate-sheet-up sm:animate-modal-in h-full max-h-full w-full overflow-y-auto overscroll-contain bg-surface p-5 pb-8 text-ink md:h-auto md:max-h-[92vh] md:max-w-lg md:rounded-2xl md:border md:border-line-strong md:p-6 md:shadow-floating">
         <div
           aria-hidden="true"
           className="hidden"
@@ -315,7 +315,7 @@ export function SettingsModal({
                 Pengaturan SmartSari
               </h2>
               <p className="truncate text-xs text-ink-secondary">
-                {user ? user.email : "Mode Tamu · Pengaturan tersimpan di perangkat ini"}
+                {user ? user.email : "Mode Tamu · Tersimpan di perangkat ini"}
               </p>
             </div>
           </div>
@@ -500,7 +500,7 @@ export function SettingsModal({
                   const active = appearance.palette === pal.id;
                   const shortLabel =
                     pal.label === "Biru Akademik"
-                      ? "Akademik"
+                      ? "Biru"
                       : pal.label === "Biru Langit"
                         ? "Langit"
                         : pal.label;
@@ -510,7 +510,7 @@ export function SettingsModal({
                       type="button"
                       title={`${pal.label}: ${pal.desc}`}
                       onClick={() => handleAppearanceChange({ palette: pal.id })}
-                      className={`btn-tactile flex flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-center transition-colors ${
+                      className={`btn-tactile flex flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-center transition-colors ${
                         active
                           ? "border-accent bg-accent/12 text-heading"
                           : "border-line-strong bg-canvas text-ink-body hover:border-line-hover hover:text-heading"
@@ -522,7 +522,7 @@ export function SettingsModal({
                       >
                         {active && <Check className="h-3 w-3 text-white" />}
                       </span>
-                      <span className="w-full truncate text-[11px] font-semibold">
+                      <span className="w-full truncate text-[10.5px] font-semibold">
                         {shortLabel}
                       </span>
                     </button>

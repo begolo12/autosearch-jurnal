@@ -19,6 +19,9 @@ export function PwaRegistrar() {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          void reg.update();
+        })
         .catch(() => {
           // Ignore registration errors in restricted webviews
         });

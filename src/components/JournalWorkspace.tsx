@@ -132,18 +132,18 @@ const RANK_SECTION_META: Record<
 > = {
   Q1: {
     badge: "Q1",
-    title: "Jurnal Internasional Terbaik (Peringkat 1)",
+    title: "Internasional Terbaik",
     priority: true,
   },
-  Q2: { badge: "Q2", title: "Jurnal Internasional Sangat Baik (Peringkat 2)" },
-  Q3: { badge: "Q3", title: "Jurnal Internasional Baik (Peringkat 3)" },
-  Q4: { badge: "Q4", title: "Jurnal Internasional Standar (Peringkat 4)" },
-  SINTA1: { badge: "SINTA 1", title: "Jurnal Nasional Terbaik (SINTA 1)" },
-  SINTA2: { badge: "SINTA 2", title: "Jurnal Nasional Sangat Baik (SINTA 2)" },
-  SINTA3: { badge: "SINTA 3", title: "Jurnal Nasional Terakreditasi (SINTA 3)" },
-  SINTA4: { badge: "SINTA 4", title: "Jurnal Nasional Terakreditasi (SINTA 4)" },
-  SINTA5: { badge: "SINTA 5", title: "Jurnal Nasional Terakreditasi (SINTA 5)" },
-  SINTA6: { badge: "SINTA 6", title: "Jurnal Nasional Terakreditasi (SINTA 6)" },
+  Q2: { badge: "Q2", title: "Internasional Sangat Baik" },
+  Q3: { badge: "Q3", title: "Internasional Baik" },
+  Q4: { badge: "Q4", title: "Internasional Standar" },
+  SINTA1: { badge: "SINTA 1", title: "Nasional Terbaik" },
+  SINTA2: { badge: "SINTA 2", title: "Nasional Sangat Baik" },
+  SINTA3: { badge: "SINTA 3", title: "Nasional Terakreditasi" },
+  SINTA4: { badge: "SINTA 4", title: "Nasional Terakreditasi" },
+  SINTA5: { badge: "SINTA 5", title: "Nasional Terakreditasi" },
+  SINTA6: { badge: "SINTA 6", title: "Nasional Terakreditasi" },
 };
 
 const STARTER_SUGGESTIONS = [
@@ -1997,7 +1997,7 @@ export function JournalWorkspace() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Cari topik, judul artikel, nama penulis, atau tempel kode DOI..."
+                  placeholder="Cari topik, judul, atau DOI..."
                   className="input-bare min-w-0 flex-1 bg-transparent text-sm text-heading placeholder:text-ink-muted"
                 />
                 {query.trim().length > 0 && (
@@ -2263,7 +2263,7 @@ export function JournalWorkspace() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Cari topik, judul artikel, nama penulis, atau tempel kode DOI..."
+                  placeholder="Cari topik, judul, atau DOI..."
                   className="search-pill-input min-w-0 flex-1 bg-transparent text-base text-heading placeholder:text-ink-muted"
                 />
                 {/^((https?:\/\/)?(dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+/i.test(
@@ -2305,21 +2305,30 @@ export function JournalWorkspace() {
               </form>
 
               {/* Quiet Scope Controls Below Search Box */}
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <div className="mask-fade-x -mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
                 {TIER_PRESETS.filter((p) => p.id !== "q1_q4").map((preset) => {
                   const active = tierPreset === preset.id;
+                  const shortLabel =
+                    preset.id === "all"
+                      ? "Semua"
+                      : preset.id === "q1"
+                        ? "Q1"
+                        : preset.id === "q1_q2"
+                          ? "Q1-Q2"
+                          : "SINTA 1-6";
                   return (
                     <button
                       key={preset.id}
                       type="button"
                       onClick={() => setTierPreset(preset.id)}
-                      className={`min-h-[34px] whitespace-nowrap rounded-lg border px-2.5 text-[13px] transition-colors ${
+                      className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-lg border px-2.5 text-[13px] transition-colors ${
                         active
-                          ? "border-line-hover bg-elevated font-semibold text-heading"
-                          : "border-transparent font-medium text-ink-secondary hover:bg-elevated/60 hover:text-heading"
+                          ? "border-accent/40 bg-accent/10 font-semibold text-accent-soft"
+                          : "border-line bg-surface font-medium text-ink-secondary hover:border-line-hover hover:text-heading"
                       }`}
                     >
-                      {preset.label}
+                      <span className="sm:hidden">{shortLabel}</span>
+                      <span className="hidden sm:inline">{preset.label}</span>
                     </button>
                   );
                 })}
@@ -2330,13 +2339,14 @@ export function JournalWorkspace() {
                 <button
                   type="button"
                   onClick={() => setPdfOnly((v) => !v)}
-                  className={`min-h-[34px] whitespace-nowrap rounded-lg border px-2.5 text-[13px] transition-colors ${
+                  className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-lg border px-2.5 text-[13px] transition-colors ${
                     pdfOnly
                       ? "border-accent/40 bg-accent/10 font-semibold text-accent-soft"
-                      : "border-transparent font-medium text-ink-secondary hover:bg-elevated/60 hover:text-heading"
+                      : "border-line bg-surface font-medium text-ink-secondary hover:border-line-hover hover:text-heading"
                   }`}
                 >
-                  Hanya yang ada PDF gratis
+                  <span className="sm:hidden">PDF Gratis</span>
+                  <span className="hidden sm:inline">Hanya yang ada PDF gratis</span>
                 </button>
               </div>
 
@@ -2825,7 +2835,7 @@ export function JournalWorkspace() {
                     </div>
 
                     {/* Single Compact Mobile Filter & AI Strip */}
-                    <div className="-mx-4 mb-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pb-0.5 lg:hidden">
+                    <div className="mask-fade-x -mx-4 mb-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pb-0.5 lg:hidden">
                       <button
                         type="button"
                         onClick={() => setShowMobileFilterSheet(true)}
@@ -2884,8 +2894,8 @@ export function JournalWorkspace() {
                             {loadingBrief
                               ? "Menyusun..."
                               : searchBrief
-                                ? "Tutup AI"
-                                : "Ringkasan AI"}
+                                ? "Tutup"
+                                : "Ringkasan"}
                           </span>
                         </button>
                       )}

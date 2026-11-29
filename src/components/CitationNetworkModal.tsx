@@ -226,15 +226,18 @@ export function CitationNetworkModal({
         {/* Header */}
         <div className="border-b border-line px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-start justify-between gap-2.5">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-soft">
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent-soft">
                 <GitBranch className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-sm font-semibold text-heading sm:text-base">
-                  Artikel Terkait: {activeSeed.title}
+                <span className="block text-[11px] font-medium text-ink-muted">
+                  Artikel Terkait
+                </span>
+                <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-heading sm:truncate sm:text-base">
+                  {activeSeed.title}
                 </h2>
-                <p className="truncate text-xs text-ink-secondary">
+                <p className="mt-0.5 truncate text-xs text-ink-secondary">
                   {activeSeed.year || "t.t."} ·{" "}
                   {network?.citedByCount !== null && network?.citedByCount !== undefined
                     ? `Dikutip ${network.citedByCount.toLocaleString("id-ID")} kali`
@@ -253,29 +256,41 @@ export function CitationNetworkModal({
             </button>
           </div>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-2.5 flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowGraph((v) => !v)}
-              className="btn-tactile min-h-[36px] whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+              className="btn-tactile min-h-[36px] whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-2.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading sm:px-3"
             >
-              {showGraph ? "Sembunyikan Peta" : "Tampilkan Peta"}
+              {showGraph ? (
+                <>
+                  <span className="sm:hidden">Tutup Peta</span>
+                  <span className="hidden sm:inline">Sembunyikan Peta</span>
+                </>
+              ) : (
+                <>
+                  <span className="sm:hidden">Peta</span>
+                  <span className="hidden sm:inline">Tampilkan Peta</span>
+                </>
+              )}
             </button>
             {tabPapers.length > 0 && (
               <>
                 <button
                   type="button"
                   onClick={handleExportTabBib}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading"
+                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-2.5 py-1.5 text-xs font-medium text-ink-strong hover:border-accent-soft/40 hover:text-heading sm:px-3"
                 >
                   <FileDown className="h-3.5 w-3.5 text-accent-soft" />
-                  Ekspor .bib
+                  <span>
+                    <span className="hidden sm:inline">Ekspor </span>.bib
+                  </span>
                 </button>
                 <button
                   type="button"
                   disabled={buildingMatrix}
                   onClick={() => void handleMatrixFromTab()}
-                  className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                  className="btn-tactile ml-auto inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60 sm:ml-0"
                 >
                   {buildingMatrix ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -530,35 +545,37 @@ export function CitationNetworkModal({
                           isHot ? "bg-surface" : ""
                         }`}
                       >
-                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                          <span className="font-mono text-ink-muted">
-                            #{idx + 1}
-                          </span>
-                          {p.journalMetrics && (
-                            <span className="rounded bg-accent/20 px-1.5 py-0.5 font-mono font-semibold text-accent-soft">
-                              {p.journalMetrics.tierLabel}
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="tabular-nums text-ink-muted">
+                              #{idx + 1}
                             </span>
-                          )}
-                          {p.year && (
-                            <span className="font-mono text-ink-secondary">
-                              {p.year}
-                            </span>
-                          )}
-                          {p.venue && (
-                            <span className="truncate text-ink-secondary">
-                              · {p.venue}
-                            </span>
-                          )}
+                            {p.journalMetrics && (
+                              <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[11px] font-semibold text-accent-soft">
+                                {p.journalMetrics.tierLabel}
+                              </span>
+                            )}
+                            {p.year && (
+                              <span className="tabular-nums text-ink-secondary">
+                                {p.year}
+                              </span>
+                            )}
+                          </div>
                           {p.citations !== null && (
-                            <span className="ml-auto font-mono text-ink-muted">
-                              {p.citations.toLocaleString("id-ID")} sitasi
+                            <span className="shrink-0 tabular-nums text-[11px] text-ink-muted">
+                              Dikutip {p.citations.toLocaleString("id-ID")} kali
                             </span>
                           )}
                         </div>
 
-                        <h4 className="mt-1 text-sm font-semibold text-heading">
+                        <h4 className="mt-1.5 text-sm font-semibold leading-snug text-heading">
                           {p.title}
                         </h4>
+                        {p.venue && (
+                          <p className="mt-0.5 truncate text-xs italic text-ink-secondary">
+                            {p.venue}
+                          </p>
+                        )}
 
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
                           <button

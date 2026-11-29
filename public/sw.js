@@ -1,4 +1,4 @@
-const CACHE_NAME = "smartsari-shell-v6";
+const CACHE_NAME = "smartsari-shell-v7";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -68,8 +68,12 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate" || url.pathname.startsWith("/_next/")) {
+    const fetchReq =
+      request.mode === "navigate"
+        ? new Request(request, { cache: "no-cache" })
+        : request;
     event.respondWith(
-      fetch(request)
+      fetch(fetchReq)
         .then((res) => {
           if (res.ok && res.type === "basic") {
             const copy = res.clone();
