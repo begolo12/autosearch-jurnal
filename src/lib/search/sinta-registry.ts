@@ -5,7 +5,7 @@ import type { SintaTier } from "@/lib/types";
  * Used as primary ground-truth before falling back to OpenAlex impact-based SINTA estimation.
  */
 const OFFICIAL_SINTA_BY_ISSN = new Map<string, SintaTier>([
-  // SINTA 1 — Engineering, Computer Science, Sciences, Medicine, Social Sciences
+  // SINTA 1: Engineering, Computer Science, Sciences, Medicine, Social Sciences
   ["2086-9614", "SINTA1"], // International Journal of Technology (IJTech, UI)
   ["2406-7954", "SINTA1"], // IJTech e-ISSN
   ["1693-6930", "SINTA1"], // TELKOMNIKA
@@ -58,7 +58,7 @@ const OFFICIAL_SINTA_BY_ISSN = new Map<string, SintaTier>([
   ["2443-2601", "SINTA1"], // Indonesian Journal of Biotechnology (UGM)
   ["2089-2241", "SINTA1"], // Indonesian Journal of Biotechnology p-ISSN
 
-  // SINTA 2 — Reputable Indonesian Accredited Journals
+  // SINTA 2: Reputable Indonesian Accredited Journals
   ["2085-1545", "SINTA2"], // Jurnal Ilmu Komputer dan Informasi (JIKI, UI)
   ["2502-9274", "SINTA2"], // JIKI e-ISSN
   ["2443-2555", "SINTA2"], // Journal of Information Systems Engineering and Business Intelligence (JISEBI, UNAIR)

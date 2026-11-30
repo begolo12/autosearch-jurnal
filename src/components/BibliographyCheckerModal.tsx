@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { auditPaperCitation, formatCitation } from "@/lib/citation";
+import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import type { JournalPaper } from "@/lib/types";
 
@@ -36,21 +37,12 @@ export function BibliographyCheckerModal({
   onClose,
 }: BibliographyCheckerModalProps) {
   useBodyScrollLock(true);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
   const [format, setFormat] = useState<CheckerFormat>("apa");
   const [copiedAll, setCopiedAll] = useState(false);
   const [downloadingDocx, setDownloadingDocx] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
 
   const audited = useMemo(
     () =>
@@ -117,12 +109,16 @@ export function BibliographyCheckerModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain bg-black/65 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Pemeriksa dan Perapi Daftar Pustaka"
     >
-      <div className="animate-sheet-up sm:animate-modal-in flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-line-strong bg-surface text-ink shadow-2xl sm:max-w-3xl sm:rounded-2xl sm:border">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-sheet-up sm:animate-modal-in flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-line-strong bg-surface text-ink shadow-2xl sm:max-w-3xl sm:rounded-2xl sm:border"
+      >
         <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent-soft">
@@ -143,7 +139,7 @@ export function BibliographyCheckerModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup pemeriksa daftar pustaka"
-            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary hover:text-heading"
+            className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary hover:text-heading"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>

@@ -70,7 +70,7 @@ export function ContactForm() {
         setChallengeAnswer("");
       }
     } catch {
-      // Ignored
+      // Non-fatal: user can retry challenge
     } finally {
       setLoadingChallenge(false);
     }
@@ -221,8 +221,8 @@ export function ContactForm() {
           <span className="mb-1.5 block text-xs font-medium text-ink-body">
             Nama Lengkap <span className="text-accent-soft">*</span>
           </span>
-          <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft">
-            <User className="h-4 w-4 shrink-0 text-ink-muted" />
+          <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
+            <User aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />
             <input
               type="text"
               required
@@ -240,8 +240,8 @@ export function ContactForm() {
           <span className="mb-1.5 block text-xs font-medium text-ink-body">
             Email Balasan <span className="text-accent-soft">*</span>
           </span>
-          <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft">
-            <Mail className="h-4 w-4 shrink-0 text-ink-muted" />
+          <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
+            <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />
             <input
               type="email"
               required
@@ -262,7 +262,7 @@ export function ContactForm() {
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as ContactCategory)}
-          className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2.5 text-sm text-heading focus:border-accent-soft focus:outline-none"
+          className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2.5 text-sm text-heading focus:border-accent-soft"
         >
           <option value="bantuan">Bantuan Teknis &amp; Penggunaan</option>
           <option value="hapus_akun">
@@ -293,23 +293,24 @@ export function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tuliskan pertanyaan, kendala, atau permintaan penghapusan akun Anda..."
-          className="w-full rounded-xl border border-line-strong bg-canvas px-3.5 py-2.5 text-sm text-heading placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+          className="w-full rounded-xl border border-line-strong bg-canvas px-3.5 py-2.5 text-sm text-heading placeholder:text-ink-muted focus:border-accent-soft"
         />
       </label>
 
       <div className="rounded-xl border border-line-strong bg-canvas p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-tint">
-            <ShieldCheck className="h-3.5 w-3.5 text-accent-soft" />
+            <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
             Verifikasi Anti-Bot <span className="text-accent-soft">*</span>
           </span>
           <button
             type="button"
             onClick={() => void fetchChallenge()}
             disabled={loadingChallenge}
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-ink-secondary hover:bg-elevated hover:text-heading disabled:opacity-50"
+            className="inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-ink-secondary hover:bg-elevated hover:text-heading disabled:opacity-50"
           >
             <RefreshCw
+              aria-hidden="true"
               className={`h-3 w-3 ${loadingChallenge ? "animate-spin" : ""}`}
             />
             {challengeMode === "turnstile" ? "Muat ulang" : "Ganti soal"}
@@ -329,11 +330,12 @@ export function ContactForm() {
             <input
               type="text"
               inputMode="numeric"
+              aria-label="Jawaban verifikasi keamanan"
               required
               value={challengeAnswer}
               onChange={(e) => setChallengeAnswer(e.target.value)}
               placeholder="Jawaban angka"
-              className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm text-heading placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+              className="min-h-[44px] sm:min-h-[36px] min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm text-heading placeholder:text-ink-muted focus:border-accent-soft"
             />
           </div>
         )}
@@ -341,7 +343,7 @@ export function ContactForm() {
 
       {success && (
         <div className="flex items-start gap-2 rounded-xl border border-ok/35 bg-ok/10 px-3.5 py-2.5 text-xs text-ok-soft">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             Pesan Anda berhasil dikirim ke tim SmartSari by AirEvo. Balasan akan
             dikirim ke alamat email Anda.
@@ -358,7 +360,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="btn-tactile inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+        className="btn-tactile inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
       >
         {submitting ? (
           <Loader2 className="h-4 w-4 animate-spin" />

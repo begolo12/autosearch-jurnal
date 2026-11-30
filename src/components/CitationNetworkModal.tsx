@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
   BookmarkCheck,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { exportCitationsBib } from "@/lib/citation";
 import { getCachedNetwork, setCachedNetwork } from "@/lib/local-cache";
+import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import type { CitationNetworkResponse, JournalPaper } from "@/lib/types";
 import { getSafeHttpUrl } from "@/lib/url";
@@ -49,6 +50,8 @@ export function CitationNetworkModal({
   onBuildMatrix,
 }: CitationNetworkModalProps) {
   useBodyScrollLock(true);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
   const [trail, setTrail] = useState<JournalPaper[]>(
     initialTrail && initialTrail.length > 0 ? initialTrail : [initialPaper]
   );
@@ -191,7 +194,9 @@ export function CitationNetworkModal({
           : tier === "Q2" || tier === "SINTA2"
             ? "var(--accent-soft)"
             : "var(--ink-faint)";
-      return { paper, x, y, fill };
+      const textFill =
+        tier === "Q1" || tier === "SINTA1" ? "#FFFFFF" : "var(--svg-node-ink)";
+      return { paper, x, y, fill, textFill };
     });
   }, [tabPapers]);
 
@@ -216,12 +221,16 @@ export function CitationNetworkModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/65 p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Artikel Terkait dan Peta Kutipan"
     >
-      <div className="animate-modal-in flex h-[100dvh] max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-surface text-ink shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-line-strong">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-modal-in flex h-[100dvh] max-h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-surface text-ink shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-line-strong"
+      >
         {/* Header */}
         <div className="border-b border-line px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-start justify-between gap-2.5">
@@ -249,9 +258,9 @@ export function CitationNetworkModal({
               type="button"
               onClick={onClose}
               aria-label="Tutup jejaring literatur"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary hover:text-heading sm:h-9 sm:w-9"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary hover:text-heading sm:h-9 sm:w-9"
             >
-              <X className="h-4 w-4" />
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
 
@@ -447,19 +456,30 @@ export function CitationNetworkModal({
                     {/* Orbital Nodes */}
                     {graphNodes.map((node, idx) => {
                       const isHot = hoveredKey === node.paper.paperKey;
+                      const activateNode = () => {
+                        setHoveredKey(node.paper.paperKey);
+                        document
+                          .getElementById(`net-${node.paper.paperKey}`)
+                          ?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "nearest",
+                          });
+                      };
                       return (
                         <g
                           key={node.paper.paperKey}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Fokus ke artikel ${idx + 1}: ${node.paper.title}`}
                           className="cursor-pointer"
                           onMouseEnter={() => setHoveredKey(node.paper.paperKey)}
-                          onClick={() => {
-                            setHoveredKey(node.paper.paperKey);
-                            document
-                              .getElementById(`net-${node.paper.paperKey}`)
-                              ?.scrollIntoView({
-                                behavior: "smooth",
-                                block: "nearest",
-                              });
+                          onFocus={() => setHoveredKey(node.paper.paperKey)}
+                          onClick={activateNode}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              activateNode();
+                            }
                           }}
                         >
                           <circle
@@ -474,7 +494,7 @@ export function CitationNetworkModal({
                             x={node.x}
                             y={node.y + 3.5}
                             textAnchor="middle"
-                            fill="#FFFFFF"
+                            fill={node.textFill}
                             fontSize="9"
                             fontWeight="600"
                           >
@@ -514,10 +534,11 @@ export function CitationNetworkModal({
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
                   <input
                     type="search"
+                    aria-label="Saring artikel terkait berdasarkan judul atau jurnal"
                     value={networkFilter}
                     onChange={(e) => setNetworkFilter(e.target.value)}
                     placeholder="Filter judul atau jurnal..."
-                    className="w-full rounded-xl border border-line bg-canvas py-2 pl-9 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                    className="min-h-[44px] sm:min-h-[36px] w-full rounded-xl border border-line-strong bg-canvas py-2 pl-9 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
                   />
                 </div>
               )}
@@ -567,9 +588,9 @@ export function CitationNetworkModal({
                           )}
                         </div>
 
-                        <h4 className="mt-1.5 text-sm font-semibold leading-snug text-heading">
+                        <h3 className="mt-1.5 text-sm font-semibold leading-snug text-heading">
                           {p.title}
-                        </h4>
+                        </h3>
                         {p.venue && (
                           <p className="mt-0.5 truncate text-xs italic text-ink-secondary">
                             {p.venue}
@@ -580,25 +601,25 @@ export function CitationNetworkModal({
                           <button
                             type="button"
                             onClick={() => onOpenReader(p, false)}
-                            className="btn-tactile inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent-hover"
+                            className="btn-tactile inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1 rounded-lg bg-accent px-3 py-1 text-xs sm:text-[11px] font-semibold text-white hover:bg-accent-hover"
                           >
-                            <BookOpenText className="h-3 w-3" />
+                            <BookOpenText aria-hidden="true" className="h-3 w-3" />
                             {p.pdfUrl ? "Baca Artikel" : "Baca Abstrak"}
                           </button>
 
                           <button
                             type="button"
                             onClick={() => void onToggleBookmark(p)}
-                            className={`btn-tactile inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-medium ${
+                            className={`btn-tactile inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1 rounded-lg border px-3 py-1 text-xs sm:text-[11px] font-medium ${
                               isSaved
                                 ? "border-accent/45 bg-accent/15 text-accent-tint"
                                 : "border-line-strong bg-elevated text-ink-strong hover:text-heading"
                             }`}
                           >
                             {isSaved ? (
-                              <BookmarkCheck className="h-3 w-3" />
+                              <BookmarkCheck aria-hidden="true" className="h-3 w-3" />
                             ) : (
-                              <Bookmark className="h-3 w-3" />
+                              <Bookmark aria-hidden="true" className="h-3 w-3" />
                             )}
                             {isSaved ? "Tersimpan" : "Simpan"}
                           </button>
@@ -606,9 +627,9 @@ export function CitationNetworkModal({
                           <button
                             type="button"
                             onClick={() => setTrail((prev) => [...prev, p])}
-                            className="btn-tactile inline-flex items-center gap-1 rounded-full border border-line-strong bg-elevated px-3 py-1 text-[11px] font-medium text-accent-soft hover:border-accent-soft/45"
+                            className="btn-tactile inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1 rounded-lg border border-line-strong bg-elevated px-3 py-1 text-xs sm:text-[11px] font-medium text-accent-soft hover:border-accent-soft/45"
                           >
-                            <GitBranch className="h-3 w-3" />
+                            <GitBranch aria-hidden="true" className="h-3 w-3" />
                             Telusuri Jejaring
                           </button>
 

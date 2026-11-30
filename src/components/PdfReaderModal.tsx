@@ -24,6 +24,7 @@ import {
 import { FormattedPdfTextView } from "@/components/FormattedPdfTextView";
 import { InAppPdfCanvasViewer } from "@/components/InAppPdfCanvasViewer";
 import { FootnoteLinkedText } from "@/lib/footnote-links";
+import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import {
   getCachedFullTranslation,
@@ -273,6 +274,8 @@ export function PdfReaderModal({
   );
   const [copiedAllHighlights, setCopiedAllHighlights] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
 
   const handleSaveHighlight = (e: React.FormEvent) => {
     e.preventDefault();
@@ -756,6 +759,8 @@ export function PdfReaderModal({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`Pembaca Jurnal: ${paper.title}`}
@@ -771,7 +776,7 @@ export function PdfReaderModal({
                 type="button"
                 aria-label="Tutup pembaca"
                 onClick={onClose}
-                className="btn-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-canvas text-ink-strong hover:bg-elevated hover:text-heading"
+                className="btn-tactile inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-canvas text-ink-strong hover:bg-elevated hover:text-heading"
               >
                 <ArrowLeft aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -1601,9 +1606,9 @@ export function PdfReaderModal({
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Mengekstrak teks &amp; menerjemahkan dengan SmartSari...
                 </div>
-                <div className="h-4 w-3/4 animate-pulse rounded bg-line" />
-                <div className="h-4 w-full animate-pulse rounded bg-line" />
-                <div className="h-4 w-5/6 animate-pulse rounded bg-line" />
+                <div className="h-4 w-3/4 animate-pulse motion-reduce:animate-none rounded bg-line" />
+                <div className="h-4 w-full animate-pulse motion-reduce:animate-none rounded bg-line" />
+                <div className="h-4 w-5/6 animate-pulse motion-reduce:animate-none rounded bg-line" />
               </div>
             )}
 
@@ -1828,10 +1833,11 @@ export function PdfReaderModal({
                 e.preventDefault();
                 void sendChatMessage(chatInput);
               }}
-              className="mt-3 flex items-center gap-2 rounded-xl border border-line-strong bg-surface p-1.5 pl-3.5 focus-within:border-accent-soft"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-line-strong bg-surface p-1.5 pl-3.5 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45"
             >
               <input
                 type="text"
+                aria-label="Tulis pertanyaan tentang isi dokumen"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Tanyakan metode, hasil, atau rincian isi jurnal..."
@@ -1840,7 +1846,7 @@ export function PdfReaderModal({
               <button
                 type="submit"
                 disabled={chatLoading || !chatInput.trim()}
-                className="btn-tactile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50"
+                className="btn-tactile inline-flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50"
                 aria-label="Kirim pertanyaan"
               >
                 <Send className="h-4 w-4" />
@@ -1881,7 +1887,7 @@ export function PdfReaderModal({
                 value={highlightText}
                 onChange={(e) => setHighlightText(e.target.value)}
                 placeholder="Tempel atau tangkap kalimat penting dari jurnal di sini..."
-                className="w-full rounded-lg border border-line-strong bg-canvas p-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:text-xs"
+                className="w-full rounded-lg border border-line-strong bg-canvas p-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft sm:text-xs"
               />
               <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
                 {(
@@ -1896,7 +1902,7 @@ export function PdfReaderModal({
                     key={t.id}
                     type="button"
                     onClick={() => setHighlightTag(t.id)}
-                    className={`min-h-[34px] rounded-md px-2 py-1 text-center text-xs font-medium transition-colors sm:px-2.5 ${
+                    className={`min-h-[44px] sm:min-h-[34px] rounded-md px-2 py-1 text-center text-xs font-medium transition-colors sm:px-2.5 ${
                       highlightTag === t.id
                         ? "bg-accent text-white"
                         : "border border-line-strong bg-canvas text-ink-secondary hover:text-heading"
@@ -1909,15 +1915,16 @@ export function PdfReaderModal({
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                   type="text"
+                  aria-label="Catatan untuk kutipan sorotan"
                   value={highlightNote}
                   onChange={(e) => setHighlightNote(e.target.value)}
                   placeholder="Catatan singkat (opsional)..."
-                  className="min-h-[38px] w-full flex-1 rounded-lg border border-line bg-canvas px-3 py-1.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none sm:text-xs"
+                  className="min-h-[44px] sm:min-h-[38px] w-full flex-1 rounded-lg border border-line-strong bg-canvas px-3 py-1.5 text-base text-ink placeholder:text-ink-muted focus:border-accent-soft sm:text-xs"
                 />
                 <button
                   type="submit"
                   disabled={!highlightText.trim()}
-                  className="btn-tactile inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50 sm:w-auto"
+                  className="btn-tactile inline-flex min-h-[44px] sm:min-h-[38px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50 sm:w-auto"
                 >
                   <Highlighter aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Simpan Stabilo</span>

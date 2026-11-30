@@ -18,8 +18,8 @@ export default function GlobalError({
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
       <div className="w-full max-w-md rounded-2xl border border-line-strong bg-surface p-7 text-center shadow-2xl">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EF4444]/15 text-danger">
-          <AlertCircle className="h-6 w-6" />
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-danger/15 text-danger">
+          <AlertCircle aria-hidden="true" className="h-6 w-6" />
         </div>
         <h1 className="text-lg font-bold text-heading">
           Terjadi Gangguan Sementara
@@ -32,16 +32,16 @@ export default function GlobalError({
           <button
             type="button"
             onClick={() => reset()}
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
             Coba Lagi
           </button>
           <Link
             href="/"
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-elevated px-4 py-2 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line-strong bg-elevated px-4 py-2 text-xs font-medium text-ink-strong hover:border-accent-soft/45 hover:text-heading"
           >
-            <Home className="h-3.5 w-3.5" />
+            <Home aria-hidden="true" className="h-3.5 w-3.5" />
             Beranda
           </Link>
         </div>

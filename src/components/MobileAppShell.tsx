@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRef } from "react";
 import {
   ArrowLeft,
   Bookmark,
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { PwaRegistrar } from "@/components/PwaRegistrar";
+import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import type {
   AuthUser,
@@ -94,6 +95,7 @@ export function MobileTopBar({
           <Search aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
           <input
             type="search"
+            aria-label="Cari jurnal atau buku"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Cari topik atau judul..."
@@ -104,7 +106,7 @@ export function MobileTopBar({
               type="button"
               aria-label="Bersihkan pencarian"
               onClick={() => onQueryChange("")}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:text-heading"
+              className="inline-flex h-11 w-11 -mr-1.5 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:text-heading"
             >
               <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
@@ -162,7 +164,7 @@ export function MobileTopBar({
           onClick={onResetHome}
           className="-ml-1.5 flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-1.5"
         >
-          <BrandMark className="h-5.5 w-5.5 shrink-0 text-accent" />
+          <BrandMark className="h-5.5 w-5.5 shrink-0 text-accent-soft" />
           <span className="text-[18px] font-semibold tracking-[-0.02em] text-heading">
             SmartSari
           </span>
@@ -175,7 +177,7 @@ export function MobileTopBar({
           <button
             type="button"
             onClick={onResetHome}
-            className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover"
           >
             <Search aria-hidden="true" className="h-3.5 w-3.5" />
             <span>Cari Jurnal</span>
@@ -186,8 +188,8 @@ export function MobileTopBar({
             onClick={onOpenGuide}
             aria-label="Buka Panduan dan Kamus Istilah"
             title="Panduan & Kamus"
-            className={`btn-tactile inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg border border-line-strong bg-surface text-xs font-medium text-ink-strong hover:bg-elevated ${
-              sectionMeta && !sectionMeta.showActions ? "gap-1.5 px-3" : "w-10"
+            className={`btn-tactile inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-lg border border-line-strong bg-surface text-xs font-medium text-ink-strong hover:bg-elevated ${
+              sectionMeta && !sectionMeta.showActions ? "gap-1.5 px-3" : "w-11"
             }`}
           >
             <HelpCircle aria-hidden="true" className="h-4 w-4 text-accent-soft" />
@@ -201,7 +203,7 @@ export function MobileTopBar({
             disabled={uploadingPdf}
             onClick={onTriggerUploadPdf}
             aria-label="Upload PDF pribadi"
-            className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
+            className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
           >
             {uploadingPdf ? (
               <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
@@ -219,7 +221,7 @@ export function MobileTopBar({
               onClick={onOpenAccount}
               aria-label={`Akun ${authUser.name}`}
               title={authUser.name}
-              className="btn-tactile inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line-strong bg-surface text-heading hover:bg-elevated"
+              className="btn-tactile inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line-strong bg-surface text-heading hover:bg-elevated"
             >
               <User aria-hidden="true" className="h-4 w-4 text-accent-soft" />
             </button>
@@ -227,7 +229,7 @@ export function MobileTopBar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-heading hover:bg-elevated"
+              className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-heading hover:bg-elevated"
             >
               <span>Masuk</span>
             </button>
@@ -387,17 +389,8 @@ export function MobileFilterSheet<TPreset extends string>({
   onClose,
 }: MobileFilterSheetProps<TPreset>) {
   useBodyScrollLock(true);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
 
   const sortOptions: Array<{ value: SortOption; label: string }> = [
     { value: "relevance", label: "Paling Cocok" },
@@ -424,7 +417,11 @@ export function MobileFilterSheet<TPreset extends string>({
       aria-modal="true"
       aria-label="Filter dan Urutkan Hasil"
     >
-      <div className="animate-sheet-up max-h-[86dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line-strong bg-surface px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 text-ink shadow-floating">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-sheet-up max-h-[86dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line-strong bg-surface px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 text-ink shadow-floating"
+      >
         <div
           aria-hidden="true"
           className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-line-hover"
@@ -443,9 +440,9 @@ export function MobileFilterSheet<TPreset extends string>({
             type="button"
             onClick={onClose}
             aria-label="Tutup filter"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-elevated text-ink-secondary hover:text-heading"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-elevated text-ink-secondary hover:text-heading"
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
 
@@ -524,7 +521,7 @@ export function MobileFilterSheet<TPreset extends string>({
                     key={preset.id}
                     type="button"
                     onClick={() => onChangeTier(preset.id)}
-                    className={`btn-tactile min-h-[40px] whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium ${
+                    className={`btn-tactile min-h-[44px] whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium ${
                       active
                         ? "border-accent bg-accent text-white"
                         : "border-line-strong bg-canvas text-ink-strong"
@@ -556,7 +553,7 @@ export function MobileFilterSheet<TPreset extends string>({
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                   pdfOnly
-                    ? "border-ok bg-ok text-white"
+                    ? "border-ok-solid bg-ok-solid text-white"
                     : "border-line-strong bg-surface"
                 }`}
               >
@@ -577,7 +574,7 @@ export function MobileFilterSheet<TPreset extends string>({
                     key={src.id}
                     type="button"
                     onClick={() => onToggleSource(src.id)}
-                    className={`btn-tactile inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium ${
+                    className={`btn-tactile inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium ${
                       active
                         ? "border-accent bg-accent/12 text-accent-soft"
                         : "border-line-strong bg-canvas text-ink-secondary"
@@ -603,7 +600,7 @@ export function MobileFilterSheet<TPreset extends string>({
                     key={y.value || "all"}
                     type="button"
                     onClick={() => onChangeYearFrom(y.value)}
-                    className={`btn-tactile min-h-[40px] whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium ${
+                    className={`btn-tactile min-h-[44px] whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium ${
                       active
                         ? "border-accent bg-accent/12 font-semibold text-accent-soft"
                         : "border-line-strong bg-canvas text-ink-strong"

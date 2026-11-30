@@ -41,13 +41,19 @@ export function LegalPageShell({
 }: LegalPageShellProps) {
   return (
     <div className="min-h-screen bg-canvas px-4 py-8 pb-16 text-ink sm:px-8 sm:py-12">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Lewati ke konten utama
+      </a>
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-body transition-colors hover:border-accent-soft/45 hover:text-heading"
+            className="btn-tactile inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-body transition-colors hover:border-accent-soft/45 hover:text-heading"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-accent-soft" />
+            <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
             Kembali ke SmartSari
           </Link>
 
@@ -55,18 +61,19 @@ export function LegalPageShell({
         </div>
 
         <header className="mb-8 border-b border-line pb-7">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-tint">
-            {badgeIcon}
-            <span>{badgeLabel}</span>
-          </div>
           <h1 className="editorial-serif text-3xl font-medium leading-[1.12] tracking-[-0.025em] text-heading sm:text-4xl">
             {title}
           </h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-7 text-ink-body">
             {subtitle}
           </p>
-          <p className="mt-4 text-xs font-medium text-ink-muted">
-            {metaText}
+          <p className="mt-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-muted">
+            <span aria-hidden="true" className="inline-flex text-accent-soft">
+              {badgeIcon}
+            </span>
+            <span>{badgeLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span>{metaText}</span>
           </p>
 
           {toc && toc.length > 0 && (
@@ -78,7 +85,7 @@ export function LegalPageShell({
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className="rounded-full border border-line-strong bg-surface px-3 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent-soft/45 hover:text-heading"
+                  className="inline-flex min-h-[44px] sm:min-h-[32px] items-center rounded-lg border border-line-strong bg-surface px-3 py-1 text-xs sm:text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent-soft/45 hover:text-heading"
                 >
                   {item.label}
                 </a>
@@ -87,7 +94,9 @@ export function LegalPageShell({
           )}
         </header>
 
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
 
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-xs text-ink-muted">
           <span>

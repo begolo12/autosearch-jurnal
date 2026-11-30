@@ -466,7 +466,7 @@ export function PaperCard({
         <button
           type="button"
           onClick={() => onOpenReader(paper, !paper.pdfUrl)}
-          className="text-left text-[17px] font-semibold leading-[1.35] tracking-[-0.015em] text-heading hover:text-accent sm:text-[18px]"
+          className="text-left text-[17px] font-semibold leading-[1.35] tracking-[-0.015em] text-heading hover:text-accent-soft sm:text-[18px]"
         >
           {translatedAbstract ? translatedAbstract.title : paper.title}
         </button>
@@ -501,7 +501,7 @@ export function PaperCard({
               <button
                 type="button"
                 onClick={() => setExpandedAbstract((v) => !v)}
-                className="inline-flex min-h-[32px] items-center gap-0.5 whitespace-nowrap text-accent-soft hover:underline"
+                className="inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-0.5 whitespace-nowrap text-accent-soft hover:underline"
               >
                 {expandedAbstract ? (
                   <>
@@ -523,7 +523,7 @@ export function PaperCard({
                   ? setTranslatedAbstract(null)
                   : void handleTranslateAbstract()
               }
-              className="inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap text-ink-secondary transition-colors hover:text-accent-soft disabled:opacity-60"
+              className="inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1.5 whitespace-nowrap text-ink-secondary transition-colors hover:text-accent-soft disabled:opacity-60"
             >
               {translatingAbstract ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
@@ -556,7 +556,7 @@ export function PaperCard({
                     })
                     .catch(() => {});
                 }}
-                className="inline-flex min-h-[32px] items-center gap-1 whitespace-nowrap text-ink-secondary transition-colors hover:text-accent-soft"
+                className="inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1 whitespace-nowrap text-ink-secondary transition-colors hover:text-accent-soft"
               >
                 {copiedTranslation ? (
                   <>
@@ -577,7 +577,7 @@ export function PaperCard({
                 type="button"
                 disabled={loadingTakeaways}
                 onClick={() => void handleExtractTakeaways()}
-                className="inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap text-ink-secondary transition-colors hover:text-accent-soft disabled:opacity-60"
+                className="inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-1.5 whitespace-nowrap text-ink-secondary transition-colors hover:text-accent-soft disabled:opacity-60"
               >
                 {loadingTakeaways ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
@@ -1003,11 +1003,12 @@ export function PaperCard({
             >
               <input
                 type="text"
+                aria-label="Nama folder koleksi baru"
                 value={quickProjectName}
                 onChange={(e) => setQuickProjectName(e.target.value)}
                 placeholder="Buat folder baru (mis. Skripsi Bab 2)..."
                 maxLength={80}
-                className="min-h-[36px] min-w-[180px] flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
+                className="min-h-[44px] sm:min-h-[36px] min-w-[180px] flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
               />
               <button
                 type="submit"
@@ -1016,7 +1017,7 @@ export function PaperCard({
                   bookmarkPending ||
                   !quickProjectName.trim()
                 }
-                className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                className="btn-tactile inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
               >
                 {creatingQuickProject ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1211,6 +1212,7 @@ export function PaperCard({
                 Folder:
               </span>
               <select
+                aria-label="Pilih folder koleksi"
                 value={projectId || ""}
                 onChange={(e) => {
                   const nextProjectId = e.target.value || null;
@@ -1218,7 +1220,7 @@ export function PaperCard({
                     projectId: nextProjectId,
                   });
                 }}
-                className="rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink focus:border-accent-soft focus:outline-none"
+                className="min-h-[44px] sm:min-h-[32px] rounded-lg border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink focus:border-accent-soft"
               >
                 <option value="">Tanpa Folder</option>
                 {projects.map((p) => (
@@ -1232,6 +1234,7 @@ export function PaperCard({
 
           <div>
             <textarea
+              aria-label="Catatan riset untuk artikel ini"
               rows={2}
               value={noteDraft}
               onChange={(e) => setNoteDraft(e.target.value)}
@@ -1245,7 +1248,7 @@ export function PaperCard({
                 }
               }}
               placeholder="Tulis catatan pribadi untuk artikel ini (poin penting, bagian kutipan, dll)..."
-              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
             />
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="text-[11px] text-ink-muted">

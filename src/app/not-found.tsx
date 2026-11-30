@@ -19,9 +19,9 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="btn-tactile mt-6 inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
+          className="btn-tactile mt-6 inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-accent px-5 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
           Kembali ke SmartSari by AirEvo
         </Link>
       </div>

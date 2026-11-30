@@ -318,9 +318,9 @@ export function GlossaryGuideView({
       {/* Desktop Left Quiet Contents & Category Rail */}
       <aside className="hidden space-y-6 lg:sticky lg:top-[84px] lg:block">
         <nav aria-label="Daftar isi panduan" className="space-y-1">
-          <h2 className="mb-2 text-xs font-semibold text-heading">
+          <p className="mb-2 text-xs font-semibold text-heading">
             Daftar isi
-          </h2>
+          </p>
           <a
             href="#panduan-alur"
             className="block py-1 text-[13px] text-ink-secondary transition-colors hover:text-heading active:opacity-75"
@@ -342,9 +342,9 @@ export function GlossaryGuideView({
         </nav>
 
         <div className="border-t border-line pt-5">
-          <h2 className="mb-2.5 text-xs font-semibold text-heading">
+          <p className="mb-2.5 text-xs font-semibold text-heading">
             Kelompok istilah
-          </h2>
+          </p>
           <div className="space-y-1">
             {GLOSSARY_CATEGORIES.map((cat) => {
               const count =
@@ -395,11 +395,12 @@ export function GlossaryGuideView({
             />
             <input
               id="glossary-search"
+              aria-label="Cari istilah di kamus"
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari istilah, mis. Q1, SINTA, DOI, RIS..."
-              className="min-h-[42px] w-full rounded-lg border border-line-strong bg-surface py-2 pl-9 pr-9 text-sm text-heading placeholder:text-ink-muted focus:border-accent focus:outline-none"
+              className="min-h-[44px] sm:min-h-[42px] w-full rounded-lg border border-line-strong bg-surface py-2 pl-9 pr-9 text-sm text-heading placeholder:text-ink-muted focus:border-accent"
             />
             {searchTerm.trim().length > 0 && (
               <button
@@ -575,7 +576,7 @@ export function GlossaryGuideView({
           <div className="divide-y divide-line border-y border-line">
             {FAQ_ITEMS.map((item) => (
               <details key={item.q} className="group py-3.5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-heading hover:text-accent [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-heading hover:text-accent-soft [&::-webkit-details-marker]:hidden">
                   <span>{item.q}</span>
                   <ChevronDown
                     aria-hidden="true"

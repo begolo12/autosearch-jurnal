@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertCircle,
   BookOpenText,
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { FootnoteLinkedText, jumpToAnchor } from "@/lib/footnote-links";
 import { notifyQuotaUpdated } from "@/lib/local-cache";
+import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import type {
   CitationStyleOption,
@@ -74,6 +75,8 @@ export function LiteratureMatrixModal({
   onClose,
 }: LiteratureMatrixModalProps) {
   useBodyScrollLock(true);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
   const [activeSection, setActiveSection] = useState<
     "matrix" | "draft" | "discussion"
   >("matrix");
@@ -299,12 +302,16 @@ export function LiteratureMatrixModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/75 p-0 backdrop-blur-sm sm:p-2.5"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/65 p-0 sm:p-2.5"
       role="dialog"
       aria-modal="true"
       aria-label="Tabel Perbandingan Jurnal"
     >
-      <div className="animate-modal-in flex h-[100dvh] w-full max-w-none flex-col overflow-hidden border-line-strong bg-surface text-ink shadow-2xl sm:h-[94vh] sm:rounded-2xl sm:border">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-modal-in flex h-[100dvh] w-full max-w-none flex-col overflow-hidden border-line-strong bg-surface text-ink shadow-2xl sm:h-[94vh] sm:rounded-2xl sm:border"
+      >
         {/* Streamlined Header */}
         <header className="shrink-0 border-b border-line bg-surface px-4 py-3 sm:px-6">
           <div className="flex items-start justify-between gap-3">
@@ -326,7 +333,7 @@ export function LiteratureMatrixModal({
               type="button"
               onClick={onClose}
               aria-label="Tutup Matriks Literatur"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading sm:h-9 sm:w-9"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-elevated text-ink-secondary transition-colors hover:border-line-hover hover:text-heading sm:h-9 sm:w-9"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -446,7 +453,7 @@ export function LiteratureMatrixModal({
                   value={userFinding}
                   onChange={(e) => setUserFinding(e.target.value)}
                   placeholder="Contoh: hasil uji kami menunjukkan akurasi meningkat 12% pada sampel lokal..."
-                  className="w-full rounded-lg border border-line-strong bg-surface p-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                  className="w-full rounded-lg border border-line-strong bg-surface p-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
                 />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                   <span className="text-xs text-ink-secondary">
@@ -621,7 +628,7 @@ export function LiteratureMatrixModal({
                       value={draftTopic}
                       onChange={(e) => setDraftTopic(e.target.value)}
                       placeholder="Contoh: penerapan machine learning pada diagnosis klinis"
-                      className="min-h-[40px] w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+                      className="min-h-[44px] sm:min-h-[40px] w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent-soft"
                     />
                   </div>
 
@@ -983,7 +990,7 @@ export function LiteratureMatrixModal({
             {viewMode === "table" ? (
               <div className="-mx-4 overflow-x-auto border-y border-line-strong bg-canvas sm:-mx-6">
                 <table className="w-full min-w-[1120px] table-fixed border-collapse text-left text-[13px]">
-                  <thead className="sticky top-0 z-10 bg-elevated/95 backdrop-blur-sm">
+                  <thead className="sticky top-0 z-10 bg-elevated">
                     <tr className="divide-x divide-line/60 border-b border-line-strong text-xs font-semibold text-ink-secondary">
                       <th className="sticky left-0 z-20 w-[22%] min-w-[230px] bg-elevated/95 px-4 py-3 font-semibold text-heading">
                         Jurnal

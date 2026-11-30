@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import {
   AlertTriangle,
@@ -289,18 +290,24 @@ export function SettingsModal({
       : 0;
 
   useBodyScrollLock(true);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
 
   return (
     <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-x-0 top-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 flex items-end justify-center overscroll-contain bg-canvas p-0 md:inset-0 md:z-50 md:items-center md:bg-black/55 md:p-4"
+      className="fixed inset-x-0 top-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-40 flex items-end justify-center overscroll-contain bg-canvas p-0 md:inset-0 md:z-50 md:items-center md:bg-black/65 md:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Pengaturan SmartSari"
     >
-      <div className="animate-sheet-up sm:animate-modal-in h-full max-h-full w-full overflow-y-auto overscroll-contain bg-surface p-5 pb-8 text-ink md:h-auto md:max-h-[92vh] md:max-w-lg md:rounded-2xl md:border md:border-line-strong md:p-6 md:shadow-floating">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-sheet-up sm:animate-modal-in h-full max-h-full w-full overflow-y-auto overscroll-contain bg-surface p-5 pb-8 text-ink md:h-auto md:max-h-[92vh] md:max-w-lg md:rounded-2xl md:border md:border-line-strong md:p-6 md:shadow-floating"
+      >
         <div
           aria-hidden="true"
           className="hidden"
@@ -652,7 +659,7 @@ export function SettingsModal({
                   <span className="mb-1 block text-xs font-medium text-ink-body">
                     Nama Lengkap
                   </span>
-                  <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                  <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                     <User className="h-4 w-4 shrink-0 text-ink-muted" />
                     <input
                       type="text"
@@ -689,7 +696,7 @@ export function SettingsModal({
                     <span className="mb-1 block text-xs font-medium text-ink-body">
                       Kata Sandi Saat Ini
                     </span>
-                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                       <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                       <input
                         type={showPwd ? "text" : "password"}
@@ -720,7 +727,7 @@ export function SettingsModal({
                     <span className="mb-1 block text-xs font-medium text-ink-body">
                       Kata Sandi Baru
                     </span>
-                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                       <Shield className="h-4 w-4 shrink-0 text-ink-muted" />
                       <input
                         type={showPwd ? "text" : "password"}
@@ -739,7 +746,7 @@ export function SettingsModal({
                     <span className="mb-1 block text-xs font-medium text-ink-body">
                       Ulangi Kata Sandi Baru
                     </span>
-                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                       <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                       <input
                         type={showPwd ? "text" : "password"}
@@ -945,7 +952,7 @@ export function SettingsModal({
                     value={deletePassword}
                     onChange={(e) => setDeletePassword(e.target.value)}
                     placeholder="Masukkan kata sandi Anda"
-                    className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 text-sm text-heading placeholder:text-ink-muted focus:border-danger focus:outline-none"
+                    className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 text-sm text-heading placeholder:text-ink-muted focus:border-danger"
                   />
                 </label>
 
@@ -960,14 +967,14 @@ export function SettingsModal({
                     value={deleteConfirm}
                     onChange={(e) => setDeleteConfirm(e.target.value)}
                     placeholder="HAPUS"
-                    className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 text-sm font-semibold text-heading placeholder:text-ink-muted focus:border-danger focus:outline-none"
+                    className="w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 text-sm font-semibold text-heading placeholder:text-ink-muted focus:border-danger"
                   />
                 </label>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-tactile flex w-full items-center justify-center gap-2 rounded-xl bg-danger py-2.5 text-sm font-semibold text-white hover:bg-danger/90 disabled:opacity-60"
+                  className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-danger-solid py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

@@ -77,12 +77,12 @@ export function ThemeQuickToggle() {
       title={
         resolved === "light" ? "Mode Terang (klik untuk Gelap)" : "Mode Gelap (klik untuk Terang)"
       }
-      className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-body transition-colors hover:border-accent-soft/45 hover:text-heading"
+      className="btn-tactile inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-body transition-colors hover:border-accent-soft/45 hover:text-heading"
     >
       {resolved === "light" ? (
-        <Moon className="h-3.5 w-3.5 text-accent-soft" />
+        <Moon aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
       ) : (
-        <Sun className="h-3.5 w-3.5 text-accent-soft" />
+        <Sun aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
       )}
       <span>{resolved === "light" ? "Gelap" : "Terang"}</span>
     </button>

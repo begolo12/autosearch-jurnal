@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { getActiveResolvedTheme } from "@/lib/appearance";
+import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
 import type { AuthUser } from "@/lib/types";
 
@@ -470,11 +471,12 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
           <input
             type="text"
             inputMode="numeric"
+            aria-label="Jawaban verifikasi keamanan"
             required
             value={challengeAnswer}
             onChange={(e) => setChallengeAnswer(e.target.value)}
             placeholder="Jawaban angka"
-            className="min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm text-heading placeholder:text-ink-muted focus:border-accent-soft focus:outline-none"
+            className="min-h-[44px] sm:min-h-[36px] min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm text-heading placeholder:text-ink-muted focus:border-accent-soft"
           />
         </div>
       )}
@@ -482,36 +484,31 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
   );
 
   useBodyScrollLock(true);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
 
   return (
     <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain bg-black/55 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain bg-black/65 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Akun SmartSari"
     >
-      <div className="animate-sheet-up sm:animate-modal-in max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line-strong bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-floating sm:max-h-[92vh] sm:max-w-md sm:rounded-2xl sm:border sm:p-6">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-sheet-up sm:animate-modal-in max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border-t border-line-strong bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-floating sm:max-h-[92vh] sm:max-w-md sm:rounded-2xl sm:border sm:p-6"
+      >
         <div
           aria-hidden="true"
           className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-hover sm:hidden"
         />
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent-soft">
               <BrandMark className="h-5 w-5" />
             </span>
             <div>
@@ -610,7 +607,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Email Akun Terdaftar
                 </span>
-                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
+                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45 focus-within:ring-2 focus-within:ring-accent/20">
                   <Mail className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type="email"
@@ -640,7 +637,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Kode OTP Email (6 Digit)
                 </span>
-                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft">
+                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                   <KeyRound className="h-4 w-4 shrink-0 text-accent-soft" />
                   <input
                     type="text"
@@ -663,7 +660,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Kata Sandi Baru
                 </span>
-                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                   <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type={showPassword ? "text" : "password"}
@@ -765,7 +762,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Konfirmasi Kata Sandi Baru
                 </span>
-                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                   <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type={showConfirmPassword ? "text" : "password"}
@@ -842,7 +839,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Kode OTP Email (6 Digit)
                 </span>
-                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft">
+                <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2.5 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                   <KeyRound className="h-4 w-4 shrink-0 text-accent-soft" />
                   <input
                     type="text"
@@ -886,7 +883,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                   <span className="mb-1 block text-xs font-medium text-ink-body">
                     Nama Lengkap
                   </span>
-                  <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
+                  <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45 focus-within:ring-2 focus-within:ring-accent/20">
                     <User className="h-4 w-4 shrink-0 text-ink-muted" />
                     <input
                       type="text"
@@ -908,7 +905,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Email
                 </span>
-                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
+                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45 focus-within:ring-2 focus-within:ring-accent/20">
                   <Mail className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type="email"
@@ -928,7 +925,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                 <span className="mb-1 block text-xs font-medium text-ink-body">
                   Kata Sandi
                 </span>
-                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent/20">
+                <div className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3.5 transition-colors focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45 focus-within:ring-2 focus-within:ring-accent/20">
                   <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                   <input
                     type={showPassword ? "text" : "password"}
@@ -1049,7 +1046,7 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
                     <span className="mb-1 block text-xs font-medium text-ink-body">
                       Konfirmasi Kata Sandi
                     </span>
-                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft">
+                    <div className="flex items-center gap-2.5 rounded-xl border border-line-strong bg-canvas px-3 py-2 focus-within:border-accent-soft focus-within:ring-2 focus-within:ring-accent-soft/45">
                       <Lock className="h-4 w-4 shrink-0 text-ink-muted" />
                       <input
                         type={showConfirmPassword ? "text" : "password"}

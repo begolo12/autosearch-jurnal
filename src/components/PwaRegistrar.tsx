@@ -74,8 +74,9 @@ export function PwaRegistrar() {
     <div className="relative">
       <button
         type="button"
+        aria-label="Pasang aplikasi SmartSari"
         onClick={() => void handleInstall()}
-        className="btn-tactile inline-flex min-h-[38px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent/60 hover:text-heading"
+        className="btn-tactile inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-strong hover:border-accent/60 hover:text-heading"
       >
         {installPrompt ? (
           <Download aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
@@ -86,15 +87,16 @@ export function PwaRegistrar() {
       </button>
 
       {showIosGuide && (
-        <div className="animate-panel-open absolute right-0 top-11 z-40 w-64 rounded-xl border border-line-strong bg-surface p-3.5 text-xs text-ink shadow-xl">
+        <div className="animate-panel-open absolute right-0 top-12 z-40 w-64 rounded-xl border border-line-strong bg-surface p-3.5 text-xs text-ink shadow-xl">
           <div className="mb-1 flex items-center justify-between font-semibold text-heading">
             <span>Pasang SmartSari di iPhone/iPad</span>
             <button
               type="button"
+              aria-label="Tutup panduan pemasangan"
               onClick={() => setShowIosGuide(false)}
-              className="text-ink-secondary hover:text-heading"
+              className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-secondary hover:bg-elevated hover:text-heading"
             >
-              <X className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           </div>
           <p className="text-[11px] leading-relaxed text-ink-secondary">
