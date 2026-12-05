@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: "Apakah SmartSari bisa merapikan daftar pustaka?",
-    a: "Bisa. Simpan artikel yang Anda temukan ke bookmark, lalu ekspor daftar pustaka ke format Word (.docx) yang sudah dirapikan — cocok untuk skripsi, tesis, dan laporan penelitian.",
+    a: "Bisa. Simpan artikel yang Anda temukan ke bookmark, lalu ekspor daftar pustaka ke format Word (.docx) yang sudah dirapikan, cocok untuk skripsi, tesis, dan laporan penelitian.",
   },
 ];
 
@@ -76,7 +76,7 @@ export default function CariJurnalPage() {
         badgeIcon={<BookOpenCheck className="h-3.5 w-3.5" />}
         badgeLabel="Panduan Pencarian Jurnal"
         title="Cari Jurnal Ilmiah Gratis dengan SmartSari"
-        subtitle="SmartSari adalah mesin pencari jurnal ilmiah, buku ajar, dan novel terbuka. Temukan referensi untuk skripsi, tesis, atau penelitian, baca langsung dalam bahasa Indonesia, dan rapikan daftar pustakanya — semuanya dari satu tempat."
+        subtitle="SmartSari adalah mesin pencari jurnal ilmiah, buku ajar, dan novel terbuka. Temukan referensi untuk skripsi, tesis, atau penelitian, baca langsung dalam bahasa Indonesia, dan rapikan daftar pustakanya, semuanya dari satu tempat."
         metaText="SmartSari by AirEvo · Panduan Pencarian Jurnal"
         currentPath="/cari-jurnal"
       >
@@ -95,7 +95,7 @@ export default function CariJurnalPage() {
                 buku ajar, atau novel terbuka.
               </li>
               <li>
-                Baca artikel langsung di SmartSari — termasuk PDF — atau
+                Baca artikel langsung di SmartSari, termasuk PDF-nya, atau
                 terjemahkan ke bahasa Indonesia bila artikel berbahasa asing.
               </li>
               <li>

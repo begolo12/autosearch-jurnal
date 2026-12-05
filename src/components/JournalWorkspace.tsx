@@ -2,7 +2,14 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   AlertCircle,
   ArrowUp,
@@ -147,7 +154,11 @@ import {
 
 type ActiveTab = "search" | "bookmarks" | "conversions" | "history" | "guide";
 
-export function JournalWorkspace() {
+export function JournalWorkspace({
+  children,
+}: {
+  children?: ReactNode;
+}) {
   const [activeTab, setActiveTab] = useState<ActiveTab>("search");
   const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("light");
 
@@ -4324,7 +4335,9 @@ export function JournalWorkspace() {
           )}
         </main>
 
-        <footer className="mx-auto mt-auto hidden w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 border-t border-line px-4 pb-6 pt-4 text-xs text-ink-muted sm:px-6 lg:px-8 md:flex md:pb-5">
+        {children}
+
+        <footer className="mx-auto mt-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3 border-t border-line px-4 pb-6 pt-4 text-xs text-ink-muted sm:px-6 lg:px-8 md:pb-5">
           <span>
             &copy; 2026{" "}
             <strong className="font-semibold text-ink-secondary">
@@ -4338,25 +4351,25 @@ export function JournalWorkspace() {
           >
             <Link
               href="/ketentuan"
-              className="transition-colors hover:text-accent-soft"
+              className="inline-flex min-h-[44px] items-center transition-colors hover:text-accent-soft"
             >
               Ketentuan
             </Link>
             <Link
               href="/privasi"
-              className="transition-colors hover:text-accent-soft"
+              className="inline-flex min-h-[44px] items-center transition-colors hover:text-accent-soft"
             >
               Privasi
             </Link>
             <Link
               href="/lisensi"
-              className="transition-colors hover:text-accent-soft"
+              className="inline-flex min-h-[44px] items-center transition-colors hover:text-accent-soft"
             >
               Lisensi &amp; Atribusi
             </Link>
             <Link
               href="/kontak"
-              className="transition-colors hover:text-accent-soft"
+              className="inline-flex min-h-[44px] items-center transition-colors hover:text-accent-soft"
             >
               Kontak &amp; Bantuan
             </Link>

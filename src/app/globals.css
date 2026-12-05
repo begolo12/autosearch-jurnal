@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Skala tipe kanonik (R-31: satu skala untuk seluruh UI, bebas tema).
+   Target migrasi bertahap: ukuran arbitrary text-[Npx] -> var(--text-N). */
+:root {
+  --text-2: 0.6875rem; /* 11px — micro label */
+  --text-3: 0.8125rem; /* 13px — UI sekunder */
+  --text-4: 0.875rem;  /* 14px — UI utama */
+  --text-5: 1rem;      /* 16px — body */
+  --text-6: 1.25rem;   /* 20px — subheading */
+  --text-7: 1.75rem;   /* 28px — heading halaman */
+}
+
 :root,
 [data-theme="light"] {
   color-scheme: light;

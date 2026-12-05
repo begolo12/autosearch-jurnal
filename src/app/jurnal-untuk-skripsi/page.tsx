@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: "Bolehkah skripsi mengutip jurnal berbahasa Inggris?",
-    a: "Boleh dan justru dianjurkan — sebagian besar dosen pembimbing mengharapkan referensi internasional. Kalau bahasa Inggris menjadi kendala, SmartSari dapat menerjemahkan artikel langsung ke bahasa Indonesia sehingga Anda tetap bisa memahami dan mengutipnya dengan benar.",
+    a: "Boleh dan justru dianjurkan; sebagian besar dosen pembimbing mengharapkan referensi internasional. Kalau bahasa Inggris menjadi kendala, SmartSari dapat menerjemahkan artikel langsung ke bahasa Indonesia sehingga Anda tetap bisa memahami dan mengutipnya dengan benar.",
   },
   {
     q: "Apakah artikel dari SmartSari bisa dipakai sebagai sitasi resmi?",
@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "Bagaimana jika jurnal yang dibutuhkan tidak ditemukan?",
-    a: "Coba variasikan kata kunci ke istilah yang lebih umum atau lebih spesifik, ganti bahasa pencarian, atau periksa artikel yang mengutip artikel serupa. Jika tetap tidak ada, topik Anda mungkin terlalu sempit — konsultasikan pembatasan topik dengan dosen pembimbing.",
+    a: "Coba variasikan kata kunci ke istilah yang lebih umum atau lebih spesifik, ganti bahasa pencarian, atau periksa artikel yang mengutip artikel serupa. Jika tetap tidak ada, topik Anda mungkin terlalu sempit. Konsultasikan pembatasan topik dengan dosen pembimbing.",
   },
 ];
 
@@ -44,7 +44,7 @@ const sections = [
   },
   {
     title: "Target yang realistis: 20-40 referensi inti",
-    body: "Mayoritas berupa artikel jurnal 5-10 tahun terakhir, ditambah beberapa sumber teori klasik. Tak perlu mengejar ratusan referensi — pembimbing menilai bagaimana Anda menggunakan referensi, bukan seberapa panjang daftar pustakanya.",
+    body: "Mayoritas berupa artikel jurnal 5-10 tahun terakhir, ditambah beberapa sumber teori klasik. Tak perlu mengejar ratusan referensi: pembimbing menilai bagaimana Anda menggunakan referensi, bukan seberapa panjang daftar pustakanya.",
   },
   {
     title: "Kenali tiga jenis artikel yang dibutuhkan skripsi",
@@ -56,11 +56,11 @@ const sections = [
   },
   {
     title: "Kelola referensi sejak hari pertama",
-    body: "Setiap artikel relevan langsung disimpan, bukan dicatat bebas di Word terpisah. Di SmartSari, cukup tekan bookmark lalu ekspor ke Word saat bab selesai — penulisan daftar pustaka sudah terformat rapi, tinggal disesuaikan dengan gaya selingkung kampus Anda (APA, Harvard, dan lainnya).",
+    body: "Setiap artikel relevan langsung disimpan, bukan dicatat bebas di Word terpisah. Di SmartSari, cukup tekan bookmark lalu ekspor ke Word saat bab selesai; penulisan daftar pustaka sudah terformat rapi, tinggal disesuaikan dengan gaya selingkung kampus Anda (APA, Harvard, dan lainnya).",
   },
   {
     title: "Manfaatkan terjemahan untuk literatur internasional",
-    body: "Skripsi dengan referensi internasional biasanya dinilai lebih tinggi. Kalau bahasa Inggris jadi hambatan, buka artikelnya di SmartSari dan baca versi terjemahan Indonesia — lalu kutip dari artikel aslinya, bukan dari terjemahannya.",
+    body: "Skripsi dengan referensi internasional biasanya dinilai lebih tinggi. Kalau bahasa Inggris jadi hambatan, buka artikelnya di SmartSari dan baca versi terjemahan Indonesia, lalu kutip dari artikel aslinya, bukan dari terjemahannya.",
   },
 ];
 

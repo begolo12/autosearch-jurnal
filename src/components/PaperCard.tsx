@@ -851,7 +851,7 @@ export function PaperCard({
               (paper.doi ? `https://doi.org/${paper.doi}` : "");
             if (!shareUrl) return null;
             const shareText = `${paper.title}${paper.year ? ` (${paper.year})` : ""}${
-              paper.venue ? ` — ${paper.venue}` : ""
+              paper.venue ? ` · ${paper.venue}` : ""
             }\n${shareUrl}\n\nDitemukan via SmartSari (smartsari.my.id)`;
             return (
               <a

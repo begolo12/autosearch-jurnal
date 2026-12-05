@@ -52,7 +52,7 @@ const steps = [
   },
   {
     title: "Cari di satu tempat yang menggabungkan banyak sumber",
-    body: "Alih-alih membuka satu per satu basis data, gunakan mesin pencari yang menelusuri banyak perpustakaan digital sekaligus — misalnya SmartSari, yang mencari artikel jurnal terbuka dari berbagai sumber dan menampilkannya dalam satu daftar.",
+    body: "Alih-alih membuka satu per satu basis data, gunakan mesin pencari yang menelusuri banyak perpustakaan digital sekaligus, misalnya SmartSari, yang mencari artikel jurnal terbuka dari berbagai sumber dan menampilkannya dalam satu daftar.",
   },
   {
     title: "Saring hasil dengan filter tahun dan jenis dokumen",
@@ -68,7 +68,7 @@ const steps = [
   },
   {
     title: "Catat referensi sejak artikel pertama",
-    body: "Simpan setiap artikel relevan ke bookmark saat ditemukan, bukan saat menulis. Di SmartSari, bookmark dapat diekspor langsung menjadi daftar pustaka Word yang rapi — menghemat berjam-jam pekerjaan di akhir.",
+    body: "Simpan setiap artikel relevan ke bookmark saat ditemukan, bukan saat menulis. Di SmartSari, bookmark dapat diekspor langsung menjadi daftar pustaka Word yang rapi, sehingga menghemat berjam-jam pekerjaan di akhir.",
   },
 ];
 
@@ -83,7 +83,7 @@ export default function CaraMencariJurnalPage() {
         badgeIcon={<ListOrdered className="h-3.5 w-3.5" />}
         badgeLabel="Panduan Penelitian"
         title="Cara Mencari Jurnal Ilmiah yang Tepat"
-        subtitle="Panduan langkah demi langkah untuk mahasiswa dan peneliti: dari merumuskan kata kunci sampai daftar pustaka rapi. Berlaku untuk skripsi, tesis, dan penelitian lainnya — semua langkah bisa dikerjakan gratis dengan SmartSari."
+        subtitle="Panduan langkah demi langkah untuk mahasiswa dan peneliti: dari merumuskan kata kunci sampai daftar pustaka rapi. Berlaku untuk skripsi, tesis, dan penelitian lainnya. Semua langkah bisa dikerjakan gratis dengan SmartSari."
         metaText="SmartSari by AirEvo · Panduan Penelitian"
         currentPath="/cara-mencari-jurnal-ilmiah"
       >

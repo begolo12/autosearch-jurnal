@@ -8,14 +8,14 @@ const SITE_URL = "https://smartsari.my.id";
 export const metadata: Metadata = {
   title: "Situs Cari Jurnal Ilmiah: Mana yang Terbaik? | SmartSari",
   description:
-    "Perbandingan situs cari jurnal ilmiah: Garuda, DOAJ, Google Scholar, OpenAlex, dan lainnya — kelebihan, keterbatasan, dan cara memakainya bersama-sama. Termasuk cara mencari semuanya sekaligus lewat SmartSari.",
+    "Perbandingan situs cari jurnal ilmiah: Garuda, DOAJ, Google Scholar, OpenAlex, dan lainnya: kelebihan, keterbatasan, dan cara memakainya bersama-sama. Termasuk cara mencari semuanya sekaligus lewat SmartSari.",
   alternates: { canonical: `${SITE_URL}/situs-cari-jurnal` },
 };
 
 const faqs = [
   {
     q: "Situs apa yang paling baik untuk mencari jurnal Indonesia?",
-    a: "Untuk jurnal Indonesia, Garuda (garuda.kemdikbud.go.id) paling lengkap karena menjadi repositori nasional. Namun antarmukanya berupa basis data manual — Anda harus membuka banyak artikel satu per satu. SmartSari mempermudah dengan menelusuri banyak sumber sekaligus dan meringkas isi artikel dengan AI.",
+    a: "Untuk jurnal Indonesia, Garuda (garuda.kemdikbud.go.id) paling lengkap karena menjadi repositori nasional. Namun antarmukanya berupa basis data manual, jadi Anda harus membuka banyak artikel satu per satu. SmartSari mempermudah dengan menelusuri banyak sumber sekaligus dan meringkas isi artikel dengan AI.",
   },
   {
     q: "Apakah Google Scholar cukup?",
@@ -56,7 +56,7 @@ const sources = [
     name: "DOAJ",
     url: "https://doaj.org",
     kind: "Direktori open access dunia",
-    pros: "Kurasi ketat — jurnal yang masuk lolos pemeriksaan kualitas.",
+    pros: "Kurasi ketat: jurnal yang masuk lolos pemeriksaan kualitas.",
     cons: "Cakupan jurnal Indonesia terbatas; antarmuka berbahasa Inggris.",
   },
   {
@@ -70,7 +70,7 @@ const sources = [
     name: "OpenAlex / Crossref / Europe PMC",
     url: "https://openalex.org",
     kind: "Basis data metadata terbuka",
-    pros: "Data terstruktur lengkap (DOI, sitasi, afiliasi) — ini yang banyak dipakai aplikasi riset.",
+    pros: "Data terstruktur lengkap (DOI, sitasi, afiliasi), dan itu yang banyak dipakai aplikasi riset.",
     cons: "Berupa basis data mentah, kurang nyaman untuk dibaca langsung oleh mahasiswa.",
   },
 ];
@@ -86,7 +86,7 @@ export default function SitusCariJurnalPage() {
         badgeIcon={<Globe2 className="h-3.5 w-3.5" />}
         badgeLabel="Referensi Sumber"
         title="Situs Cari Jurnal Ilmiah: Pilih yang Mana?"
-        subtitle="Setiap situs punya kekuatan dan keterbatasannya sendiri. Panduan ini merangkum sumber-sumber utama untuk mencari jurnal ilmiah — dan cara menggabungkannya agar penelitian Anda lebih cepat."
+        subtitle="Setiap situs punya kekuatan dan keterbatasannya sendiri. Panduan ini merangkum sumber-sumber utama untuk mencari jurnal ilmiah, dan cara menggabungkannya agar penelitian Anda lebih cepat."
         metaText="SmartSari by AirEvo · Referensi Sumber"
         currentPath="/situs-cari-jurnal"
       >
