@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Newsreader, Source_Sans_3 } from "next/font/google";
 import { ThemeSync } from "@/components/ThemeSync";
 import { APPEARANCE_INIT_SCRIPT } from "@/lib/appearance";
@@ -143,6 +144,16 @@ export default function RootLayout({
       <body className="min-h-full bg-canvas text-ink font-sans">
         <ThemeSync />
         {children}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-JDBEJH3GYX"
+          strategy="afterInteractive"
+        />
+        <Script id="ga4" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JDBEJH3GYX');`}
+        </Script>
       </body>
     </html>
   );
