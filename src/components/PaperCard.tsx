@@ -23,6 +23,7 @@ import {
   MoreHorizontal,
   Plus,
   Quote,
+  Share2,
   Square,
   StickyNote,
   Trash2,
@@ -842,6 +843,28 @@ export function PaperCard({
               <span>{note ? "Edit Folder & Catatan" : "Folder & Catatan"}</span>
             </button>
           )}
+
+          {(() => {
+            const shareUrl =
+              paper.landingUrl ||
+              paper.pdfUrl ||
+              (paper.doi ? `https://doi.org/${paper.doi}` : "");
+            if (!shareUrl) return null;
+            const shareText = `${paper.title}${paper.year ? ` (${paper.year})` : ""}${
+              paper.venue ? ` — ${paper.venue}` : ""
+            }\n${shareUrl}\n\nDitemukan via SmartSari (smartsari.my.id)`;
+            return (
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 font-medium text-ink-strong hover:border-line-hover hover:text-heading"
+              >
+                <Share2 className="h-3.5 w-3.5 text-accent-soft" />
+                <span>Bagikan via WhatsApp</span>
+              </a>
+            );
+          })()}
 
           <button
             type="button"

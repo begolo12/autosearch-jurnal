@@ -236,6 +236,22 @@ const MODE_BADGE: Record<string, string> = {
   summary_id: "Ringkasan Poin",
 };
 
+function formatRelativeAge(iso: string, now: number): string {
+  const ts = new Date(iso).getTime();
+  if (!Number.isFinite(ts)) return "";
+  const mins = Math.max(0, Math.round((now - ts) / 60000));
+  if (mins < 1) return "baru saja";
+  if (mins < 60) return `${mins} menit lalu`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} jam lalu`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days} hari lalu`;
+  return new Date(ts).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
 function triggerBlobDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -338,6 +354,8 @@ export function JournalWorkspace() {
     query: string;
     pdfOnly: boolean;
     tierPreset: TierPresetId;
+    sources?: SearchSource[];
+    contentType?: SearchContentType;
   } | null>(null);
 
   const [readerState, setReaderState] = useState<UiReaderSession | null>(null);
@@ -351,6 +369,8 @@ export function JournalWorkspace() {
   const [isOffline, setIsOffline] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   useBodyScrollLock(showShortcutsModal);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestIndex, setSuggestIndex] = useState(-1);
   const [guideQuery, setGuideQuery] = useState("");
   const [guideOpenCount, setGuideOpenCount] = useState(0);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
@@ -582,6 +602,16 @@ export function JournalWorkspace() {
       const urlPdf = urlParams.get("pdf");
       const urlYear = urlParams.get("year");
       const urlSort = urlParams.get("sort") as SortOption | null;
+      const urlType = urlParams.get("type");
+      const urlSrcParam = urlParams.get("src");
+      const urlSources: SearchSource[] | null =
+        urlSrcParam !== null
+          ? urlSrcParam
+              .split(",")
+              .filter((s): s is SearchSource =>
+                ALL_SOURCES.some((a) => a.id === s),
+              )
+          : null;
 
       if (saved) {
         setActiveTab(
@@ -599,6 +629,12 @@ export function JournalWorkspace() {
         setPdfOnly(urlPdf === "1" ? true : saved.pdfOnly);
         setYearFrom(urlYear ?? saved.yearFrom);
         setSort(urlSort ?? saved.sort);
+        if (urlType === "book" || urlType === "journal") {
+          setContentType(urlType);
+        }
+        if (urlSources) {
+          setSelectedSources(urlSources);
+        }
         setSelectedPapersMap(saved.selectedPapersMap ?? {});
         if (saved.readerState) setReaderState(saved.readerState);
         if (saved.networkState) setNetworkState(saved.networkState);
@@ -647,6 +683,11 @@ export function JournalWorkspace() {
             query: effectiveQuery,
             pdfOnly: urlPdf === "1" ? true : saved.pdfOnly,
             tierPreset: urlTier ?? saved.tierPreset,
+            sources: urlSources ?? undefined,
+            contentType:
+              urlType === "book" || urlType === "journal"
+                ? urlType
+                : undefined,
           };
         }
 
@@ -664,6 +705,12 @@ export function JournalWorkspace() {
         setTierPreset(urlTier ?? storedPrefs.defaultTierPreset);
         setPdfOnly(urlPdf === "1" ? true : storedPrefs.defaultPdfOnly);
         setSort(urlSort ?? storedPrefs.defaultSort);
+        if (urlType === "book" || urlType === "journal") {
+          setContentType(urlType);
+        }
+        if (urlSources) {
+          setSelectedSources(urlSources);
+        }
 
         if (urlTab || urlQuery || urlProject) {
           if (
@@ -680,6 +727,11 @@ export function JournalWorkspace() {
               query: urlQuery.trim(),
               pdfOnly: urlPdf === "1" ? true : storedPrefs.defaultPdfOnly,
               tierPreset: urlTier ?? storedPrefs.defaultTierPreset,
+              sources: urlSources ?? undefined,
+              contentType:
+                urlType === "book" || urlType === "journal"
+                  ? urlType
+                  : undefined,
             };
           }
         }
@@ -767,6 +819,14 @@ export function JournalWorkspace() {
     if (pdfOnly) params.set("pdf", "1");
     if (yearFrom) params.set("year", yearFrom);
     if (sort !== "relevance") params.set("sort", sort);
+    if (contentType === "book") params.set("type", "book");
+    if (
+      contentType === "journal" &&
+      selectedSources.length > 0 &&
+      selectedSources.length < ALL_SOURCES.length
+    ) {
+      params.set("src", selectedSources.join(","));
+    }
     if (readerState) params.set("view", "pdf");
     else if (networkState) params.set("view", "network");
     else if (matrixResult) params.set("view", "matrix");
@@ -782,6 +842,7 @@ export function JournalWorkspace() {
     selectedProjectId,
     query,
     selectedSources,
+    contentType,
     tierPreset,
     pdfOnly,
     yearFrom,
@@ -827,6 +888,27 @@ export function JournalWorkspace() {
       } else if (e.key === "?" && !inEditable && !readerState) {
         e.preventDefault();
         setShowShortcutsModal((v) => !v);
+      } else if (
+        ["1", "2", "3", "4", "5"].includes(e.key) &&
+        !inEditable &&
+        !readerState &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        // Pintasan angka mengikuti urutan item di sidebar desktop
+        e.preventDefault();
+        if (e.key === "1") {
+          resetToHome();
+        } else if (e.key === "2") {
+          setActiveTab("bookmarks");
+        } else if (e.key === "3") {
+          setActiveTab("conversions");
+        } else if (e.key === "4") {
+          setActiveTab("history");
+        } else {
+          openGuide("");
+        }
       }
     };
 
@@ -848,7 +930,7 @@ export function JournalWorkspace() {
       window.removeEventListener("scroll", handleScroll);
       if (scrollTimer) clearTimeout(scrollTimer);
     };
-  }, [readerState, networkState, matrixResult]);
+  }, [readerState, networkState, matrixResult, resetToHome, openGuide]);
 
   useEffect(() => {
     queueMicrotask(() => setHistoryRefTime(Date.now()));
@@ -883,6 +965,36 @@ export function JournalWorkspace() {
       { id: "older", label: "Sebelumnya", items: older },
     ].filter((g) => g.items.length > 0);
   }, [filteredHistory, historyRefTime]);
+
+  // Saran autocomplete: gabungan riwayat + contoh kurasi, dedupe case-insensitive
+  const searchSuggestions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const pool: Array<{ query: string; from: "history" | "starter" }> = [];
+    const seen = new Set<string>();
+    for (const h of history) {
+      const hq = h.query.trim();
+      const key = hq.toLowerCase();
+      if (key !== q && (key.includes(q) || q.includes(key)) && !seen.has(key)) {
+        seen.add(key);
+        pool.push({ query: hq, from: "history" });
+      }
+    }
+    const starters =
+      contentType === "book" ? BOOK_STARTER_SUGGESTIONS : STARTER_SUGGESTIONS;
+    for (const s of starters) {
+      const key = s.query.toLowerCase();
+      if (
+        key !== q &&
+        (key.includes(q) || s.label.toLowerCase().includes(q)) &&
+        !seen.has(key)
+      ) {
+        seen.add(key);
+        pool.push({ query: s.query, from: "starter" });
+      }
+    }
+    return pool.slice(0, 6);
+  }, [query, history, contentType]);
 
   const filteredBookmarks = useMemo(() => {
     const q = bookmarksFilter.trim().toLowerCase();
@@ -1096,11 +1208,105 @@ export function JournalWorkspace() {
     [query, contentType, selectedSources, pdfOnly, tierPreset, yearFrom, sort]
   );
 
+  const closeSuggestions = useCallback(() => {
+    setSuggestOpen(false);
+    setSuggestIndex(-1);
+  }, []);
+
+  const pickSuggestion = useCallback(
+    (s: string) => {
+      closeSuggestions();
+      void runSearch(s);
+    },
+    [closeSuggestions, runSearch]
+  );
+
+  const handleSuggestKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (searchSuggestions.length === 0) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!suggestOpen) {
+          setSuggestOpen(true);
+          setSuggestIndex(0);
+        } else {
+          setSuggestIndex((i) => (i + 1) % searchSuggestions.length);
+        }
+      } else if (e.key === "ArrowUp" && suggestOpen) {
+        e.preventDefault();
+        setSuggestIndex((i) =>
+          i <= 0 ? searchSuggestions.length - 1 : i - 1,
+        );
+      } else if (e.key === "Enter" && suggestOpen && suggestIndex >= 0) {
+        e.preventDefault();
+        pickSuggestion(searchSuggestions[suggestIndex].query);
+      } else if (e.key === "Escape" && suggestOpen) {
+        e.stopPropagation();
+        closeSuggestions();
+      }
+    },
+    [searchSuggestions, suggestOpen, suggestIndex, pickSuggestion, closeSuggestions]
+  );
+
+  const renderSuggestList = (listId: string) =>
+    suggestOpen && searchSuggestions.length > 0 ? (
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label="Saran pencarian"
+        className="shadow-floating absolute left-0 right-0 top-full z-30 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5"
+      >
+        {searchSuggestions.map((s, i) => (
+          <li
+            key={`${s.from}-${s.query}`}
+            role="option"
+            id={`${listId}-opt-${i}`}
+            aria-selected={i === suggestIndex}
+          >
+            <button
+              type="button"
+              tabIndex={-1}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pickSuggestion(s.query)}
+              onMouseEnter={() => setSuggestIndex(i)}
+              className={`flex min-h-[40px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13.5px] transition-colors ${
+                i === suggestIndex
+                  ? "bg-elevated text-heading"
+                  : "text-ink-secondary"
+              }`}
+            >
+              {s.from === "history" ? (
+                <History aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+              ) : (
+                <Search aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+              )}
+              <span className="min-w-0 flex-1 truncate">{s.query}</span>
+              <span className="shrink-0 text-[11px] text-ink-muted">
+                {s.from === "history" ? "Riwayat" : "Saran"}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    ) : null;
+
+
   useEffect(() => {
     const pending = pendingRestoreSearchRef.current;
     if (!pending) return;
     pendingRestoreSearchRef.current = null;
-    void runSearch(pending.query, pending.pdfOnly, pending.tierPreset);
+    void runSearch(
+      pending.query,
+      pending.pdfOnly,
+      pending.tierPreset,
+      1,
+      false,
+      false,
+      undefined,
+      undefined,
+      pending.sources,
+      pending.contentType
+    );
   }, [runSearch]);
 
   const handleGenerateBrief = async () => {
@@ -2138,21 +2344,37 @@ export function JournalWorkspace() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  closeSuggestions();
                   void runSearch();
                 }}
-                className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line-strong bg-canvas px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15"
+                className="relative flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line-strong bg-canvas px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15"
               >
                 <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />
                 <input
                   ref={searchInputRef}
                   type="search"
+                  role="combobox"
+                  aria-expanded={suggestOpen && searchSuggestions.length > 0}
+                  aria-controls="sm-suggest-sticky"
+                  aria-autocomplete="list"
+                  aria-activedescendant={
+                    suggestOpen && suggestIndex >= 0
+                      ? `sm-suggest-sticky-opt-${suggestIndex}`
+                      : undefined
+                  }
                   aria-label={
                     contentType === "book"
                       ? "Cari buku, novel, atau penulis"
                       : "Cari artikel ilmiah, topik, atau DOI"
                   }
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSuggestOpen(true);
+                    setSuggestIndex(-1);
+                  }}
+                  onKeyDown={handleSuggestKeyDown}
+                  onBlur={closeSuggestions}
                   placeholder={
                     contentType === "book"
                       ? "Cari judul buku, novel, atau nama penulis..."
@@ -2185,6 +2407,7 @@ export function JournalWorkspace() {
                     <span>Cari</span>
                   )}
                 </button>
+                {renderSuggestList("sm-suggest-sticky")}
               </form>
 
               <button
@@ -2451,21 +2674,37 @@ export function JournalWorkspace() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  closeSuggestions();
                   void runSearch();
                 }}
-                className="command-console mt-3 flex min-h-[52px] items-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 sm:min-h-[56px] sm:px-4"
+                className="command-console relative mt-3 flex min-h-[52px] items-center gap-2 rounded-xl border border-line-strong bg-surface px-3.5 sm:min-h-[56px] sm:px-4"
               >
                 <Search aria-hidden="true" className="h-4.5 w-4.5 shrink-0 text-ink-muted" />
                 <input
                   ref={searchInputRef}
                   type="search"
+                  role="combobox"
+                  aria-expanded={suggestOpen && searchSuggestions.length > 0}
+                  aria-controls="sm-suggest-hero"
+                  aria-autocomplete="list"
+                  aria-activedescendant={
+                    suggestOpen && suggestIndex >= 0
+                      ? `sm-suggest-hero-opt-${suggestIndex}`
+                      : undefined
+                  }
                   aria-label={
                     contentType === "book"
                       ? "Cari buku, novel, atau penulis"
                       : "Cari artikel ilmiah, topik, atau DOI"
                   }
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSuggestOpen(true);
+                    setSuggestIndex(-1);
+                  }}
+                  onKeyDown={handleSuggestKeyDown}
+                  onBlur={closeSuggestions}
                   placeholder={
                     contentType === "book"
                       ? "Cari judul buku, novel, atau nama penulis..."
@@ -2498,6 +2737,7 @@ export function JournalWorkspace() {
                     <span>Cari</span>
                   )}
                 </button>
+                {renderSuggestList("sm-suggest-hero")}
               </form>
 
               {/* Contoh pencarian: jalan pintas pengunjung baru */}
@@ -2606,9 +2846,21 @@ export function JournalWorkspace() {
                           key={item.id}
                           type="button"
                           onClick={() => void runSearch(item.query)}
-                          className="min-h-[36px] max-w-full truncate rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] text-ink-primary transition-colors hover:border-line-hover hover:bg-elevated/50 sm:max-w-[360px]"
+                          className="min-h-[36px] max-w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-left text-[13px] text-ink-primary transition-colors hover:border-line-hover hover:bg-elevated/50 sm:max-w-[360px]"
                         >
-                          {item.query}
+                          <span className="block max-w-full truncate">
+                            {item.query}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] text-ink-muted">
+                            {[
+                              item.resultCount > 0
+                                ? `${item.resultCount} hasil`
+                                : null,
+                              formatRelativeAge(item.createdAt, historyRefTime || Date.now()),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -4727,6 +4979,7 @@ export function JournalWorkspace() {
             <div className="space-y-2.5 text-xs">
               {[
                 { key: "Ctrl+K / /", desc: "Fokus cepat ke bilah pencarian" },
+                { key: "1–5", desc: "Pindah menu: Pencarian, Tersimpan, File Word, Riwayat, Panduan" },
                 { key: "Ctrl+Enter", desc: "Simpan catatan riset di kartu tersimpan" },
                 { key: "Esc", desc: "Tutup modal atau panel yang sedang terbuka" },
                 { key: "?", desc: "Buka atau tutup jendela pintasan ini" },
