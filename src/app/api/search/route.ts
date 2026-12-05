@@ -106,8 +106,8 @@ function buildSearchCacheKey(params: {
 }): string {
   const canonical = JSON.stringify({
     // Naikkan versi saat aturan hasil berubah agar entri cache lama teraba:
-    // v7+v8 = hanya hasil yang bisa dibaca penuh (tanpa katalog/abstrak-saja).
-    v: 8,
+    // v7-v9 = hanya hasil yang bisa dibaca penuh + PDF penerbit tervalidasi (tanpa katalog/abstrak-saja).
+    v: 9,
     type: params.contentType,
     q: params.query.toLowerCase().replace(/\s+/g, " ").trim(),
     sources: [...params.sources].sort(),

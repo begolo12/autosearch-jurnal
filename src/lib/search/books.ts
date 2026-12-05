@@ -1,4 +1,5 @@
 import { computeQueryRelevance } from "@/lib/search/query-relevance";
+import { dropDeadPdfLinks } from "@/lib/search/pdf-check";
 import {
   cleanDoi,
   makePaperKey,
@@ -716,6 +717,12 @@ export async function searchOpenAccessBooks(params: {
     }
     return a.paperKey.localeCompare(b.paperKey);
   });
+
+  // Buang PDF penerbit yang sudah mati (403/timeout) agar yang tampil
+  // benar-benar bisa dibaca — hanya untuk kandidat teratas agar latensi aman.
+  if (papers.length > 0) {
+    papers = await dropDeadPdfLinks(papers, 12);
+  }
 
   return {
     query,

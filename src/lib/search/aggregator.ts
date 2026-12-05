@@ -1,3 +1,4 @@
+import { dropDeadPdfLinks } from "@/lib/search/pdf-check";
 import {
   computeQueryRelevance,
   isDoiQuery,
@@ -249,6 +250,12 @@ export async function aggregateJournalSearch(params: {
     if (yrB !== yrA) return yrB - yrA;
     return a.paperKey.localeCompare(b.paperKey);
   });
+
+  // Buang PDF penerbit yang sudah mati (403/timeout) agar yang tampil
+  // benar-benar bisa dibaca — hanya untuk kandidat teratas agar latensi aman.
+  if (!directDoi && papers.length > 0) {
+    papers = await dropDeadPdfLinks(papers, 12);
+  }
 
   const tierCounts: Partial<Record<JournalTier, number>> = {};
   for (const p of papers) {
