@@ -9,5 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/"],
       },
     ],
+    sitemap: "https://smartsari.my.id/sitemap.xml",
   };
 }

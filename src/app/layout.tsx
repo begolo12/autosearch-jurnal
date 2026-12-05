@@ -60,6 +60,57 @@ export const metadata: Metadata = {
   },
 };
 
+const SITE_URL = "https://smartsari.my.id";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "AirEvo",
+      url: SITE_URL,
+      logo: `${SITE_URL}/icons/icon-512.png`,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "SmartSari",
+      alternateName: "SmartSari by AirEvo",
+      description:
+        "Mesin pencari jurnal ilmiah, buku ajar, dan novel terbuka berbahasa Indonesia.",
+      inLanguage: "id-ID",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${SITE_URL}/?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: "SmartSari",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      url: SITE_URL,
+      description:
+        "Cari jurnal ilmiah, buku ajar, dan novel terbuka secara gratis, baca langsung dalam bahasa Indonesia, pahami poin pentingnya dengan bantuan AI, dan rapikan daftar pustaka.",
+      inLanguage: "id-ID",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "IDR",
+      },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export const viewport: Viewport = {
   themeColor: "#F9FAFB",
   width: "device-width",
@@ -81,6 +132,10 @@ export default function RootLayout({
       className={`${sourceSans3.variable} ${newsreader.variable} h-full antialiased`}
     >
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <script
           dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }}
         />

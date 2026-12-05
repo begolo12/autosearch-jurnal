@@ -15,14 +15,20 @@ interface LegalPageShellProps {
   subtitle: string;
   metaText: string;
   toc?: TocItem[];
-  currentPath: "/ketentuan" | "/privasi" | "/lisensi" | "/kontak";
+  currentPath:
+    | "/ketentuan"
+    | "/privasi"
+    | "/lisensi"
+    | "/kontak"
+    | "/cari-jurnal";
   children: ReactNode;
 }
 
 const FOOTER_LINKS: Array<{
-  href: "/ketentuan" | "/privasi" | "/lisensi" | "/kontak";
+  href: "/ketentuan" | "/privasi" | "/lisensi" | "/kontak" | "/cari-jurnal";
   label: string;
 }> = [
+  { href: "/cari-jurnal", label: "Cari Jurnal" },
   { href: "/ketentuan", label: "Ketentuan" },
   { href: "/privasi", label: "Privasi" },
   { href: "/lisensi", label: "Lisensi & Atribusi" },
