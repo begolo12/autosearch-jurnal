@@ -1,0 +1,42 @@
+# Uptime monitor eksternal untuk smartsari.my.id.
+# Berjalan dari GitHub (bukan Vercel), jadi tetap mendeteksi kalau Vercel mati.
+# Kalau cek gagal, run berstatus gagal dan GitHub otomatis mengirim email
+# ke pemilik repo. Tanpa secret, tanpa biaya (repo publik).
+name: Uptime check
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: uptime-check
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /api/health
+        run: |
+          body=$(curl -fsS --max-time 20 "https://smartsari.my.id/api/health") || {
+            echo "::error::/api/health tidak merespons (timeout atau 5xx)"
+            exit 1
+          }
+          echo "$body"
+          echo "$body" | grep -q '"ok":true' || {
+            echo "::error::health tidak sehat: $body"
+            exit 1
+          }
+
+      - name: Halaman utama memuat
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://smartsari.my.id/")
+          echo "HTTP $code"
+          [ "$code" = "200" ] || {
+            echo "::error::homepage balik HTTP $code"
+            exit 1
+          }
