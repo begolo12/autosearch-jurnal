@@ -1,0 +1,31 @@
+{
+  "instructions": "Antrean topik konten SEO SmartSari. Jalankan otomatisasi mengambil entri pertama dengan status 'pending', tulis halamannya, lalu ubah status jadi 'done' beserta tanggal. JANGAN membuat topik baru di luar daftar ini tanpa persetujuan pemilik situs.",
+  "target": 1,
+  "perDay": 1,
+  "topics": [
+    { "slug": "jurnal-ilmiah-adalah", "title": "Jurnal Ilmiah Adalah: Pengertian, Ciri, dan Contohnya", "keyword": "jurnal ilmiah adalah", "status": "pending" },
+    { "slug": "contoh-jurnal-ilmiah", "title": "Contoh Jurnal Ilmiah dan Struktur Penulisannya", "keyword": "contoh jurnal ilmiah", "status": "pending" },
+    { "slug": "cara-menulis-daftar-pustaka", "title": "Cara Menulis Daftar Pustaka yang Benar (APA, Harvard, MLA)", "keyword": "cara menulis daftar pustaka", "status": "pending" },
+    { "slug": "perbedaan-jurnal-dan-artikel", "title": "Perbedaan Jurnal Ilmiah, Artikel Ilmiah, dan Majalah", "keyword": "perbedaan jurnal dan artikel", "status": "pending" },
+    { "slug": "apa-itu-doi", "title": "Apa Itu DOI pada Jurnal Ilmiah dan Cara Menggunakannya", "keyword": "apa itu doi", "status": "pending" },
+    { "slug": "cara-mencari-jurnal-internasional", "title": "Cara Mencari Jurnal Internasional untuk Penelitian", "keyword": "cara mencari jurnal internasional", "status": "pending" },
+    { "slug": "jurnal-open-access", "title": "Jurnal Open Access: Arti, Keuntungan, dan Cara Mencarinya", "keyword": "jurnal open access", "status": "pending" },
+    { "slug": "cara-membaca-jurnal-cepat", "title": "Cara Membaca Jurnal Ilmiah dengan Cepat dan Tepat", "keyword": "cara membaca jurnal", "status": "pending" },
+    { "slug": "mendeley-vs-zotero", "title": "Mendeley vs Zotero: Mana yang Cocok untuk Skripsi Anda?", "keyword": "mendeley vs zotero", "status": "pending" },
+    { "slug": "jurnal-predator", "title": "Jurnal Predator: Ciri-ciri dan Cara Menghindarinya", "keyword": "jurnal predator", "status": "pending" },
+    { "slug": "teknik-paraphrase-tanpa-plagiat", "title": "Teknik Parafrase Jurnal Tanpa Plagiat", "keyword": "cara parafrase tanpa plagiat", "status": "pending" },
+    { "slug": "sitasi-dan-referensi", "title": "Perbedaan Sitasi dan Referensi dalam Karya Ilmiah", "keyword": "perbedaan sitasi dan referensi", "status": "pending" },
+    { "slug": "cara-mencari-jurnal-sinta", "title": "Cara Mencari Jurnal Terakreditasi SINTA", "keyword": "jurnal sinta", "status": "pending" },
+    { "slug": "litreview-sistematis", "title": "Cara Menyusun Tinjauan Pustaka Sistematis dari Jurnal", "keyword": "cara menyusun tinjauan pustaka", "status": "pending" },
+    { "slug": "google-scholar-tips", "title": "10 Tips Google Scholar yang Jarang Diketahui Mahasiswa", "keyword": "tips google scholar", "status": "pending" },
+    { "slug": "jurnal-untuk-tugas-kuliah", "title": "Cara Mencari Jurnal untuk Tugas Kuliah dengan Cepat", "keyword": "cara mencari jurnal untuk tugas kuliah", "status": "pending" },
+    { "slug": "abstrak-jurnal", "title": "Cara Membaca dan Menulis Abstrak Jurnal Ilmiah", "keyword": "abstrak jurnal", "status": "pending" },
+    { "slug": "quartile-jurnal-q1-q4", "title": "Arti Jurnal Q1, Q2, Q3, Q4 dan Cara Cek Quartile", "keyword": "jurnal q1 q2 q3 q4", "status": "pending" },
+    { "slug": "translate-jurnal", "title": "Cara Menerjemahkan Jurnal Berbahasa Asing dengan Akurat", "keyword": "cara translate jurnal", "status": "pending" },
+    { "slug": "mencari-jurnal-pdf", "title": "Cara Mencari Jurnal Full PDF Gratis dan Legal", "keyword": "cara mencari jurnal pdf gratis", "status": "pending" },
+    { "slug": "proposal-skripsi-referensi", "title": "Referensi untuk Proposal Skripsi: Berapa dan Sumber Apa?", "keyword": "referensi proposal skripsi", "status": "pending" },
+    { "slug": "h-index-dan-sitasi", "title": "Arti H-Index, Sitasi, dan Impact Factor bagi Peneliti", "keyword": "apa itu h-index", "status": "pending" },
+    { "slug": "jurnal-kedokteran-gratis", "title": "Sumber Jurnal Kedokteran dan Kesehatan Gratis", "keyword": "jurnal kedokteran gratis", "status": "pending" },
+    { "slug": "jurnal-pendidikan-gratis", "title": "Sumber Jurnal Pendidikan Gratis untuk Guru dan Mahasiswa", "keyword": "jurnal pendidikan gratis", "status": "pending" }
+  ]
+}
