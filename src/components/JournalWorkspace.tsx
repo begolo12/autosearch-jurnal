@@ -1263,7 +1263,7 @@ export function JournalWorkspace({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pickSuggestion(s.query)}
               onMouseEnter={() => setSuggestIndex(i)}
-              className={`flex min-h-[40px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13.5px] transition-colors ${
+              className={`flex min-h-[40px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[14px] transition-colors ${
                 i === suggestIndex
                   ? "bg-elevated text-heading"
                   : "text-ink-secondary"
@@ -2477,7 +2477,7 @@ export function JournalWorkspace({
                     ? "Cari buku dan novel gratis lebih mudah"
                     : "Cari jurnal ilmiah lebih cepat & mudah"}
                 </h1>
-                <p className="mt-2 max-w-[66ch] text-[15px] leading-[1.6] text-ink-secondary">
+                <p className="mt-2 max-w-[66ch] text-[16px] leading-[1.6] text-ink-secondary">
                   {contentType === "book"
                     ? "Temukan buku ajar, referensi kampus, hingga novel klasik gratis yang bisa dibaca langsung di SmartSari, diterjemahkan, dan dicatat poin pentingnya."
                     : "Temukan artikel ilmiah internasional maupun nasional, baca terjemahan bahasa Indonesia, pahami poin pentingnya lebih cepat, dan buat daftar pustaka otomatis."}
@@ -2754,7 +2754,7 @@ export function JournalWorkspace({
                         onClick={() => void runSearch(item.query)}
                         className="rounded-xl border border-line bg-surface p-3.5 text-left transition-colors hover:border-line-hover hover:bg-elevated/45"
                       >
-                        <div className="text-[15px] font-semibold text-heading">
+                        <div className="text-[16px] font-semibold text-heading">
                           {item.label}
                         </div>
                         <p className="mt-1 text-[13px] leading-snug text-ink-secondary">
@@ -3323,7 +3323,7 @@ export function JournalWorkspace({
                           </button>
                         </div>
 
-                        <p className="text-[15px] leading-[1.6] text-ink-strong">
+                        <p className="text-[16px] leading-[1.6] text-ink-strong">
                           <FootnoteLinkedText
                             text={searchBrief.overview}
                             idPrefix="search-paper-"
@@ -3419,7 +3419,7 @@ export function JournalWorkspace({
                                   >
                                     {group.meta.badge}
                                   </span>
-                                  <h2 className="text-[15px] font-semibold text-heading">
+                                  <h2 className="text-[16px] font-semibold text-heading">
                                     {group.meta.title}
                                   </h2>
                                 </div>
@@ -4386,7 +4386,7 @@ export function JournalWorkspace({
                               onClick={() => void runSearch(item.query)}
                               className="min-w-0 flex-1 text-left transition-colors hover:text-accent-soft"
                             >
-                              <p className="line-clamp-2 text-[15px] font-medium leading-snug text-heading">
+                              <p className="line-clamp-2 text-[16px] font-medium leading-snug text-heading">
                                 {item.query}
                               </p>
                               <p className="mt-0.5 text-[13px] tabular-nums text-ink-secondary">

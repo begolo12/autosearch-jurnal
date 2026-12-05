@@ -105,8 +105,8 @@ function MarkdownView({
     fontSize === "sm"
       ? "text-[14px] leading-[1.7]"
       : fontSize === "lg"
-        ? "text-[17px] leading-[1.8]"
-        : "text-[15px] leading-[1.75]";
+        ? "text-[18px] leading-[1.8]"
+        : "text-[16px] leading-[1.75]";
   return (
     <div className={`space-y-4 text-ink-strong ${sizeClass}`}>
       {blocks.map((block, i) => {
@@ -826,7 +826,7 @@ export function PdfReaderModal({
           <div className="min-w-0 px-0.5">
             <h2
               title={paper.title}
-              className="line-clamp-2 text-[15px] font-semibold leading-[1.3] text-heading"
+              className="line-clamp-2 text-[16px] font-semibold leading-[1.3] text-heading"
             >
               {paper.title}
             </h2>
@@ -861,7 +861,7 @@ export function PdfReaderModal({
             <div className="min-w-0 flex-1">
               <h2
                 title={paper.title}
-                className="truncate text-[15px] font-semibold text-heading"
+                className="truncate text-[16px] font-semibold text-heading"
               >
                 {paper.title}
               </h2>
@@ -1244,8 +1244,8 @@ export function PdfReaderModal({
                               readerFontSize === "sm"
                                 ? "text-[14px] leading-[1.7]"
                                 : readerFontSize === "lg"
-                                  ? "text-[17px] leading-[1.8]"
-                                  : "text-[15px] leading-[1.75]"
+                                  ? "text-[18px] leading-[1.8]"
+                                  : "text-[16px] leading-[1.75]"
                             }`}
                           >
                             {paper.abstract ||
@@ -1387,8 +1387,8 @@ export function PdfReaderModal({
                             readerFontSize === "sm"
                               ? "text-[14px] leading-[1.7]"
                               : readerFontSize === "lg"
-                                ? "text-[17px] leading-[1.8]"
-                                : "text-[15px] leading-[1.75]"
+                                ? "text-[18px] leading-[1.8]"
+                                : "text-[16px] leading-[1.75]"
                           }`}
                         >
                           {paper.abstract ||
@@ -1481,7 +1481,7 @@ export function PdfReaderModal({
                     <h4 className="mb-1.5 text-xs font-semibold text-ink-secondary">
                       Abstrak / Ringkasan Artikel
                     </h4>
-                    <p className="text-[15px] leading-[1.75] text-ink-strong">
+                    <p className="text-[16px] leading-[1.75] text-ink-strong">
                       {paper.abstract ||
                         "Abstrak lengkap belum disediakan oleh penerbit."}
                     </p>

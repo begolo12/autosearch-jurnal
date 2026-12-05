@@ -86,7 +86,7 @@ export default function JurnalUntukSkripsiPage() {
                 key={s.title}
                 className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
               >
-                <h2 className="mb-2 text-[15px] font-semibold text-heading">
+                <h2 className="mb-2 text-[16px] font-semibold text-heading">
                   {s.title}
                 </h2>
                 <p className="text-sm leading-relaxed text-ink-secondary">
@@ -106,7 +106,7 @@ export default function JurnalUntukSkripsiPage() {
                   key={f.q}
                   className="rounded-2xl border border-line bg-surface p-5"
                 >
-                  <summary className="cursor-pointer list-none text-[15px] font-semibold text-heading marker:hidden">
+                  <summary className="cursor-pointer list-none text-[16px] font-semibold text-heading marker:hidden">
                     {f.q}
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-ink-secondary">

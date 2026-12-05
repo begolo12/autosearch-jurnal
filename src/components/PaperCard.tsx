@@ -370,7 +370,7 @@ export function PaperCard({
       {/* Layer 1: Top Signal Row */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
         {isBook ? (
-          <span className="inline-flex items-center rounded-md border border-accent/25 bg-accent/12 px-2 py-0.5 text-[12px] font-semibold text-accent-soft">
+          <span className="inline-flex items-center rounded-md border border-accent/25 bg-accent/12 px-2 py-0.5 text-[13px] font-semibold text-accent-soft">
             {isNovel
               ? hasReadableFile
                 ? "Novel Gratis"
@@ -388,7 +388,7 @@ export function PaperCard({
                 ? `${paper.journalMetrics?.sintaVerified ? "Terverifikasi SINTA resmi" : "Perkiraan peringkat SINTA"}. Klik untuk membaca arti SINTA 1-6.`
                 : `${tierLabel}: peringkat mutu jurnal internasional (Q1 tertinggi). Klik untuk penjelasan.`
             }
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold transition-opacity hover:opacity-85 ${tierBadgeClass}`}
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[13px] font-semibold transition-opacity hover:opacity-85 ${tierBadgeClass}`}
           >
             <span>{tierLabel}</span>
             {tier?.startsWith("SINTA") && paper.journalMetrics?.sintaVerified && (
@@ -426,7 +426,7 @@ export function PaperCard({
         )}
 
         {hasImpactMetrics && paper.journalMetrics && (
-          <span className="inline-flex items-center gap-2.5 tabular-nums text-[12px] text-ink-secondary">
+          <span className="inline-flex items-center gap-2.5 tabular-nums text-[13px] text-ink-secondary">
             {paper.journalMetrics.impactFactor > 0 && (
               <button
                 type="button"
@@ -468,14 +468,14 @@ export function PaperCard({
         <button
           type="button"
           onClick={() => onOpenReader(paper, !paper.pdfUrl)}
-          className="text-left text-[17px] font-semibold leading-[1.35] tracking-[-0.015em] text-heading hover:text-accent-soft sm:text-[18px]"
+          className="text-left text-[18px] font-semibold leading-[1.35] tracking-[-0.015em] text-heading hover:text-accent-soft sm:text-[18px]"
         >
           {translatedAbstract ? translatedAbstract.title : paper.title}
         </button>
       </h3>
 
       {(authorLabel || paper.venue || paper.year || paper.citations !== null) && (
-        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[13.5px] leading-relaxed text-ink-secondary">
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[14px] leading-relaxed text-ink-secondary">
           {authorLabel && (
             <span className="font-medium text-ink-strong">{authorLabel}</span>
           )}
@@ -494,7 +494,7 @@ export function PaperCard({
 
       {/* Layer 3: Readable Abstract + Inline Comprehension Controls */}
       {abstractText ? (
-        <div className="mt-2.5 max-w-[78ch] text-[15px] leading-[1.65] text-ink-body">
+        <div className="mt-2.5 max-w-[68ch] text-[16px] leading-[1.65] text-ink-body">
           <p>
             {translatedAbstract ? translatedAbstract.abstract : displayedAbstract}
           </p>
@@ -651,7 +651,7 @@ export function PaperCard({
                     key={item.label}
                     className="rounded-lg bg-elevated/70 p-2.5"
                   >
-                    <span className="mb-1 block text-[12px] font-semibold text-accent-soft">
+                    <span className="mb-1 block text-[13px] font-semibold text-accent-soft">
                       {item.label}
                     </span>
                     <span className="leading-relaxed text-ink-strong">
@@ -664,7 +664,7 @@ export function PaperCard({
           )}
         </div>
       ) : (
-        <p className="mt-2 text-[13.5px] italic text-ink-muted">
+        <p className="mt-2 text-[14px] italic text-ink-muted">
           Ringkasan isi belum tersedia dari penerbit.
         </p>
       )}

@@ -61,7 +61,7 @@ export default function LisensiPage() {
       toc={TOC}
       currentPath="/lisensi"
     >
-      <div className="space-y-8 rounded-2xl border border-line bg-surface p-6 text-[15px] leading-[1.8] text-ink-body sm:p-10">
+      <div className="space-y-8 rounded-2xl border border-line bg-surface p-6 text-[16px] leading-[1.8] text-ink-body sm:p-10">
         <section id="hak-cipta-karya" className="scroll-mt-8 space-y-3">
           <div className="flex items-baseline gap-2.5">
             <span className="tabular-nums text-xs font-semibold text-accent-soft">

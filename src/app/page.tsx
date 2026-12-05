@@ -75,7 +75,7 @@ export default function HomePage() {
             SmartSari, mesin pencari jurnal ilmiah, buku ajar &amp; novel
             terbuka
           </h2>
-          <p className="text-[15px] leading-relaxed text-ink-secondary">
+          <p className="text-[16px] leading-relaxed text-ink-secondary">
             SmartSari membantu mahasiswa, dosen, guru, dan peneliti menemukan
             jurnal ilmiah terbuka untuk skripsi, tesis, dan penelitian. Cukup
             ketik topik atau nama penulis, dan SmartSari menelusuri berbagai

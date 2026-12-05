@@ -94,7 +94,7 @@ export default function CaraMencariJurnalPage() {
                 key={s.title}
                 className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
               >
-                <h2 className="mb-2 text-[15px] font-semibold text-heading">
+                <h2 className="mb-2 text-[16px] font-semibold text-heading">
                   <span className="mr-2 text-accent-soft">{i + 1}.</span>
                   {s.title}
                 </h2>
@@ -115,7 +115,7 @@ export default function CaraMencariJurnalPage() {
                   key={f.q}
                   className="rounded-2xl border border-line bg-surface p-5"
                 >
-                  <summary className="cursor-pointer list-none text-[15px] font-semibold text-heading marker:hidden">
+                  <summary className="cursor-pointer list-none text-[16px] font-semibold text-heading marker:hidden">
                     {f.q}
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-ink-secondary">

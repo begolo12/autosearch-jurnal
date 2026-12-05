@@ -81,7 +81,7 @@ export default function CariJurnalPage() {
         currentPath="/cari-jurnal"
       >
         <div className="space-y-10">
-          <section className="space-y-4 text-[15px] leading-relaxed text-ink">
+          <section className="space-y-4 text-[16px] leading-relaxed text-ink">
             <h2 className="editorial-serif text-2xl font-medium text-heading">
               Cara mencari jurnal ilmiah di SmartSari
             </h2>
@@ -115,7 +115,7 @@ export default function CariJurnalPage() {
                   key={p.title}
                   className="rounded-2xl border border-line bg-surface p-5"
                 >
-                  <h3 className="mb-1.5 text-[15px] font-semibold text-heading">
+                  <h3 className="mb-1.5 text-[16px] font-semibold text-heading">
                     {p.title}
                   </h3>
                   <p className="text-sm leading-relaxed text-ink-secondary">
@@ -136,7 +136,7 @@ export default function CariJurnalPage() {
                   key={f.q}
                   className="group rounded-2xl border border-line bg-surface p-5"
                 >
-                  <summary className="cursor-pointer list-none text-[15px] font-semibold text-heading marker:hidden">
+                  <summary className="cursor-pointer list-none text-[16px] font-semibold text-heading marker:hidden">
                     {f.q}
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-ink-secondary">

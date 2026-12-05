@@ -84,7 +84,7 @@ export function LegalPageShell({
           <h1 className="editorial-serif text-3xl font-medium leading-[1.12] tracking-[-0.025em] text-heading sm:text-4xl">
             {title}
           </h1>
-          <p className="mt-3 max-w-2xl text-[15px] leading-7 text-ink-body">
+          <p className="mt-3 max-w-2xl text-[16px] leading-7 text-ink-body">
             {subtitle}
           </p>
           <p className="mt-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-muted">

@@ -125,7 +125,7 @@ export function MobileTopBar({
         >
           <SlidersHorizontal aria-hidden="true" className="h-4.5 w-4.5" />
           {activeFilterCount > 0 && (
-            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[9px] font-bold text-white">
+            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[11px] font-bold text-white">
               {activeFilterCount}
             </span>
           )}
@@ -329,7 +329,7 @@ export function MobileBottomNav({
           <span className="relative flex h-6 w-8 items-center justify-center">
             <Icon aria-hidden="true" className="h-[19px] w-[19px]" />
             {badge !== undefined && badge > 0 && (
-              <span className="absolute -right-1.5 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[9px] font-bold text-white">
+              <span className="absolute -right-1.5 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 tabular-nums text-[11px] font-bold text-white">
                 {badge > 99 ? "99+" : badge}
               </span>
             )}

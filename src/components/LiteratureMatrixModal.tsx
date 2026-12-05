@@ -47,7 +47,7 @@ function renderParagraphs(text: string, rowTitles: string[]) {
 
   if (blocks.length === 0) {
     return (
-      <p className="text-[13.5px] leading-[1.7] text-ink-muted">
+      <p className="text-[14px] leading-[1.7] text-ink-muted">
         Tidak ada ringkasan tersedia.
       </p>
     );
@@ -56,7 +56,7 @@ function renderParagraphs(text: string, rowTitles: string[]) {
   return (
     <div className="space-y-2.5">
       {blocks.map((paragraph, idx) => (
-        <p key={idx} className="text-[13.5px] leading-[1.75] text-ink-strong">
+        <p key={idx} className="text-[14px] leading-[1.75] text-ink-strong">
           <FootnoteLinkedText
             text={paragraph}
             idPrefix="matrix-paper-"
@@ -807,7 +807,7 @@ export function LiteratureMatrixModal({
                         return (
                           <p
                             key={idx}
-                            className="text-[13.5px] leading-[1.8] text-ink-strong"
+                            className="text-[14px] leading-[1.8] text-ink-strong"
                           >
                             {draftResult.citationStyle === "ieee" ? (
                               <FootnoteLinkedText
@@ -851,7 +851,7 @@ export function LiteratureMatrixModal({
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent/15 text-accent-soft">
                     <Layers className="h-3.5 w-3.5" />
                   </span>
-                  <h3 className="editorial-serif text-[17px] font-semibold text-heading">
+                  <h3 className="editorial-serif text-[18px] font-semibold text-heading">
                     Sintesis Lintas Jurnal
                   </h3>
                 </div>
@@ -884,7 +884,7 @@ export function LiteratureMatrixModal({
                   <span className="flex h-6 w-6 items-center justify-center rounded-md bg-elevated text-accent-soft">
                     <Lightbulb className="h-3.5 w-3.5" />
                   </span>
-                  <h3 className="editorial-serif text-[17px] font-semibold text-heading">
+                  <h3 className="editorial-serif text-[18px] font-semibold text-heading">
                     Celah Penelitian (Research Gaps)
                   </h3>
                 </div>
@@ -1072,7 +1072,7 @@ export function LiteratureMatrixModal({
                           {row.tier}
                         </span>
                       </div>
-                      <h4 className="editorial-serif text-[15px] font-semibold leading-snug text-heading sm:text-base">
+                      <h4 className="editorial-serif text-[16px] font-semibold leading-snug text-heading sm:text-base">
                         {row.title}
                       </h4>
                       <p className="mt-1.5 text-xs text-ink-secondary">

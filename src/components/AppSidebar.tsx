@@ -76,7 +76,7 @@ export function AppSidebar({
           className="flex min-h-[44px] flex-1 items-center gap-2 rounded-lg text-left transition-opacity hover:opacity-85"
         >
           <BrandMark className="h-5.5 w-5.5 text-accent-soft" />
-          <span className="text-[17px] font-semibold tracking-[-0.02em] text-heading">
+          <span className="text-[18px] font-semibold tracking-[-0.02em] text-heading">
             SmartSari
           </span>
         </button>

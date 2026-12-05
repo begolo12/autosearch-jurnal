@@ -382,7 +382,7 @@ export function GlossaryGuideView({
             <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.025em] text-heading sm:text-[28px]">
               Panduan &amp; Kamus
             </h1>
-            <p className="mt-1.5 max-w-[56ch] text-[15px] leading-[1.6] text-ink-secondary">
+            <p className="mt-1.5 max-w-[56ch] text-[16px] leading-[1.6] text-ink-secondary">
               Arti istilah jurnal yang sering muncul di SmartSari beserta alur
               singkat mencarinya, ditulis dengan bahasa sehari-hari.
             </p>
@@ -427,7 +427,7 @@ export function GlossaryGuideView({
                   <span className="tabular-nums text-xs font-medium text-ink-muted">
                     {step.num}
                   </span>
-                  <h3 className="mt-1 text-[15px] font-semibold leading-snug text-heading">
+                  <h3 className="mt-1 text-[16px] font-semibold leading-snug text-heading">
                     {step.title}
                   </h3>
                   <p className="mt-1.5 text-[14px] leading-[1.6] text-ink-body">
@@ -492,7 +492,7 @@ export function GlossaryGuideView({
 
           {filteredEntries.length === 0 ? (
             <div className="border-y border-line py-8 text-center">
-              <p className="text-[15px] font-semibold text-heading">
+              <p className="text-[16px] font-semibold text-heading">
                 Istilah &ldquo;{searchTerm}&rdquo; tidak ditemukan
               </p>
               <p className="mt-1 text-sm text-ink-secondary">
@@ -527,14 +527,14 @@ export function GlossaryGuideView({
                           className="py-4 md:grid md:grid-cols-[240px_minmax(0,1fr)] md:gap-8"
                         >
                           <dt className="min-w-0">
-                            <span className="block text-[15px] font-semibold leading-snug text-heading">
+                            <span className="block text-[16px] font-semibold leading-snug text-heading">
                               {entry.term}
                             </span>
                             <span className="mt-0.5 block text-[12.5px] text-ink-muted">
                               {entry.subtitle}
                             </span>
                           </dt>
-                          <dd className="mt-1.5 max-w-[66ch] text-[14.5px] leading-[1.65] text-ink-body md:mt-0">
+                          <dd className="mt-1.5 max-w-[66ch] text-[14px] leading-[1.65] text-ink-body md:mt-0">
                             {entry.description}
                           </dd>
                         </div>
@@ -552,14 +552,14 @@ export function GlossaryGuideView({
                   className="py-4 md:grid md:grid-cols-[240px_minmax(0,1fr)] md:gap-8"
                 >
                   <dt className="min-w-0">
-                    <span className="block text-[15px] font-semibold leading-snug text-heading">
+                    <span className="block text-[16px] font-semibold leading-snug text-heading">
                       {entry.term}
                     </span>
                     <span className="mt-0.5 block text-[12.5px] text-ink-muted">
                       {entry.subtitle}
                     </span>
                   </dt>
-                  <dd className="mt-1.5 max-w-[66ch] text-[14.5px] leading-[1.65] text-ink-body md:mt-0">
+                  <dd className="mt-1.5 max-w-[66ch] text-[14px] leading-[1.65] text-ink-body md:mt-0">
                     {entry.description}
                   </dd>
                 </div>
@@ -576,14 +576,14 @@ export function GlossaryGuideView({
           <div className="divide-y divide-line border-y border-line">
             {FAQ_ITEMS.map((item) => (
               <details key={item.q} className="group py-3.5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-heading hover:text-accent-soft [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-medium text-heading hover:text-accent-soft [&::-webkit-details-marker]:hidden">
                   <span>{item.q}</span>
                   <ChevronDown
                     aria-hidden="true"
                     className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-open:rotate-180"
                   />
                 </summary>
-                <p className="mt-2 max-w-[66ch] text-[14.5px] leading-[1.65] text-ink-body">
+                <p className="mt-2 max-w-[66ch] text-[14px] leading-[1.65] text-ink-body">
                   {item.a}
                 </p>
               </details>

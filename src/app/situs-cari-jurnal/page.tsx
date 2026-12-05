@@ -98,7 +98,7 @@ export default function SitusCariJurnalPage() {
                 className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
               >
                 <div className="mb-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h2 className="text-[15px] font-semibold text-heading">
+                  <h2 className="text-[16px] font-semibold text-heading">
                     {s.name}
                   </h2>
                   <span className="text-xs font-medium text-ink-muted">
@@ -126,7 +126,7 @@ export default function SitusCariJurnalPage() {
             <h2 className="editorial-serif text-2xl font-medium text-heading">
               Cara paling efisien: gabungkan semuanya
             </h2>
-            <p className="text-[15px] leading-relaxed text-ink">
+            <p className="text-[16px] leading-relaxed text-ink">
               Cara kerja paling hemat waktu: gunakan satu mesin pencari yang
               sudah menelusuri basis data di atas sekaligus.{" "}
               <Link
@@ -152,7 +152,7 @@ export default function SitusCariJurnalPage() {
                   key={f.q}
                   className="rounded-2xl border border-line bg-surface p-5"
                 >
-                  <summary className="cursor-pointer list-none text-[15px] font-semibold text-heading marker:hidden">
+                  <summary className="cursor-pointer list-none text-[16px] font-semibold text-heading marker:hidden">
                     {f.q}
                   </summary>
                   <p className="mt-3 text-sm leading-relaxed text-ink-secondary">

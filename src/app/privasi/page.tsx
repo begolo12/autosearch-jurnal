@@ -26,7 +26,7 @@ export default function PrivasiPage() {
       toc={TOC}
       currentPath="/privasi"
     >
-      <div className="space-y-8 rounded-2xl border border-line bg-surface p-6 text-[15px] leading-[1.8] text-ink-body sm:p-10">
+      <div className="space-y-8 rounded-2xl border border-line bg-surface p-6 text-[16px] leading-[1.8] text-ink-body sm:p-10">
         <div className="rounded-xl border border-ok/30 bg-ok/8 p-4 text-xs leading-relaxed text-ink-strong sm:p-5 sm:text-[13px]">
           <strong className="font-semibold text-heading">Komitmen Privasi AirEvo:</strong>{" "}
           Kami tidak memperjualbelikan data pribadi pengguna, tidak memasang

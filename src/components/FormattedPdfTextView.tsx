@@ -30,7 +30,7 @@ export function FormattedPdfTextView({
 
   const bodySizeClass =
     fontSize === "sm"
-      ? "text-[14.5px] leading-[1.78]"
+      ? "text-[14px] leading-[1.78]"
       : fontSize === "lg"
         ? "text-[17.5px] leading-[1.86]"
         : "text-[15.5px] leading-[1.82]";
@@ -184,7 +184,7 @@ export function FormattedPdfTextView({
                 <h5
                   key={`${block.id}-${idx}`}
                   id={block.id}
-                  className="scroll-mt-4 pt-3 text-[15px] font-semibold leading-snug text-heading sm:text-[16px]"
+                  className="scroll-mt-4 pt-3 text-[16px] font-semibold leading-snug text-heading sm:text-[16px]"
                 >
                   {block.text}
                 </h5>
