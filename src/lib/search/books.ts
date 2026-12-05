@@ -174,7 +174,9 @@ function normalizeBookWork(work: OpenAlexBookWork): JournalPaper | null {
     doi,
     citations: work.cited_by_count ?? null,
     openAccess: true,
-    bookAccess: "free",
+    // Tanpa PDF berarti pengguna hanya bisa membaca ringkasan — tandai
+    // katalog agar tidak dihitung akses penuh.
+    bookAccess: pdfUrl ? "free" : "catalog",
     language: work.language ? work.language.toUpperCase() : null,
     contentType: "book",
     bookKind,
@@ -658,11 +660,13 @@ export async function searchOpenAccessBooks(params: {
     }
   }
 
+  // Hanya buku yang bisa dibaca penuh: PDF utuh, teks lengkap via API, atau
+  // pinjaman digital. Buku katalog (ringkasan-saja) disembunyikan.
   let papers = Array.from(deduped.values()).filter(
     (b) =>
       Boolean(b.pdfUrl) ||
       Boolean(b.textApiUrl) ||
-      (b.abstract?.trim().length ?? 0) >= 25
+      b.bookAccess === "borrow"
   );
 
   if (params.pdfOnly) {

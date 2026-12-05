@@ -158,6 +158,16 @@ export async function aggregateJournalSearch(params: {
     papers = papers.filter(
       (p) => Boolean(p.pdfUrl) || (p.abstract?.trim().length ?? 0) >= 40
     );
+    // Hanya tampilkan hasil yang bisa dibaca penuh di pembaca: PDF utuh,
+    // teks lengkap via API, atau pinjaman digital Internet Archive.
+    // Buku katalog (ringkasan-saja) dan jurnal abstrak-saja disembunyikan
+    // karena pengguna tidak bisa membaca isinya.
+    papers = papers.filter(
+      (p) =>
+        Boolean(p.pdfUrl) ||
+        Boolean(p.textApiUrl) ||
+        p.bookAccess === "borrow"
+    );
   }
 
   // Enforce minimum keyword relevance so loose Crossref/OR matches cannot inject off-topic articles
