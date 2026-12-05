@@ -73,8 +73,12 @@ const nextConfig: NextConfig = {
 
 // withSentryConfig mengaktifkan instrumentation otomatis (client/server)
 // hanya bila DSN tersedia; tanpa DSN perilakunya identik dengan konfigurasi biasa.
+// Source maps diunggah otomatis saat SENTRY_AUTH_TOKEN tersedia di env build
+// (Vercel); tanpa token, upload dilewati diam-diam dan build tetap sukses.
 export default withSentryConfig(nextConfig, {
+  org: "daniswara",
+  project: "smartsari",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: true,
   telemetry: false,
-  sourcemaps: { disable: true },
-});;
+});
