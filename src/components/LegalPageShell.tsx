@@ -20,15 +20,29 @@ interface LegalPageShellProps {
     | "/privasi"
     | "/lisensi"
     | "/kontak"
-    | "/cari-jurnal";
+    | "/cari-jurnal"
+    | "/cara-mencari-jurnal-ilmiah"
+    | "/situs-cari-jurnal"
+    | "/jurnal-untuk-skripsi";
   children: ReactNode;
 }
 
 const FOOTER_LINKS: Array<{
-  href: "/ketentuan" | "/privasi" | "/lisensi" | "/kontak" | "/cari-jurnal";
+  href:
+    | "/ketentuan"
+    | "/privasi"
+    | "/lisensi"
+    | "/kontak"
+    | "/cari-jurnal"
+    | "/cara-mencari-jurnal-ilmiah"
+    | "/situs-cari-jurnal"
+    | "/jurnal-untuk-skripsi";
   label: string;
 }> = [
   { href: "/cari-jurnal", label: "Cari Jurnal" },
+  { href: "/cara-mencari-jurnal-ilmiah", label: "Cara Mencari Jurnal" },
+  { href: "/situs-cari-jurnal", label: "Situs Cari Jurnal" },
+  { href: "/jurnal-untuk-skripsi", label: "Jurnal untuk Skripsi" },
   { href: "/ketentuan", label: "Ketentuan" },
   { href: "/privasi", label: "Privasi" },
   { href: "/lisensi", label: "Lisensi & Atribusi" },

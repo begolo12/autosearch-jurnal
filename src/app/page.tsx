@@ -32,26 +32,33 @@ export default function HomePage() {
             pustaka dapat diekspor ke Word dalam format yang sudah rapi.
           </p>
           <p className="text-sm text-ink-secondary">
-            Pelajari lebih lanjut di halaman{" "}
+            Pelajari lebih lanjut di halaman panduan kami:{" "}
             <Link
-              href="/cari-jurnal"
+              href="/cara-mencari-jurnal-ilmiah"
               className="font-medium text-accent-soft underline underline-offset-4 hover:text-heading"
             >
-              cara cari jurnal ilmiah gratis dengan SmartSari
+              cara mencari jurnal ilmiah
             </Link>
-            , atau baca{" "}
+            ,{" "}
+            <Link
+              href="/situs-cari-jurnal"
+              className="font-medium text-accent-soft underline underline-offset-4 hover:text-heading"
+            >
+              perbandingan situs cari jurnal
+            </Link>
+            ,{" "}
+            <Link
+              href="/jurnal-untuk-skripsi"
+              className="font-medium text-accent-soft underline underline-offset-4 hover:text-heading"
+            >
+              mencari jurnal untuk skripsi
+            </Link>
+            , dan{" "}
             <Link
               href="/ketentuan"
               className="font-medium text-accent-soft underline underline-offset-4 hover:text-heading"
             >
               ketentuan layanan
-            </Link>{" "}
-            dan{" "}
-            <Link
-              href="/privasi"
-              className="font-medium text-accent-soft underline underline-offset-4 hover:text-heading"
-            >
-              kebijakan privasi
             </Link>{" "}
             kami.
           </p>
