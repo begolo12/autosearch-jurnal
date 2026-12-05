@@ -7,6 +7,7 @@ import {
   AlertCircle,
   ArrowUp,
   BookOpen,
+  Bookmark,
   Check,
   ChevronDown,
   Copy,
@@ -14,6 +15,7 @@ import {
   FileText,
   FolderOpen,
   HelpCircle,
+  History,
   Loader2,
   LogOut,
   Moon,
@@ -1849,13 +1851,186 @@ export function JournalWorkspace() {
     Boolean(yearFrom) || selectedSources.length < ALL_SOURCES.length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:flex-row md:pb-0">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
       >
         Lewati ke konten utama
       </a>
+
+      {/* Sidebar navigasi desktop: satu tempat untuk semua tujuan (mobile tetap pakai bottom nav) */}
+      <aside className="sticky top-0 z-40 hidden h-screen w-56 shrink-0 flex-col border-r border-line bg-surface md:flex">
+        <div className="flex h-14 shrink-0 items-center border-b border-line px-4">
+          <button
+            type="button"
+            onClick={resetToHome}
+            className="flex min-h-[44px] flex-1 items-center gap-2 rounded-lg text-left transition-opacity hover:opacity-85"
+          >
+            <BrandMark className="h-5.5 w-5.5 text-accent-soft" />
+            <span className="text-[17px] font-semibold tracking-[-0.02em] text-heading">
+              SmartSari
+            </span>
+          </button>
+        </div>
+
+        <nav aria-label="Menu utama" className="flex-1 overflow-y-auto px-3 py-4">
+          <p className="px-3 pb-1.5 text-xs font-medium text-ink-muted">Ruang kerja</p>
+          {[
+            {
+              key: "search" as const,
+              label: "Pencarian",
+              Icon: Search,
+              active: activeTab === "search",
+              onClick: resetToHome,
+            },
+            {
+              key: "bookmarks" as const,
+              label: "Tersimpan",
+              Icon: Bookmark,
+              active: activeTab === "bookmarks",
+              onClick: () => setActiveTab("bookmarks"),
+              badge: bookmarks.length,
+            },
+            {
+              key: "conversions" as const,
+              label: "File Word",
+              Icon: FileText,
+              active: activeTab === "conversions",
+              onClick: () => setActiveTab("conversions"),
+              badge: conversions.length,
+            },
+            {
+              key: "history" as const,
+              label: "Riwayat",
+              Icon: History,
+              active: activeTab === "history",
+              onClick: () => setActiveTab("history"),
+            },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              aria-current={item.active ? "page" : undefined}
+              onClick={item.onClick}
+              className={`mb-0.5 flex min-h-[44px] w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-[14px] transition-colors ${
+                item.active
+                  ? "bg-accent/12 font-semibold text-heading"
+                  : "font-medium text-ink-secondary hover:bg-elevated hover:text-heading"
+              }`}
+            >
+              <item.Icon
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 ${item.active ? "text-accent-soft" : "text-ink-muted"}`}
+              />
+              <span>{item.label}</span>
+              {item.badge ? (
+                <span className="ml-auto rounded-full border border-line bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-secondary">
+                  {item.badge}
+                </span>
+              ) : null}
+            </button>
+          ))}
+
+          <p className="px-3 pb-1.5 pt-5 text-xs font-medium text-ink-muted">Panduan</p>
+          <button
+            type="button"
+            aria-current={activeTab === "guide" ? "page" : undefined}
+            onClick={() => openGuide("")}
+            className={`flex min-h-[44px] w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-[14px] transition-colors ${
+              activeTab === "guide"
+                ? "bg-accent/12 font-semibold text-heading"
+                : "font-medium text-ink-secondary hover:bg-elevated hover:text-heading"
+            }`}
+          >
+            <HelpCircle
+              aria-hidden="true"
+              className={`h-4 w-4 shrink-0 ${activeTab === "guide" ? "text-accent-soft" : "text-ink-muted"}`}
+            />
+            <span>Panduan &amp; Istilah</span>
+          </button>
+        </nav>
+
+        <div className="shrink-0 border-t border-line px-3 py-3">
+          <button
+            type="button"
+            disabled={uploadingPdf}
+            onClick={() => pdfUploadInputRef.current?.click()}
+            title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya isi artikel, dan ekspor Word"
+            className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
+          >
+            {uploadingPdf ? (
+              <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+            ) : (
+              <Upload aria-hidden="true" className="h-3.5 w-3.5 text-ink-secondary" />
+            )}
+            <span>Upload PDF</span>
+          </button>
+
+          {authUser ? (
+            <div className="mt-2 flex items-center overflow-hidden rounded-lg border border-line-strong bg-surface">
+              <button
+                type="button"
+                onClick={() => setSettingsTab("account")}
+                className="flex min-h-[40px] min-w-0 flex-1 items-center gap-1.5 px-3 text-[13px] font-medium text-heading hover:bg-elevated"
+              >
+                <User aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
+                <span className="truncate">{authUser.name}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                aria-label="Keluar dari akun"
+                title="Keluar"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center border-l border-line text-ink-secondary hover:bg-elevated hover:text-danger"
+              >
+                <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(true)}
+              className="btn-tactile mt-2 flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg bg-accent px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent-hover"
+            >
+              <span>Masuk</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleToggleQuickTheme}
+            aria-label={
+              resolvedTheme === "light"
+                ? "Beralih ke tema gelap"
+                : "Beralih ke tema terang"
+            }
+            title={
+              resolvedTheme === "light" ? "Tema Terang (klik untuk Gelap)" : "Tema Gelap (klik untuk Terang)"
+            }
+            className="mt-2 flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-[14px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
+          >
+            {resolvedTheme === "light" ? (
+              <Moon aria-hidden="true" className="h-4 w-4 text-ink-muted" />
+            ) : (
+              <Sun aria-hidden="true" className="h-4 w-4 text-ink-muted" />
+            )}
+            <span>Tema {resolvedTheme === "light" ? "Gelap" : "Terang"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSettingsTab("general")}
+            aria-label="Pengaturan"
+            title="Pengaturan"
+            className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-[14px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
+          >
+            <Settings aria-hidden="true" className="h-4 w-4 text-ink-muted" />
+            <span>Pengaturan</span>
+          </button>
+        </div>
+        <PwaRegistrar />
+      </aside>
       <div
         className={`flex min-w-0 flex-1 flex-col ${
           isLanding ? "workspace-hero-stage" : ""
@@ -1911,177 +2086,9 @@ export function JournalWorkspace() {
           historyCount={history.length}
         />
 
-        <header className="sticky top-0 z-30 hidden h-14 border-b border-line bg-surface md:block">
-          <div className="mx-auto flex h-full w-full max-w-[1680px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="flex h-full min-w-0 items-center gap-6">
-              <button
-                type="button"
-                onClick={resetToHome}
-                className="flex shrink-0 items-center gap-2 text-left transition-opacity hover:opacity-85"
-              >
-                <BrandMark className="h-5.5 w-5.5 text-accent-soft" />
-                <span className="text-[17px] font-semibold tracking-[-0.02em] text-heading">
-                  SmartSari
-                </span>
-              </button>
-
-              <nav aria-label="Menu utama" className="flex h-full items-center gap-1">
-                <button
-                  type="button"
-                  aria-current={activeTab === "search" ? "page" : undefined}
-                  onClick={resetToHome}
-                  className={`inline-flex h-full items-center whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors ${
-                    activeTab === "search"
-                      ? "border-accent font-semibold text-heading"
-                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  Pencarian
-                </button>
-                <button
-                  type="button"
-                  aria-current={activeTab === "bookmarks" ? "page" : undefined}
-                  onClick={() => setActiveTab("bookmarks")}
-                  className={`inline-flex h-full items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors ${
-                    activeTab === "bookmarks"
-                      ? "border-accent font-semibold text-heading"
-                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  <span>Tersimpan</span>
-                  {bookmarks.length > 0 && (
-                    <span className="text-xs tabular-nums text-ink-muted">
-                      {bookmarks.length}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  aria-current={activeTab === "conversions" ? "page" : undefined}
-                  onClick={() => setActiveTab("conversions")}
-                  className={`inline-flex h-full items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors ${
-                    activeTab === "conversions"
-                      ? "border-accent font-semibold text-heading"
-                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  <span>File Word</span>
-                  {conversions.length > 0 && (
-                    <span className="text-xs tabular-nums text-ink-muted">
-                      {conversions.length}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  aria-current={activeTab === "history" ? "page" : undefined}
-                  onClick={() => setActiveTab("history")}
-                  className={`inline-flex h-full items-center whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors ${
-                    activeTab === "history"
-                      ? "border-accent font-semibold text-heading"
-                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  Riwayat
-                </button>
-                <button
-                  type="button"
-                  aria-current={activeTab === "guide" ? "page" : undefined}
-                  onClick={() => openGuide("")}
-                  className={`inline-flex h-full items-center whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors ${
-                    activeTab === "guide"
-                      ? "border-accent font-semibold text-heading"
-                      : "border-transparent font-medium text-ink-secondary hover:text-heading"
-                  }`}
-                >
-                  Panduan
-                </button>
-              </nav>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                disabled={uploadingPdf}
-                onClick={() => pdfUploadInputRef.current?.click()}
-                title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya isi artikel, dan ekspor Word"
-                className="btn-tactile inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
-              >
-                {uploadingPdf ? (
-                  <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
-                ) : (
-                  <Upload aria-hidden="true" className="h-3.5 w-3.5 text-ink-secondary" />
-                )}
-                <span>Upload PDF</span>
-              </button>
-
-              {authUser ? (
-                <div className="inline-flex items-center overflow-hidden rounded-lg border border-line-strong bg-surface">
-                  <button
-                    type="button"
-                    onClick={() => setSettingsTab("account")}
-                    className="inline-flex h-9 items-center gap-1.5 px-3 text-[13px] font-medium text-heading hover:bg-elevated"
-                  >
-                    <User aria-hidden="true" className="h-3.5 w-3.5 text-accent-soft" />
-                    <span className="max-w-[110px] truncate">{authUser.name}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleLogout()}
-                    aria-label="Keluar dari akun"
-                    title="Keluar"
-                    className="inline-flex h-9 w-9 items-center justify-center border-l border-line text-ink-secondary hover:bg-elevated hover:text-danger"
-                  >
-                    <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowAuthModal(true)}
-                  className="btn-tactile inline-flex h-9 items-center whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3.5 text-[13px] font-semibold text-heading hover:bg-elevated"
-                >
-                  <span>Masuk</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleToggleQuickTheme}
-                aria-label={
-                  resolvedTheme === "light"
-                    ? "Beralih ke tema gelap"
-                    : "Beralih ke tema terang"
-                }
-                title={
-                  resolvedTheme === "light" ? "Tema Terang (klik untuk Gelap)" : "Tema Gelap (klik untuk Terang)"
-                }
-                className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink-secondary hover:bg-elevated hover:text-heading"
-              >
-                {resolvedTheme === "light" ? (
-                  <Moon aria-hidden="true" className="h-4 w-4" />
-                ) : (
-                  <Sun aria-hidden="true" className="h-4 w-4" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSettingsTab("general")}
-                aria-label="Pengaturan"
-                title="Pengaturan"
-                className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink-secondary hover:bg-elevated hover:text-heading"
-              >
-                <Settings aria-hidden="true" className="h-4 w-4" />
-              </button>
-              <PwaRegistrar />
-            </div>
-          </div>
-        </header>
-
         {/* Desktop Sticky Search Header When Showing Results */}
         {activeTab === "search" && !isLanding && (
-          <div className="sticky top-14 z-20 hidden border-b border-line bg-surface px-4 py-2.5 sm:px-6 lg:px-8 md:block">
+          <div className="sticky top-0 z-20 hidden border-b border-line bg-surface px-4 py-2.5 sm:px-6 lg:px-8 md:block">
             <div className="relative mx-auto flex w-full max-w-[1680px] items-center gap-3">
               <div
                 role="group"
@@ -2676,7 +2683,7 @@ export function JournalWorkspace() {
               )}
 
               {searching && (
-                <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_300px] lg:gap-7">
+                <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] 2xl:grid-cols-[232px_minmax(0,1fr)_300px] lg:gap-7">
                   <div className="hidden lg:block" />
                   <div className="min-w-0">
                     <div className="mb-3 flex items-center gap-2 text-xs text-ink-secondary">
@@ -2750,9 +2757,9 @@ export function JournalWorkspace() {
                     </div>
                   </div>
 
-                  <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_300px] lg:items-start lg:gap-7">
+                  <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] 2xl:grid-cols-[232px_minmax(0,1fr)_300px] lg:items-start lg:gap-7">
                     {/* Column 1: Desktop Sticky Faceted Filter Rail */}
-                    <aside className="hidden space-y-6 lg:sticky lg:top-[120px] lg:block">
+                    <aside className="hidden space-y-6 lg:sticky lg:top-[76px] lg:block">
                       {contentType === "journal" && (
                         <div>
                           <div className="mb-2 flex items-center justify-between gap-2">
@@ -3425,7 +3432,7 @@ export function JournalWorkspace() {
                   {/* Column 3: Desktop Right Sticky Companion Rail (xl+) */}
                   <aside
                     aria-label="Asisten riset dan kamus istilah"
-                    className="hidden divide-y divide-line border-l border-line pl-6 xl:sticky xl:top-[120px] xl:block"
+                    className="hidden divide-y divide-line border-l border-line pl-6 2xl:sticky 2xl:top-[76px] 2xl:block"
                   >
                     {/* Section 1: Search Summary */}
                     <section className="pb-5">
@@ -3634,7 +3641,7 @@ export function JournalWorkspace() {
           )}
 
           {activeTab === "bookmarks" && (
-            <section className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_288px] lg:items-start lg:gap-7">
+            <section className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] 2xl:grid-cols-[232px_minmax(0,1fr)_288px] lg:items-start lg:gap-7">
               {/* Desktop Left Project Folder Rail */}
               <aside className="hidden space-y-4 border-r border-line pr-5 lg:block">
                 <div className="flex items-center justify-between border-b border-line pb-2">
@@ -4072,7 +4079,7 @@ export function JournalWorkspace() {
               </div>
 
               {/* Right Sticky Guide Rail for Saved Papers (xl+) */}
-              <aside className="hidden border-l border-line pl-6 text-xs xl:sticky xl:top-[80px] xl:block">
+              <aside className="hidden border-l border-line pl-6 text-xs 2xl:sticky 2xl:top-[76px] 2xl:block">
                 <h3 className="text-xs font-semibold text-heading">
                   Catatan pengelolaan
                 </h3>
