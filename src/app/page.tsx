@@ -14,7 +14,7 @@ export default function HomePage() {
       <JournalWorkspace />
       <section
         aria-label="Tentang SmartSari"
-        className="border-t border-line bg-canvas px-4 py-12 text-ink sm:px-8"
+        className="border-t border-line bg-canvas px-4 py-12 text-ink sm:px-8 md:ml-56"
       >
         <div className="mx-auto max-w-3xl space-y-6">
           <h2 className="editorial-serif text-2xl font-medium text-heading">

@@ -2081,7 +2081,7 @@ export function JournalWorkspace() {
       </a>
 
       {/* Sidebar navigasi desktop: satu tempat untuk semua tujuan (mobile tetap pakai bottom nav) */}
-      <aside className="sticky top-0 z-40 hidden h-screen w-56 shrink-0 flex-col border-r border-line bg-surface md:flex">
+      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-56 flex-col border-r border-line bg-surface md:flex">
         <div className="flex h-14 shrink-0 items-center border-b border-line px-4">
           <button
             type="button"
@@ -2178,7 +2178,7 @@ export function JournalWorkspace() {
             disabled={uploadingPdf}
             onClick={() => pdfUploadInputRef.current?.click()}
             title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya isi artikel, dan ekspor Word"
-            className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
+            className="btn-tactile flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
           >
             {uploadingPdf ? (
               <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
@@ -2212,48 +2212,50 @@ export function JournalWorkspace() {
             <button
               type="button"
               onClick={() => setShowAuthModal(true)}
-              className="btn-tactile mt-2 flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-lg bg-accent px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent-hover"
+              className="btn-tactile mt-2 flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg bg-accent px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent-hover"
             >
               <span>Masuk</span>
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={handleToggleQuickTheme}
-            aria-label={
-              resolvedTheme === "light"
-                ? "Beralih ke tema gelap"
-                : "Beralih ke tema terang"
-            }
-            title={
-              resolvedTheme === "light" ? "Tema Terang (klik untuk Gelap)" : "Tema Gelap (klik untuk Terang)"
-            }
-            className="mt-2 flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-[14px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
-          >
-            {resolvedTheme === "light" ? (
-              <Moon aria-hidden="true" className="h-4 w-4 text-ink-muted" />
-            ) : (
-              <Sun aria-hidden="true" className="h-4 w-4 text-ink-muted" />
-            )}
-            <span>Tema {resolvedTheme === "light" ? "Gelap" : "Terang"}</span>
-          </button>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleToggleQuickTheme}
+              aria-label={
+                resolvedTheme === "light"
+                  ? "Beralih ke tema gelap"
+                  : "Beralih ke tema terang"
+              }
+              title={
+                resolvedTheme === "light" ? "Tema Terang (klik untuk Gelap)" : "Tema Gelap (klik untuk Terang)"
+              }
+              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
+            >
+              {resolvedTheme === "light" ? (
+                <Moon aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+              ) : (
+                <Sun aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+              )}
+              <span>Tema</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSettingsTab("general")}
-            aria-label="Pengaturan"
-            title="Pengaturan"
-            className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-[14px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
-          >
-            <Settings aria-hidden="true" className="h-4 w-4 text-ink-muted" />
-            <span>Pengaturan</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setSettingsTab("general")}
+              aria-label="Pengaturan"
+              title="Pengaturan"
+              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
+            >
+              <Settings aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+              <span>Pengaturan</span>
+            </button>
+          </div>
         </div>
         <PwaRegistrar />
       </aside>
       <div
-        className={`flex min-w-0 flex-1 flex-col ${
+        className={`flex min-w-0 flex-1 flex-col md:ml-56 ${
           isLanding ? "workspace-hero-stage" : ""
         }`}
       >
