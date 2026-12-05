@@ -514,7 +514,7 @@ export async function searchEuropePmcByTiers(
 
   const res = await fetch(url.toString(), {
     headers: REQUEST_HEADERS,
-    signal: AbortSignal.timeout(2600),
+    signal: AbortSignal.timeout(6000),
   });
 
   if (!res.ok) {
