@@ -2585,33 +2585,9 @@ export function JournalWorkspace({
                 {renderSuggestList("sm-suggest-hero")}
               </form>
 
-              {/* Contoh pencarian: jalan pintas pengunjung baru */}
-              <div
-                aria-label="Contoh pencarian"
-                className="mt-3 flex flex-wrap items-center gap-1.5"
-              >
-                <span className="text-xs font-medium text-ink-muted">Coba:</span>
-                {(contentType === "book"
-                  ? ["laskar pelangi", "metodologi penelitian", "psikologi perkembangan"]
-                  : [
-                      "machine learning pendidikan",
-                      "media sosial motivasi belajar",
-                      "metode kualitatif wawancara",
-                    ]
-                ).map((example) => (
-                  <button
-                    key={example}
-                    type="button"
-                    onClick={() => {
-                      setQuery(example);
-                      void runSearch(example);
-                    }}
-                    className="btn-tactile inline-flex min-h-[36px] items-center rounded-full border border-line-strong bg-surface px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-accent-soft/45 hover:text-heading"
-                  >
-                    {example}
-                  </button>
-                ))}
-              </div>
+              {/* Contoh pencarian dihapus dari landing: fungsinya sudah
+                  digantikan autocomplete (riwayat + saran populer) saat fokus
+                  ke kolom pencarian, jadi layar pembuka lebih tenang. */}
 
               {/* Quiet Scope Controls Below Search Box */}
               <div className="mask-fade-x -mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">

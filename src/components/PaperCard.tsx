@@ -725,23 +725,43 @@ export function PaperCard({
           </span>
         </button>
 
-        <div className="col-span-2 grid grid-cols-[1fr_1fr_auto] gap-2 sm:contents">
+        <button
+          type="button"
+          aria-label="Aksi lainnya"
+          aria-expanded={showMoreMenu}
+          onClick={() => setShowMoreMenu((v) => !v)}
+          className={`btn-tactile col-span-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:col-span-1 sm:min-h-[36px] sm:w-auto ${
+            showMoreMenu || selectedForMatrix
+              ? "border-accent/40 bg-accent/10 text-accent-soft"
+              : "border-line-strong bg-surface text-ink-secondary hover:bg-elevated hover:text-heading"
+          }`}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+          <span>
+            Lainnya<span className="hidden sm:inline">: Kutipan, Word, Bandingkan</span>
+          </span>
+        </button>
+      </div>
+
+      {/* Progressive Secondary Actions Tray */}
+      {showMoreMenu && (
+        <div className="animate-panel-open mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-elevated/70 p-2.5 text-xs">
           <button
             type="button"
             onClick={() => {
+              setShowMoreMenu(false);
               setShowCitePanel((v) => !v);
               setShowConvertPanel(false);
               setShowNotePanel(false);
               setShowSavePanel(false);
-              setShowMoreMenu(false);
             }}
-            className={`btn-tactile inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] ${
+            className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 font-medium ${
               showCitePanel
-                ? "border-accent bg-accent/10 text-accent-soft"
-                : "border-line-strong bg-surface text-ink-strong hover:bg-elevated hover:text-heading"
+                ? "border-accent bg-accent/12 text-accent-soft"
+                : "border-line-strong bg-surface text-ink-strong hover:border-line-hover hover:text-heading"
             }`}
           >
-            <Quote className="h-3.5 w-3.5" />
+            <Quote className="h-3.5 w-3.5 text-accent-soft" />
             <span>Kutipan</span>
           </button>
 
@@ -749,22 +769,22 @@ export function PaperCard({
             type="button"
             disabled={isConverting || isPdfLoading}
             onClick={() => {
+              setShowMoreMenu(false);
               setShowConvertPanel((v) => !v);
               setShowCitePanel(false);
               setShowNotePanel(false);
               setShowSavePanel(false);
-              setShowMoreMenu(false);
             }}
-            className={`btn-tactile inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium disabled:opacity-60 sm:min-h-[36px] ${
+            className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 font-medium disabled:opacity-60 ${
               showConvertPanel
-                ? "border-accent bg-accent/10 text-accent-soft"
-                : "border-line-strong bg-surface text-ink-strong hover:bg-elevated hover:text-heading"
+                ? "border-accent bg-accent/12 text-accent-soft"
+                : "border-line-strong bg-surface text-ink-strong hover:border-line-hover hover:text-heading"
             }`}
           >
             {isConverting || isPdfLoading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-soft" />
             ) : (
-              <FileDown className="h-3.5 w-3.5" />
+              <FileDown className="h-3.5 w-3.5 text-accent-soft" />
             )}
             <span>
               {isConverting
@@ -775,26 +795,6 @@ export function PaperCard({
             </span>
           </button>
 
-          <button
-            type="button"
-            aria-label="Aksi lainnya"
-            aria-expanded={showMoreMenu}
-            onClick={() => setShowMoreMenu((v) => !v)}
-            className={`btn-tactile inline-flex min-h-[40px] min-w-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[13px] font-medium sm:min-h-[36px] ${
-              showMoreMenu || selectedForMatrix
-                ? "border-accent/40 bg-accent/10 text-accent-soft"
-                : "border-line-strong bg-surface text-ink-secondary hover:bg-elevated hover:text-heading"
-            }`}
-          >
-            <MoreHorizontal className="h-4 w-4" />
-            <span className="hidden sm:inline">Lainnya</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Progressive Secondary Actions Tray */}
-      {showMoreMenu && (
-        <div className="animate-panel-open mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-elevated/70 p-2.5 text-xs">
           {onOpenNetwork && (
             <button
               type="button"
