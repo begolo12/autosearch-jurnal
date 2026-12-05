@@ -29,8 +29,8 @@
   --ink-strong: #374151;
   --ink-body: #4B5563;
   --ink-secondary: #5B6472;
-  --ink-muted: #525D6D;
-  --ink-faint: #596373;
+  --ink-muted: #6B7280;
+  --ink-faint: #6B7280;
   --status-success: #166534;
   --status-success-solid: #15803D;
   --status-success-soft: #166534;
@@ -59,12 +59,12 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg-main: #0C0E12;
-  --bg-surface: #13161D;
-  --bg-elevated: #1B1F2A;
-  --bg-input: #13161D;
-  --bg-input-focus: #181C26;
+  --bg-surface: #151923;
+  --bg-elevated: #1D2230;
+  --bg-input: #151923;
+  --bg-input-focus: #1A1F2B;
   --bg-chip-active: #252B3B;
-  --border-hairline: rgba(243, 244, 246, 0.09);
+  --border-hairline: rgba(243, 244, 246, 0.14);
   --border-strong: rgba(243, 244, 246, 0.36);
   --border-hover: rgba(243, 244, 246, 0.5);
   --ink-heading: #F3F4F6;

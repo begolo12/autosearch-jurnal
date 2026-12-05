@@ -19,7 +19,9 @@ export const APPEARANCE_STORAGE_KEY = "smartsari:v3:appearance";
 export const SEARCH_PREFS_STORAGE_KEY = "smartsari:v1:search_prefs";
 
 export const DEFAULT_APPEARANCE: AppearancePrefs = {
-  theme: "system",
+  // Pengunjung baru mendapat tema terang (kesan bersih-akademik); pengunjung
+  // lama dengan preferensi tersimpan tetap mengikuti pilihannya.
+  theme: "light",
   palette: "indigo",
 };
 
