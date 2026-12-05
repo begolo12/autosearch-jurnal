@@ -65,6 +65,30 @@ interface WikisourceSearchItem {
   snippet?: string;
 }
 
+interface ArchiveLendingDoc {
+  identifier?: string;
+  title?: string | string[];
+  creator?: string | string[];
+  year?: string | number;
+  language?: string | string[];
+  description?: string | string[];
+  lending___availability?: string;
+  collection?: string | string[];
+}
+
+interface GutendexResult {
+  id?: number;
+  title?: string;
+  authors?: Array<{ name?: string; birth_year?: number | null; death_year?: number | null }>;
+  translations?: Record<string, string[]>;
+  copyright?: boolean | null;
+  media_type?: string;
+  formats?: Record<string, string>;
+  languages?: string[];
+  download_count?: number;
+  summations?: string[];
+}
+
 interface OpenLibraryDoc {
   key?: string;
   title?: string;
@@ -150,6 +174,7 @@ function normalizeBookWork(work: OpenAlexBookWork): JournalPaper | null {
     doi,
     citations: work.cited_by_count ?? null,
     openAccess: true,
+    bookAccess: "free",
     language: work.language ? work.language.toUpperCase() : null,
     contentType: "book",
     bookKind,
@@ -243,6 +268,7 @@ async function fetchGutenbergNovels(
       doi: null,
       citations: null,
       openAccess: true,
+      bookAccess: "free",
       language,
       contentType: "book",
       bookKind: "novel",
@@ -293,7 +319,153 @@ async function fetchWikisourceNovels(query: string): Promise<JournalPaper[]> {
       doi: null,
       citations: null,
       openAccess: true,
+      bookAccess: "free",
       language: "ID",
+      contentType: "book",
+      bookKind: "novel",
+    });
+  }
+  return items;
+}
+
+// Koleksi pinjam digital Internet Archive: buku berhak cipta yang
+// dipinjamkan legal oleh IA (1 jam sampai 14 hari, butuh akun IA).
+async function fetchArchiveLendingBooks(
+  query: string,
+  page: number
+): Promise<JournalPaper[]> {
+  const q = `(${query}) AND mediatype:texts AND access-restricted-item:true`;
+  const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,creator,year,language,description,lending___availability&sort[]=downloads+desc&rows=10&page=${page}&output=json`;
+  const res = await fetch(url, {
+    headers: REQUEST_HEADERS,
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!res.ok) throw new Error(`IA Lending HTTP ${res.status}`);
+  const data = (await res.json()) as {
+    response?: { docs?: ArchiveLendingDoc[] };
+  };
+
+  const items: JournalPaper[] = [];
+  for (const doc of data.response?.docs ?? []) {
+    const id = doc.identifier?.trim();
+    const title = toStringValue(doc.title).trim();
+    if (!id || !title) continue;
+
+    const authors = Array.isArray(doc.creator)
+      ? doc.creator.map((c) => c.trim()).filter(Boolean)
+      : doc.creator
+        ? [doc.creator.trim()]
+        : [];
+    const parsedYear = doc.year ? Number(doc.year) : NaN;
+    const year =
+      Number.isInteger(parsedYear) && parsedYear >= 1400 && parsedYear <= 2100
+        ? parsedYear
+        : null;
+    const rawDesc = stripHtmlTags(toStringValue(doc.description));
+    const abstract =
+      rawDesc.length >= 25
+        ? rawDesc.slice(0, 600)
+        : "Buku berhak cipta resmi yang dipinjamkan secara legal oleh Internet Archive (pinjam digital 1 jam sampai 14 hari, gratis dengan akun Internet Archive).";
+
+    const langRaw = toStringValue(doc.language).toLowerCase();
+    const language = /ind|id/.test(langRaw)
+      ? "ID"
+      : /eng/.test(langRaw)
+        ? "EN"
+        : null;
+
+    items.push({
+      paperKey: `ia-lending:${id}`,
+      title,
+      authors,
+      year,
+      venue: "Internet Archive (Pinjam Digital)",
+      publisher: "Internet Archive (Pinjam Digital)",
+      source: "openalex",
+      abstract,
+      pdfUrl: null,
+      textApiUrl: null,
+      landingUrl: `https://archive.org/details/${encodeURIComponent(id)}`,
+      doi: null,
+      citations: null,
+      openAccess: false,
+      bookAccess: "borrow",
+      language,
+      contentType: "book",
+      bookKind: "book",
+    });
+  }
+  return items;
+}
+
+// Katalog resmi Project Gutenberg lewat Gutendex: 75.000+ buku domain
+// publik, dibaca penuh di SmartSari lewat teks Gutenberg.
+async function fetchGutendexBooks(
+  query: string,
+  page: number
+): Promise<JournalPaper[]> {
+  const url = `https://gutendex.com/books/?search=${encodeURIComponent(query)}&page=${Math.min(page, 10)}`;
+  const res = await fetch(url, {
+    headers: REQUEST_HEADERS,
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!res.ok) throw new Error(`Gutendex HTTP ${res.status}`);
+  const data = (await res.json()) as { results?: GutendexResult[] };
+
+  const items: JournalPaper[] = [];
+  for (const r of data.results ?? []) {
+    const title = (r.title || "").trim();
+    const gid = r.id;
+    if (!gid || !title) continue;
+
+    const authors = (r.authors ?? [])
+      .map((a) => (a.name || "").trim())
+      .filter(Boolean);
+    // Tahun wajar dari rentang kehidupan pengarang (domain publik).
+    const deathYear = r.authors?.[0]?.death_year ?? null;
+    const year =
+      deathYear && deathYear >= 1400 && deathYear <= 1950 ? null : deathYear;
+
+    const textPlain = r.formats?.["text/plain; charset=us-ascii"] ||
+      r.formats?.["text/plain"] ||
+      null;
+    const html = r.formats?.["text/html"] || null;
+    const epub = r.formats?.["application/epub+zip"] || null;
+
+    const sum = r.summations?.[0]?.trim();
+    const abstract =
+      sum && sum.length >= 25
+        ? sum.slice(0, 600)
+        : "Buku domain publik dari Project Gutenberg (75.000+ judul) yang dapat dibaca lengkap dan gratis di SmartSari.";
+
+    const langs = (r.languages ?? []).map((l) => l.toLowerCase());
+    const language = langs.includes("id") || langs.includes("ind")
+      ? "ID"
+      : langs.includes("en") || langs.includes("eng")
+        ? "EN"
+        : null;
+
+    items.push({
+      paperKey: `gutenberg:${gid}`,
+      title,
+      authors,
+      year,
+      venue: "Project Gutenberg (Domain Publik)",
+      publisher: "Project Gutenberg (Domain Publik)",
+      source: "openalex",
+      abstract,
+      pdfUrl: null,
+      textApiUrl: `/api/book/text?provider=gutenberg&id=${encodeURIComponent(String(gid))}`,
+      landingUrl:
+        html ||
+        textPlain ||
+        epub ||
+        `https://www.gutenberg.org/ebooks/${gid}`,
+      doi: null,
+      citations: null,
+      openAccess: true,
+      bookAccess: "free",
+      language,
       contentType: "book",
       bookKind: "novel",
     });
@@ -325,6 +497,11 @@ async function fetchOpenLibraryBooks(
     const subjects = (doc.subject ?? []).slice(0, 6);
     const subjectStr = subjects.join(", ");
     const isPublic = doc.ebook_access === "public" && Boolean(doc.ia?.[0]);
+    // Pinjam digital legal Internet Archive (1 jam sampai 14 hari).
+    const isBorrowable =
+      !isPublic &&
+      doc.ebook_access === "borrowable" &&
+      Boolean(doc.ia?.[0]);
     const isNovel =
       NOVEL_SUBJECT_PATTERN.test(subjectStr) ||
       INDONESIAN_TRADE_PUBLISHERS.test(publisher) ||
@@ -344,9 +521,13 @@ async function fetchOpenLibraryBooks(
     if (subjects.length > 0) {
       metaParts.push(`Kategori: ${subjects.slice(0, 4).join(", ")}.`);
     }
-    if (!isPublic) {
+    if (isBorrowable) {
       metaParts.push(
-        "Buku berhak cipta resmi, lihat info lengkap di Open Library atau muat berkas pribadi Anda di pembaca SmartSari."
+        "Bisa dipinjam digital gratis lewat Internet Archive (1 jam sampai 14 hari) memakai akun Internet Archive."
+      );
+    } else if (!isPublic) {
+      metaParts.push(
+        "Buku berhak cipta resmi. Lihat info lengkap di Open Library atau muat berkas pribadi Anda di pembaca SmartSari."
       );
     }
 
@@ -371,16 +552,34 @@ async function fetchOpenLibraryBooks(
         isPublic && doc.ia?.[0]
           ? `/api/book/text?provider=ia&id=${encodeURIComponent(doc.ia[0])}`
           : null,
-      landingUrl: `https://openlibrary.org${olKey}`,
+      landingUrl: isBorrowable
+        ? `https://archive.org/details/${encodeURIComponent(doc.ia![0])}`
+        : `https://openlibrary.org${olKey}`,
       doi: null,
       citations: null,
       openAccess: isPublic,
+      bookAccess: isPublic ? "free" : isBorrowable ? "borrow" : "catalog",
       language,
       contentType: "book",
       bookKind: isNovel ? "novel" : "book",
     });
   }
   return items;
+}
+
+const BOOK_ACCESS_RANK: Record<NonNullable<JournalPaper["bookAccess"]>, number> = {
+  free: 3,
+  borrow: 2,
+  catalog: 1,
+};
+
+function mergeBookAccess(
+  a: JournalPaper["bookAccess"],
+  b: JournalPaper["bookAccess"]
+): JournalPaper["bookAccess"] {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  return BOOK_ACCESS_RANK[a] >= BOOK_ACCESS_RANK[b] ? a : b;
 }
 
 export async function searchOpenAccessBooks(params: {
@@ -395,10 +594,13 @@ export async function searchOpenAccessBooks(params: {
   const sort = params.sort ?? "relevance";
 
   const tasks: Array<Promise<JournalPaper[]>> = [
-    fetchOpenAlexBookType(query, "book", 20, page, params.yearFrom),
-    fetchOpenAlexBookType(query, "book-chapter", 12, page, params.yearFrom),
-    fetchGutenbergNovels(query, page),
+    fetchOpenAlexBookType(query, "book", 16, page, params.yearFrom),
+    fetchOpenAlexBookType(query, "book-chapter", 8, page, params.yearFrom),
+    fetchGutendexBooks(query, page),
+    // Gutenberg-via-IA dipertahankan sebagai cadangan bila Gutendex kosong.
+    page === 1 ? fetchGutenbergNovels(query, page) : Promise.resolve([]),
     fetchOpenLibraryBooks(query, page),
+    fetchArchiveLendingBooks(query, page),
   ];
   if (page === 1) {
     tasks.push(fetchWikisourceNovels(query));
@@ -442,6 +644,7 @@ export async function searchOpenAccessBooks(params: {
         textApiUrl: prev.textApiUrl || book.textApiUrl,
         landingUrl: prev.landingUrl || book.landingUrl,
         openAccess: prev.openAccess || book.openAccess,
+        bookAccess: mergeBookAccess(prev.bookAccess, book.bookAccess),
         abstract:
           (prev.abstract?.length ?? 0) >= (book.abstract?.length ?? 0)
             ? prev.abstract
@@ -476,6 +679,8 @@ export async function searchOpenAccessBooks(params: {
   }
 
   papers.sort((a, b) => {
+    const accessRank = (b: JournalPaper) =>
+      b.bookAccess === "free" ? 2 : b.bookAccess === "borrow" ? 1 : 0;
     const aReadable = a.pdfUrl || a.textApiUrl ? 1 : 0;
     const bReadable = b.pdfUrl || b.textApiUrl ? 1 : 0;
     const aExactTitle = normalizeTitle(a.title).includes(qNorm) ? 1 : 0;
@@ -494,6 +699,8 @@ export async function searchOpenAccessBooks(params: {
     } else {
       // Strong exact-title match wins first (e.g. "kambing jantan", "sitti nurbaya", "sherlock holmes")
       if (bExactTitle !== aExactTitle) return bExactTitle - aExactTitle;
+      // Buku yang bisa langsung dibaca selalu di atas yang hanya katalog.
+      if (accessRank(b) !== accessRank(a)) return accessRank(b) - accessRank(a);
       if (bReadable !== aReadable) return bReadable - aReadable;
       if (aIsChapter !== bIsChapter) return aIsChapter - bIsChapter;
       const relA = relMap.get(a.paperKey)?.score ?? 0;

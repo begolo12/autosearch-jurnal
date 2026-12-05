@@ -60,6 +60,8 @@ export interface JournalPaper {
   journalMetrics?: JournalMetrics;
   contentType?: SearchContentType;
   bookKind?: "book" | "book-chapter" | "novel" | null;
+  /** Akses baca buku: gratis penuh, boleh dipinjam digital, atau metadata saja. */
+  bookAccess?: "free" | "borrow" | "catalog" | null;
   publisher?: string | null;
   textApiUrl?: string | null;
   customText?: string | null;

@@ -398,7 +398,18 @@ export function PaperCard({
           </button>
         ) : null}
 
-        {paper.pdfUrl ? (
+        {paper.bookAccess === "borrow" ? (
+          <a
+            href={paper.landingUrl ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Buku berhak cipta resmi, dipinjamkan legal oleh Internet Archive. Klik untuk meminjam gratis dengan akun Internet Archive."
+            className="inline-flex items-center gap-1 font-medium text-accent-soft hover:underline"
+          >
+            <BookOpenText aria-hidden="true" className="h-3 w-3" />
+            Pinjam Digital
+          </a>
+        ) : paper.pdfUrl ? (
           <span
             title="File PDF lengkap tersedia gratis untuk dibaca dan diunduh"
             className="font-medium text-ok-soft"
