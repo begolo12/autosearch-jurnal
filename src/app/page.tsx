@@ -1,20 +1,71 @@
+import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { JournalWorkspace } from "@/components/JournalWorkspace";
 
-// Catatan: meta per ?q= ditangani di sisi klien (efek document.title di
-// JournalWorkspace). generateMetadata runtime diblokir cacheComponents pada
-// halaman prerendered ini, dan halaman hasil pencarian memang tidak untuk
-// diindeks (shell aplikasi, bukan konten statis).
-export const metadata: Metadata = {
-  alternates: {
-    canonical: "https://smartsari.my.id",
-  },
-};
+type HomeSearchParams = { [key: string]: string | string[] | undefined };
+
+// Meta dinamis per ?q= pada halaman prerendered: pola resmi cacheComponents
+// adalah marker connection() di dalam <Suspense> pada body halaman. Konten
+// tetap prerender, tetapi generateMetadata boleh membaca searchParams saat
+// request. Tanpa ?q=, metadata default dipakai.
+async function DynamicMetaGate(): Promise<ReactNode> {
+  await connection();
+  return null;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<HomeSearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const rawQ = params.q;
+  const q = (Array.isArray(rawQ) ? rawQ[0] : rawQ)?.trim() ?? "";
+
+  if (q.length < 2) {
+    return {
+      alternates: {
+        canonical: "https://smartsari.my.id",
+      },
+    };
+  }
+
+  const title = `"${q}" | Pencarian Jurnal | SmartSari`;
+  const description = `Hasil pencarian "${q}" di SmartSari: artikel jurnal ilmiah, buku ajar, dan novel terbuka yang bisa dibaca dalam bahasa Indonesia dan diekspor ke Word.`;
+  const canonical = `https://smartsari.my.id/?q=${encodeURIComponent(q)}`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+    },
+    twitter: {
+      title,
+      description,
+    },
+    // Halaman hasil pencarian adalah shell aplikasi dengan konten dinamis:
+    // jangan diindeks, tapi crawler boleh menelusuri tautan di dalamnya.
+    robots: {
+      index: false,
+      follow: true,
+    },
+  };
+}
 
 export default function HomePage() {
   return (
     <JournalWorkspace>
+      <Suspense fallback={null}>
+        <DynamicMetaGate />
+      </Suspense>
       <section
         aria-label="Tentang SmartSari"
         className="mx-auto w-full max-w-[1680px] border-t border-line px-4 pb-12 pt-10 text-ink sm:px-6 lg:px-8"
