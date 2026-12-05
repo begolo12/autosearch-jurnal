@@ -388,7 +388,7 @@ export function PaperCard({
                 ? `${paper.journalMetrics?.sintaVerified ? "Terverifikasi SINTA resmi" : "Perkiraan peringkat SINTA"}. Klik untuk membaca arti SINTA 1-6.`
                 : `${tierLabel}: peringkat mutu jurnal internasional (Q1 tertinggi). Klik untuk penjelasan.`
             }
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[13px] font-semibold transition-opacity hover:opacity-85 ${tierBadgeClass}`}
+            className={`relative inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[13px] font-semibold transition-opacity after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:opacity-85 sm:after:hidden ${tierBadgeClass}`}
           >
             <span>{tierLabel}</span>
             {tier?.startsWith("SINTA") && paper.journalMetrics?.sintaVerified && (
@@ -443,7 +443,7 @@ export function PaperCard({
                 type="button"
                 onClick={() => onOpenGuide?.("Impact Factor")}
                 title="Impact Factor (IF): skor pengaruh jurnal (makin besar makin sering dikutip). Klik untuk penjelasan."
-                className="underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-soft"
+                className="relative underline decoration-dotted underline-offset-2 transition-colors after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:text-accent-soft sm:after:hidden"
               >
                 Pengaruh {paper.journalMetrics.impactFactor}
               </button>
@@ -453,7 +453,7 @@ export function PaperCard({
                 type="button"
                 onClick={() => onOpenGuide?.("H-index")}
                 title="H-index: ukuran konsistensi pengaruh jurnal. Klik untuk penjelasan."
-                className="underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-soft"
+                className="relative underline decoration-dotted underline-offset-2 transition-colors after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:text-accent-soft sm:after:hidden"
               >
                 Indeks {paper.journalMetrics.hIndex}
               </button>
@@ -466,7 +466,7 @@ export function PaperCard({
             type="button"
             onClick={() => onOpenGuide?.("Peringatan")}
             title={`${safety.detail} Klik untuk penjelasan.`}
-            className="inline-flex items-center gap-1 rounded-md border border-warn/40 bg-warn/10 px-2 py-0.5 text-[11px] font-medium text-warn-soft hover:bg-warn/15"
+            className="relative inline-flex items-center gap-1 rounded-md border border-warn/40 bg-warn/10 px-2 py-0.5 text-[11px] font-medium text-warn-soft after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:bg-warn/15 sm:after:hidden"
           >
             <AlertTriangle aria-hidden="true" className="h-3 w-3 shrink-0" />
             <span>{safety.label}</span>

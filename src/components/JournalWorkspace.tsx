@@ -3105,7 +3105,7 @@ export function JournalWorkspace({
                           }
                           aria-label="Muat ulang hasil pencarian"
                           title="Muat ulang hasil pencarian"
-                          className="inline-flex min-h-[34px] items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-secondary hover:bg-elevated hover:text-heading sm:px-2.5"
+                          className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-secondary hover:bg-elevated hover:text-heading sm:min-h-[34px] sm:px-2.5"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
                           <span className="hidden sm:inline">Muat ulang</span>
@@ -3123,7 +3123,7 @@ export function JournalWorkspace({
                               })
                               .catch(() => {});
                           }}
-                          className="inline-flex min-h-[34px] items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-secondary hover:bg-elevated hover:text-heading sm:px-2.5"
+                          className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-secondary hover:bg-elevated hover:text-heading sm:min-h-[34px] sm:px-2.5"
                         >
                           {copiedShareLink ? (
                             <>
