@@ -138,7 +138,7 @@ export function MobileTopBar({
     activeTab === "bookmarks"
       ? { title: "Tersimpan", count: bookmarksCount, showActions: true }
       : activeTab === "conversions"
-        ? { title: "File Word", count: conversionsCount, showActions: false }
+        ? { title: "Ekspor Word", count: conversionsCount, showActions: false }
         : activeTab === "history"
           ? { title: "Riwayat", count: historyCount, showActions: false }
           : activeTab === "guide"
@@ -281,7 +281,7 @@ export function MobileBottomNav({
     },
     {
       id: "conversions",
-      label: "Word",
+      label: "Ekspor",
       Icon: FileText,
       badge: conversionsCount,
       active: activeTab === "conversions" && !settingsOpen,

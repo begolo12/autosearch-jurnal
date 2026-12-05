@@ -102,7 +102,7 @@ export function AppSidebar({
           },
           {
             key: "conversions" as const,
-            label: "File Word",
+            label: "Ekspor Word",
             Icon: FileText,
             active: activeTab === "conversions",
             onClick: () => onOpenTab("conversions"),
@@ -151,12 +151,12 @@ export function AppSidebar({
           disabled={uploadingPdf}
           onClick={onUploadPdf}
           title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya isi artikel, dan ekspor Word"
-          className="btn-tactile flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
+          className="btn-tactile flex min-h-[40px] w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium text-ink-secondary hover:bg-elevated hover:text-heading disabled:opacity-60"
         >
           {uploadingPdf ? (
-            <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
+            <Loader2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin text-accent-soft" />
           ) : (
-            <Upload aria-hidden="true" className="h-3.5 w-3.5 text-ink-secondary" />
+            <Upload aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           )}
           <span>Upload PDF</span>
         </button>
@@ -191,7 +191,7 @@ export function AppSidebar({
           </button>
         )}
 
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-1">
           <button
             type="button"
             onClick={onToggleTheme}
@@ -203,12 +203,12 @@ export function AppSidebar({
             title={
               resolvedTheme === "light" ? "Tema Terang (klik untuk Gelap)" : "Tema Gelap (klik untuk Terang)"
             }
-            className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
+            className="btn-tactile flex min-h-[40px] w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium text-ink-secondary hover:bg-elevated hover:text-heading"
           >
             {resolvedTheme === "light" ? (
-              <Moon aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+              <Moon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             ) : (
-              <Sun aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+              <Sun aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             )}
             <span>Tema</span>
           </button>
@@ -218,9 +218,9 @@ export function AppSidebar({
             onClick={onOpenSettings}
             aria-label="Pengaturan"
             title="Pengaturan"
-            className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
+            className="btn-tactile flex min-h-[40px] w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium text-ink-secondary hover:bg-elevated hover:text-heading"
           >
-            <Settings aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+            <Settings aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span>Pengaturan</span>
           </button>
         </div>
