@@ -7,7 +7,6 @@ import {
   AlertCircle,
   ArrowUp,
   BookOpen,
-  Bookmark,
   Check,
   ChevronDown,
   Copy,
@@ -17,23 +16,18 @@ import {
   HelpCircle,
   History,
   Loader2,
-  LogOut,
-  Moon,
   Plus,
   RefreshCw,
   Search,
   Settings,
   Share2,
   SlidersHorizontal,
-  Sun,
   Table2,
   Trash2,
   Upload,
-  User,
   WifiOff,
   X,
 } from "lucide-react";
-import { BrandMark } from "@/components/BrandMark";
 import {
   GlossaryGuideView,
   QUICK_GLOSSARY_ITEMS,
@@ -44,7 +38,6 @@ import {
   MobileTopBar,
 } from "@/components/MobileAppShell";
 import { PaperCard } from "@/components/PaperCard";
-import { PwaRegistrar } from "@/components/PwaRegistrar";
 import type { SettingsTabId } from "@/components/SettingsModal";
 
 const AuthModal = dynamic(
@@ -138,139 +131,21 @@ import {
   saveClientCachedPdf,
 } from "@/lib/pdf-client-cache";
 import { getSafeHttpUrl } from "@/lib/url";
+import { AppSidebar } from "@/components/AppSidebar";
+import {
+  ALL_SOURCES,
+  BOOK_STARTER_SUGGESTIONS,
+  MODE_BADGE,
+  RANK_SECTION_META,
+  STARTER_SUGGESTIONS,
+  TIER_PRESETS,
+  formatRelativeAge,
+  parseFilenameFromHeader,
+  triggerBlobDownload,
+  type TierPresetId,
+} from "@/lib/workspace-ui";
 
 type ActiveTab = "search" | "bookmarks" | "conversions" | "history" | "guide";
-type TierPresetId = "all" | "q1" | "q1_q2" | "q1_q4" | "sinta";
-
-const TIER_PRESETS: Array<{
-  id: TierPresetId;
-  label: string;
-  tiers: JournalTier[];
-}> = [
-  { id: "all", label: "Semua Jurnal", tiers: [...TIER_PRIORITY_ORDER] },
-  { id: "q1", label: "Internasional Terbaik", tiers: ["Q1"] },
-  { id: "q1_q2", label: "Internasional Pilihan", tiers: ["Q1", "Q2"] },
-  { id: "q1_q4", label: "Semua Internasional", tiers: ["Q1", "Q2", "Q3", "Q4"] },
-  {
-    id: "sinta",
-    label: "Jurnal Indonesia",
-    tiers: ["SINTA1", "SINTA2", "SINTA3", "SINTA4", "SINTA5", "SINTA6"],
-  },
-];
-
-const ALL_SOURCES: Array<{ id: SearchSource; label: string }> = [
-  { id: "openalex", label: "OpenAlex" },
-  { id: "europepmc", label: "Europe PMC" },
-  { id: "crossref", label: "Crossref" },
-];
-
-const RANK_SECTION_META: Record<
-  JournalTier,
-  { badge: string; title: string; priority?: boolean }
-> = {
-  Q1: {
-    badge: "Q1",
-    title: "Internasional Terbaik",
-    priority: true,
-  },
-  Q2: { badge: "Q2", title: "Internasional Sangat Baik" },
-  Q3: { badge: "Q3", title: "Internasional Baik" },
-  Q4: { badge: "Q4", title: "Internasional Standar" },
-  SINTA1: { badge: "SINTA 1", title: "Nasional Terbaik" },
-  SINTA2: { badge: "SINTA 2", title: "Nasional Sangat Baik" },
-  SINTA3: { badge: "SINTA 3", title: "Nasional Terakreditasi" },
-  SINTA4: { badge: "SINTA 4", title: "Nasional Terakreditasi" },
-  SINTA5: { badge: "SINTA 5", title: "Nasional Terakreditasi" },
-  SINTA6: { badge: "SINTA 6", title: "Nasional Terakreditasi" },
-};
-
-const STARTER_SUGGESTIONS = [
-  {
-    query: "machine learning healthcare",
-    label: "Kesehatan dan layanan medis",
-    desc: "Diagnosis pasien, rekam medis digital, dan prediksi risiko penyakit.",
-  },
-  {
-    query: "ekonomi digital UMKM",
-    label: "Ekonomi digital dan UMKM",
-    desc: "Pembayaran digital, toko online, dan daya saing usaha kecil.",
-  },
-  {
-    query: "renewable energy policy",
-    label: "Kebijakan energi bersih",
-    desc: "Tenaga surya, energi ramah lingkungan, dan efisiensi listrik.",
-  },
-  {
-    query: "psikologi pendidikan mahasiswa",
-    label: "Motivasi belajar mahasiswa",
-    desc: "Semangat belajar, kesehatan mental, dan prestasi di kampus.",
-  },
-];
-
-const BOOK_STARTER_SUGGESTIONS = [
-  {
-    query: "sitti nurbaya",
-    label: "Sitti Nurbaya",
-    desc: "Novel klasik Indonesia karya Marah Rusli yang bisa dibaca gratis.",
-  },
-  {
-    query: "sherlock holmes",
-    label: "Sherlock Holmes",
-    desc: "Kisah detektif klasik karya Arthur Conan Doyle dalam bahasa asli & terjemahan.",
-  },
-  {
-    query: "ekonomi digital",
-    label: "Ekonomi digital",
-    desc: "Buku ajar dan referensi ekonomi digital akses terbuka.",
-  },
-  {
-    query: "manajemen bisnis",
-    label: "Manajemen bisnis",
-    desc: "Buku panduan dan bahan ajar manajemen dari penerbit kampus.",
-  },
-];
-
-const MODE_BADGE: Record<string, string> = {
-  clean: "Teks Utuh",
-  translate_id: "Terjemahan Indonesia",
-  summary_id: "Ringkasan Poin",
-};
-
-function formatRelativeAge(iso: string, now: number): string {
-  const ts = new Date(iso).getTime();
-  if (!Number.isFinite(ts)) return "";
-  const mins = Math.max(0, Math.round((now - ts) / 60000));
-  if (mins < 1) return "baru saja";
-  if (mins < 60) return `${mins} menit lalu`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} jam lalu`;
-  const days = Math.round(hours / 24);
-  if (days < 30) return `${days} hari lalu`;
-  return new Date(ts).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-  });
-}
-
-function triggerBlobDownload(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
-function parseFilenameFromHeader(
-  header: string | null,
-  fallback: string
-): string {
-  if (!header) return fallback;
-  const match = header.match(/filename="?([^"]+)"?/i);
-  return match?.[1] || fallback;
-}
 
 export function JournalWorkspace() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("search");
@@ -2080,180 +1955,24 @@ export function JournalWorkspace() {
         Lewati ke konten utama
       </a>
 
-      {/* Sidebar navigasi desktop: satu tempat untuk semua tujuan (mobile tetap pakai bottom nav) */}
-      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-56 flex-col border-r border-line bg-surface md:flex">
-        <div className="flex h-14 shrink-0 items-center border-b border-line px-4">
-          <button
-            type="button"
-            onClick={resetToHome}
-            className="flex min-h-[44px] flex-1 items-center gap-2 rounded-lg text-left transition-opacity hover:opacity-85"
-          >
-            <BrandMark className="h-5.5 w-5.5 text-accent-soft" />
-            <span className="text-[17px] font-semibold tracking-[-0.02em] text-heading">
-              SmartSari
-            </span>
-          </button>
-        </div>
+      <AppSidebar
+        activeTab={activeTab}
+        bookmarksCount={bookmarks.length}
+        conversionsCount={conversions.length}
+        uploadingPdf={uploadingPdf}
+        authUser={authUser}
+        resolvedTheme={resolvedTheme}
+        onResetHome={resetToHome}
+        onOpenTab={setActiveTab}
+        onOpenGuide={() => openGuide("")}
+        onUploadPdf={() => pdfUploadInputRef.current?.click()}
+        onLogout={() => void handleLogout()}
+        onOpenAccount={() => setSettingsTab("account")}
+        onOpenAuth={() => setShowAuthModal(true)}
+        onToggleTheme={handleToggleQuickTheme}
+        onOpenSettings={() => setSettingsTab("general")}
+      />
 
-        <nav aria-label="Menu utama" className="flex-1 overflow-y-auto px-3 py-4">
-          <p className="px-3 pb-1.5 text-xs font-medium text-ink-muted">Ruang kerja</p>
-          {[
-            {
-              key: "search" as const,
-              label: "Pencarian",
-              Icon: Search,
-              active: activeTab === "search",
-              onClick: resetToHome,
-            },
-            {
-              key: "bookmarks" as const,
-              label: "Tersimpan",
-              Icon: Bookmark,
-              active: activeTab === "bookmarks",
-              onClick: () => setActiveTab("bookmarks"),
-              badge: bookmarks.length,
-            },
-            {
-              key: "conversions" as const,
-              label: "File Word",
-              Icon: FileText,
-              active: activeTab === "conversions",
-              onClick: () => setActiveTab("conversions"),
-              badge: conversions.length,
-            },
-            {
-              key: "history" as const,
-              label: "Riwayat",
-              Icon: History,
-              active: activeTab === "history",
-              onClick: () => setActiveTab("history"),
-            },
-          ].map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              aria-current={item.active ? "page" : undefined}
-              onClick={item.onClick}
-              className={`mb-0.5 flex min-h-[44px] w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-[14px] transition-colors ${
-                item.active
-                  ? "bg-accent/12 font-semibold text-heading"
-                  : "font-medium text-ink-secondary hover:bg-elevated hover:text-heading"
-              }`}
-            >
-              <item.Icon
-                aria-hidden="true"
-                className={`h-4 w-4 shrink-0 ${item.active ? "text-accent-soft" : "text-ink-muted"}`}
-              />
-              <span>{item.label}</span>
-              {item.badge ? (
-                <span className="ml-auto rounded-full border border-line bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-secondary">
-                  {item.badge}
-                </span>
-              ) : null}
-            </button>
-          ))}
-
-          <p className="px-3 pb-1.5 pt-5 text-xs font-medium text-ink-muted">Panduan</p>
-          <button
-            type="button"
-            aria-current={activeTab === "guide" ? "page" : undefined}
-            onClick={() => openGuide("")}
-            className={`flex min-h-[44px] w-full items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-[14px] transition-colors ${
-              activeTab === "guide"
-                ? "bg-accent/12 font-semibold text-heading"
-                : "font-medium text-ink-secondary hover:bg-elevated hover:text-heading"
-            }`}
-          >
-            <HelpCircle
-              aria-hidden="true"
-              className={`h-4 w-4 shrink-0 ${activeTab === "guide" ? "text-accent-soft" : "text-ink-muted"}`}
-            />
-            <span>Panduan &amp; Istilah</span>
-          </button>
-        </nav>
-
-        <div className="shrink-0 border-t border-line px-3 py-3">
-          <button
-            type="button"
-            disabled={uploadingPdf}
-            onClick={() => pdfUploadInputRef.current?.click()}
-            title="Unggah PDF pribadi untuk baca, terjemahan ID, tanya isi artikel, dan ekspor Word"
-            className="btn-tactile flex min-h-[40px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink-strong hover:bg-elevated disabled:opacity-60"
-          >
-            {uploadingPdf ? (
-              <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin text-accent-soft" />
-            ) : (
-              <Upload aria-hidden="true" className="h-3.5 w-3.5 text-ink-secondary" />
-            )}
-            <span>Upload PDF</span>
-          </button>
-
-          {authUser ? (
-            <div className="mt-2 flex items-center overflow-hidden rounded-lg border border-line-strong bg-surface">
-              <button
-                type="button"
-                onClick={() => setSettingsTab("account")}
-                className="flex min-h-[40px] min-w-0 flex-1 items-center gap-1.5 px-3 text-[13px] font-medium text-heading hover:bg-elevated"
-              >
-                <User aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent-soft" />
-                <span className="truncate">{authUser.name}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                aria-label="Keluar dari akun"
-                title="Keluar"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center border-l border-line text-ink-secondary hover:bg-elevated hover:text-danger"
-              >
-                <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className="btn-tactile mt-2 flex min-h-[40px] w-full items-center justify-center whitespace-nowrap rounded-lg bg-accent px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-accent-hover"
-            >
-              <span>Masuk</span>
-            </button>
-          )}
-
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={handleToggleQuickTheme}
-              aria-label={
-                resolvedTheme === "light"
-                  ? "Beralih ke tema gelap"
-                  : "Beralih ke tema terang"
-              }
-              title={
-                resolvedTheme === "light" ? "Tema Terang (klik untuk Gelap)" : "Tema Gelap (klik untuk Terang)"
-              }
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
-            >
-              {resolvedTheme === "light" ? (
-                <Moon aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-              ) : (
-                <Sun aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-              )}
-              <span>Tema</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSettingsTab("general")}
-              aria-label="Pengaturan"
-              title="Pengaturan"
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-heading"
-            >
-              <Settings aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-              <span>Pengaturan</span>
-            </button>
-          </div>
-        </div>
-        <PwaRegistrar />
-      </aside>
       <div
         className={`flex min-w-0 flex-1 flex-col md:ml-56 ${
           isLanding ? "workspace-hero-stage" : ""

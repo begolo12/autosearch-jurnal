@@ -147,7 +147,7 @@ function MarkdownView({
           return (
             <blockquote
               key={i}
-              className="rounded-r-xl border-l-2 border-accent bg-canvas/70 px-4 py-2.5 text-sm italic text-ink-body"
+              className="rounded-r-xl border-l border-line-strong bg-canvas/70 px-4 py-2.5 text-sm italic text-ink-body"
             >
               {renderInlineMarkdown(
                 trimmed
