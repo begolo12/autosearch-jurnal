@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/ga";
 import {
   AlertTriangle,
   Bookmark,
@@ -858,6 +859,7 @@ export function PaperCard({
                 href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("share_wa")}
                 className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-line-strong bg-surface px-3 font-medium text-ink-strong hover:border-line-hover hover:text-heading"
               >
                 <Share2 className="h-3.5 w-3.5 text-accent-soft" />

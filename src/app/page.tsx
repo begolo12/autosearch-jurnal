@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JournalWorkspace } from "@/components/JournalWorkspace";
 
+// Catatan: meta per ?q= ditangani di sisi klien (efek document.title di
+// JournalWorkspace). generateMetadata runtime diblokir cacheComponents pada
+// halaman prerendered ini, dan halaman hasil pencarian memang tidak untuk
+// diindeks (shell aplikasi, bukan konten statis).
 export const metadata: Metadata = {
   alternates: {
     canonical: "https://smartsari.my.id",

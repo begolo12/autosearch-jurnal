@@ -151,8 +151,17 @@ import {
   triggerBlobDownload,
   type TierPresetId,
 } from "@/lib/workspace-ui";
+import { trackEvent } from "@/lib/ga";
 
 type ActiveTab = "search" | "bookmarks" | "conversions" | "history" | "guide";
+
+const VALID_TABS: ActiveTab[] = [
+  "search",
+  "bookmarks",
+  "conversions",
+  "history",
+  "guide",
+];
 
 export function JournalWorkspace({
   children,
@@ -160,6 +169,13 @@ export function JournalWorkspace({
   children?: ReactNode;
 }) {
   const [activeTab, setActiveTab] = useState<ActiveTab>("search");
+  // N1: ganti tab utama masuk ke riwayat browser (pushState) supaya tombol
+  // Back mengembalikan tab sebelumnya. Efek pelacak (dibawah, dijalankan tiap
+  // render) mendeteksi perubahan tab; suppressTabPushRef mencegah push ganda
+  // saat perubahan tab berasal dari popstate atau pemulihan sesi awal.
+  const prevTabRef = useRef<ActiveTab | null>(null);
+  const suppressTabPushRef = useRef(false);
+  const pushTabSignalRef = useRef(false);
   const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("light");
 
   const [query, setQuery] = useState("");
@@ -348,6 +364,16 @@ export function JournalWorkspace({
     setTierPreset(next.defaultTierPreset);
   }, []);
 
+  const openPaperReader = useCallback(
+    (paper: JournalPaper, autoTranslate = false) => {
+      trackEvent("open_pdf", {
+        upload: paper.paperKey.startsWith("upload:"),
+      });
+      setReaderState({ paper, autoTranslate });
+    },
+    []
+  );
+
   const handleReaderViewChange = useCallback(
     (view: {
       desktopView: "split" | "pdf" | "translate" | "chat" | "notes";
@@ -480,6 +506,10 @@ export function JournalWorkspace({
 
       const urlParams = new URLSearchParams(window.location.search);
       const saved = getUiSession();
+
+      // N1: pemulihan tab saat hidrasi bukan navigasi pengguna — jangan
+      // membuat entri riwayat baru.
+      suppressTabPushRef.current = true;
 
       const urlTab = urlParams.get("tab") as ActiveTab | null;
       const urlProject = urlParams.get("project");
@@ -667,6 +697,20 @@ export function JournalWorkspace({
     setResolvedTheme(nextTheme);
   }, [resolvedTheme]);
 
+  // N1: efek pelacak perubahan tab — tanpa array dep, dijalankan tiap commit
+  // sebelum efek sinkronisasi URL di bawahnya. Harus terpisah karena efek
+  // URL berhenti awal (early-return) selama hidrasi, sehingga ref tab
+  // sebelumnya tidak pernah terisi bila dilacak di dalamnya.
+  useEffect(() => {
+    if (!sessionHydratedRef.current) return;
+    pushTabSignalRef.current =
+      prevTabRef.current !== null &&
+      prevTabRef.current !== activeTab &&
+      !suppressTabPushRef.current;
+    suppressTabPushRef.current = false;
+    prevTabRef.current = activeTab;
+  });
+
   useEffect(() => {
     if (!sessionHydratedRef.current) return;
 
@@ -701,9 +745,16 @@ export function JournalWorkspace({
       !networkState &&
       !matrixResult;
 
+    const shouldPushTab = pushTabSignalRef.current;
+    pushTabSignalRef.current = false;
+
     if (isHomeLanding) {
       if (window.location.search) {
-        window.history.replaceState(null, "", "/");
+        if (shouldPushTab) {
+          window.history.pushState(null, "", "/");
+        } else {
+          window.history.replaceState(null, "", "/");
+        }
       }
       return;
     }
@@ -716,17 +767,21 @@ export function JournalWorkspace({
     if (activeTab === "search" && (searchResult?.query || query.trim())) {
       params.set("q", (searchResult?.query || query).trim());
     }
-    if (tierPreset !== "all") params.set("tier", tierPreset);
-    if (pdfOnly) params.set("pdf", "1");
-    if (yearFrom) params.set("year", yearFrom);
-    if (sort !== "relevance") params.set("sort", sort);
-    if (contentType === "book") params.set("type", "book");
-    if (
-      contentType === "journal" &&
-      selectedSources.length > 0 &&
-      selectedSources.length < ALL_SOURCES.length
-    ) {
-      params.set("src", selectedSources.join(","));
+    // N2: parameter filter hanya relevan di tab pencarian, jangan bocor ke
+    // URL tab lain (riwayat, tersimpan, panduan, dst).
+    if (activeTab === "search") {
+      if (tierPreset !== "all") params.set("tier", tierPreset);
+      if (pdfOnly) params.set("pdf", "1");
+      if (yearFrom) params.set("year", yearFrom);
+      if (sort !== "relevance") params.set("sort", sort);
+      if (contentType === "book") params.set("type", "book");
+      if (
+        contentType === "journal" &&
+        selectedSources.length > 0 &&
+        selectedSources.length < ALL_SOURCES.length
+      ) {
+        params.set("src", selectedSources.join(","));
+      }
     }
     if (readerState) params.set("view", "pdf");
     else if (networkState) params.set("view", "network");
@@ -736,7 +791,11 @@ export function JournalWorkspace({
     const nextUrl = qs ? `/?${qs}` : "/";
     const currentUrl = window.location.pathname + window.location.search;
     if (currentUrl !== nextUrl) {
-      window.history.replaceState(null, "", nextUrl);
+      if (shouldPushTab) {
+        window.history.pushState(null, "", nextUrl);
+      } else {
+        window.history.replaceState(null, "", nextUrl);
+      }
     }
   }, [
     activeTab,
@@ -757,6 +816,22 @@ export function JournalWorkspace({
     searchResult,
     matrixResult,
   ]);
+
+  // N1: tombol Back/Forward browser memulihkan tab utama dari URL. Konten
+  // hasil pencarian tetap ada di memori (cache state), jadi cukup pindah tab.
+  useEffect(() => {
+    const onPopState = () => {
+      const urlTab = new URLSearchParams(window.location.search).get("tab");
+      const nextTab: ActiveTab =
+        urlTab && VALID_TABS.includes(urlTab as ActiveTab)
+          ? (urlTab as ActiveTab)
+          : "search";
+      suppressTabPushRef.current = true;
+      setActiveTab(nextTab);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -988,6 +1063,15 @@ export function JournalWorkspace({
           setSearchBrief(getCachedBrief(briefCacheKey));
           const ageMinutes = (Date.now() - cachedEntry.savedAt) / 60000;
           if (!forceOnline && ageMinutes < 10) {
+            trackEvent("search", {
+              q: q.slice(0, 100),
+              cache: true,
+              total: cachedEntry.data.total,
+              type: effectiveContentType,
+            });
+            if (cachedEntry.data.total === 0) {
+              trackEvent("no_result", { q: q.slice(0, 100), type: effectiveContentType });
+            }
             setSearchSyncBadge(null);
             return;
           }
@@ -1082,6 +1166,15 @@ export function JournalWorkspace({
           setSearchBrief(getCachedBrief(briefCacheKey));
           setCachedSearch(searchCacheKey, data);
           setSearchSyncBadge(null);
+          trackEvent("search", {
+            q: q.slice(0, 100),
+            cache: false,
+            total: data.total,
+            type: effectiveContentType,
+          });
+          if (data.total === 0) {
+            trackEvent("no_result", { q: q.slice(0, 100), type: effectiveContentType });
+          }
           void fetch("/api/history")
             .then(async (hRes) => {
               if (!hRes.ok) return;
@@ -1472,6 +1565,10 @@ export function JournalWorkspace({
       if (res.ok) {
         const blob = await res.blob();
         triggerBlobDownload(blob, "daftar-pustaka-smartsari.docx");
+        trackEvent("export_docx", {
+          kind: "bibliografi",
+          count: filteredBookmarks.length,
+        });
       }
     } finally {
       setExportingBibDocx(false);
@@ -1763,6 +1860,7 @@ export function JournalWorkspace({
         "jurnal.docx"
       );
       triggerBlobDownload(blob, filename);
+      trackEvent("export_docx", { kind: mode, count: 1 });
 
       const isCached = res.headers.get("x-cached") === "true";
       setNotice({
@@ -3354,15 +3452,7 @@ export function JournalWorkspace({
                                         isBookmarked={Boolean(savedEntry)}
                                         onToggleBookmark={handleToggleBookmark}
                                         onDownloadPdf={handleDownloadPdf}
-                                        onOpenReader={(
-                                          p,
-                                          autoTranslate = false
-                                        ) =>
-                                          setReaderState({
-                                            paper: p,
-                                            autoTranslate,
-                                          })
-                                        }
+                                        onOpenReader={openPaperReader}
                                         onConvertWord={handleConvertWord}
                                         downloadingPdfKey={downloadingPdfKey}
                                         convertingKey={convertingKey}
@@ -4046,9 +4136,7 @@ export function JournalWorkspace({
                         isBookmarked={true}
                         onToggleBookmark={handleToggleBookmark}
                         onDownloadPdf={handleDownloadPdf}
-                        onOpenReader={(p, autoTranslate = false) =>
-                          setReaderState({ paper: p, autoTranslate })
-                        }
+                        onOpenReader={openPaperReader}
                         onConvertWord={handleConvertWord}
                         downloadingPdfKey={downloadingPdfKey}
                         convertingKey={convertingKey}
@@ -4543,9 +4631,7 @@ export function JournalWorkspace({
           onStateChange={handleNetworkStateChange}
           onClose={() => setNetworkState(null)}
           onToggleBookmark={handleToggleBookmark}
-          onOpenReader={(p, autoTranslate = false) =>
-            setReaderState({ paper: p, autoTranslate })
-          }
+          onOpenReader={openPaperReader}
           onBuildMatrix={async (papers) => {
             await handleBuildMatrix(papers);
           }}

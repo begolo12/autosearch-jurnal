@@ -34,21 +34,12 @@ export const metadata: Metadata = {
     siteName: "SmartSari",
     locale: "id_ID",
     type: "website",
-    images: [
-      {
-        url: "/icons/icon-512.png",
-        width: 512,
-        height: 512,
-        alt: "SmartSari",
-      },
-    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "SmartSari | Cari Jurnal, Buku & Novel Terbuka",
     description:
       "Cari artikel ilmiah, buku ajar, dan novel terbuka, baca langsung dalam bahasa Indonesia, dan ekspor ke Word.",
-    images: ["/icons/icon-512.png"],
   },
   appleWebApp: {
     capable: true,
