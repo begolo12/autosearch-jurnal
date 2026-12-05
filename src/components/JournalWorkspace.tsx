@@ -507,8 +507,8 @@ export function JournalWorkspace({
       const urlParams = new URLSearchParams(window.location.search);
       const saved = getUiSession();
 
-      // N1: pemulihan tab saat hidrasi bukan navigasi pengguna — jangan
-      // membuat entri riwayat baru.
+      // N1: pemulihan tab saat hidrasi bukan navigasi pengguna, jadi
+      // jangan membuat entri riwayat baru.
       suppressTabPushRef.current = true;
 
       const urlTab = urlParams.get("tab") as ActiveTab | null;
@@ -697,7 +697,7 @@ export function JournalWorkspace({
     setResolvedTheme(nextTheme);
   }, [resolvedTheme]);
 
-  // N1: efek pelacak perubahan tab — tanpa array dep, dijalankan tiap commit
+  // N1: efek pelacak perubahan tab, tanpa array dep, dijalankan tiap commit
   // sebelum efek sinkronisasi URL di bawahnya. Harus terpisah karena efek
   // URL berhenti awal (early-return) selama hidrasi, sehingga ref tab
   // sebelumnya tidak pernah terisi bila dilacak di dalamnya.
