@@ -35,6 +35,9 @@ function getHotSearch(key: string): SearchResponse | null {
     hotSearchCache.delete(key);
     return null;
   }
+  // Refresh LRU order
+  hotSearchCache.delete(key);
+  hotSearchCache.set(key, hit);
   return hit.payload;
 }
 
@@ -182,7 +185,10 @@ export async function GET(request: NextRequest) {
       : "relevance";
   const contentType: SearchContentType =
     searchParams.get("type") === "book" ? "book" : "journal";
-  const page = Math.min(5, Math.max(1, Number(searchParams.get("page")) || 1));
+  const page = Math.min(
+    5,
+    Math.max(1, Math.floor(Number(searchParams.get("page")) || 1))
+  );
 
   const filtersSummary = {
     sources: activeSources,

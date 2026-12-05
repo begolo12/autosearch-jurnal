@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { conversions } from "@/db/schema";
+import { isAllowedSameOriginAssetRequest } from "@/lib/auth-security";
 import { buildDocxBuffer } from "@/lib/docx-builder";
 import { sanitizeFilename } from "@/lib/pdf";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -15,6 +16,13 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!isAllowedSameOriginAssetRequest(request)) {
+    return NextResponse.json(
+      { error: "Akses unduhan dari situs eksternal tidak diizinkan." },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const rl = await checkRateLimit(request, "conversions_download", 30, 60);
   if (!rl.allowed) {
     return NextResponse.json(

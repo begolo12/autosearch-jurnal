@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -30,24 +31,53 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { AuthModal } from "@/components/AuthModal";
-import { BibliographyCheckerModal } from "@/components/BibliographyCheckerModal";
 import { BrandMark } from "@/components/BrandMark";
-import { CitationNetworkModal } from "@/components/CitationNetworkModal";
 import {
   GlossaryGuideView,
   QUICK_GLOSSARY_ITEMS,
 } from "@/components/GlossaryGuideView";
-import { LiteratureMatrixModal } from "@/components/LiteratureMatrixModal";
 import {
   MobileBottomNav,
   MobileFilterSheet,
   MobileTopBar,
 } from "@/components/MobileAppShell";
 import { PaperCard } from "@/components/PaperCard";
-import { PdfReaderModal } from "@/components/PdfReaderModal";
 import { PwaRegistrar } from "@/components/PwaRegistrar";
-import { SettingsModal, type SettingsTabId } from "@/components/SettingsModal";
+import type { SettingsTabId } from "@/components/SettingsModal";
+
+const AuthModal = dynamic(
+  () => import("@/components/AuthModal").then((m) => m.AuthModal),
+  { ssr: false }
+);
+const BibliographyCheckerModal = dynamic(
+  () =>
+    import("@/components/BibliographyCheckerModal").then(
+      (m) => m.BibliographyCheckerModal
+    ),
+  { ssr: false }
+);
+const CitationNetworkModal = dynamic(
+  () =>
+    import("@/components/CitationNetworkModal").then(
+      (m) => m.CitationNetworkModal
+    ),
+  { ssr: false }
+);
+const LiteratureMatrixModal = dynamic(
+  () =>
+    import("@/components/LiteratureMatrixModal").then(
+      (m) => m.LiteratureMatrixModal
+    ),
+  { ssr: false }
+);
+const PdfReaderModal = dynamic(
+  () => import("@/components/PdfReaderModal").then((m) => m.PdfReaderModal),
+  { ssr: false }
+);
+const SettingsModal = dynamic(
+  () => import("@/components/SettingsModal").then((m) => m.SettingsModal),
+  { ssr: false }
+);
 import { FootnoteLinkedText } from "@/lib/footnote-links";
 import { useDialogA11y } from "@/lib/use-dialog-a11y";
 import { useBodyScrollLock } from "@/lib/use-scroll-lock";
