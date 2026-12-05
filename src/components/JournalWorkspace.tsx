@@ -640,6 +640,8 @@ export function JournalWorkspace() {
         if (saved.networkState) setNetworkState(saved.networkState);
 
         let restoredSearch = false;
+        let restoredQuery: string | null = null;
+        let restoredType: SearchContentType | null = null;
         if (saved.activeSearchCacheKey) {
           const cached = getCachedSearch(saved.activeSearchCacheKey);
           if (cached) {
@@ -647,6 +649,8 @@ export function JournalWorkspace() {
             setActiveSearchCacheKey(saved.activeSearchCacheKey);
             setSearchSyncBadge(null);
             restoredSearch = true;
+            restoredQuery = cached.data.query ?? null;
+            restoredType = cached.data.contentType ?? "journal";
           }
         }
 
@@ -673,8 +677,19 @@ export function JournalWorkspace() {
             ? urlTab
             : saved.activeTab;
 
+        // Link dengan q eksplisit harus mencari ulang bila hasil cache tidak cocok
+        const restoredMismatch =
+          restoredSearch &&
+          !!urlQuery &&
+          urlQuery.trim().length >= 2 &&
+          ((restoredQuery ?? "").trim().toLowerCase() !==
+            urlQuery.trim().toLowerCase() ||
+            (urlType === "book" && restoredType !== "book") ||
+            (urlType === "journal" && restoredType === "book") ||
+            urlSources !== null);
+
         if (
-          !restoredSearch &&
+          (!restoredSearch || restoredMismatch) &&
           effectiveTab === "search" &&
           effectiveQuery.length >= 2 &&
           (urlQuery || saved.activeSearchCacheKey)
